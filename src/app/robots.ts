@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { indexable, siteOrigin } from "@/lib/seo";
 
 /** Ce qu'aucun robot n'a à visiter : l'API, l'admin, le tunnel d'achat. */
-const PRIVATE = ["/api", "/admin", "/checkout", "/panier"];
+const PRIVATE = ["/api", "/admin", "/checkout", "/panier", "/desinscription"];
 
 /**
  * Les robots des moteurs de recherche et des moteurs de réponse (ChatGPT,

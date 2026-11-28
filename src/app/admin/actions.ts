@@ -17,6 +17,8 @@ import { adjustStock, saveProduct, saveVariant } from "@/lib/store/products";
 import { removePromo, savePromo } from "@/lib/store/promos";
 import { saveSettings } from "@/lib/store/settings";
 import { LAUNCH_TAG } from "@/lib/launch";
+import { cancelCampaign, createCampaign, deleteDraft, getCampaign, launchCampaign, missing, retryFailed, saveCampaign, sendChunk, sendTest, type Audience } from "@/lib/store/campaigns";
+import { siteOrigin } from "@/lib/seo";
 
 /**
  * Tout ce que l'admin peut modifier passe par ici. Chaque action :
@@ -295,6 +297,79 @@ export async function launchAction(form: FormData) {
   updateTag(LAUNCH_TAG);
   refresh();
   back("/admin/reglages", { ok: open ? "La boutique est ouverte : le site vend." : "La boutique est fermée : le site inscrit sur la liste d'attente." });
+}
+
+/**
+ * Les campagnes d'e-mails. `intent` : new (brouillon vide), new-launch (brouillon de l'e-mail de sortie), save,
+ * test, launch, continue (la suite de l'envoi), retry (les échecs), cancel, delete.
+ */
+export async function campaignAction(form: FormData) {
+  const admin = await requireAdmin();
+  const intent = str(form, "intent");
+  const site = siteOrigin();
+  if (intent === "new" || intent === "new-launch") {
+    const id = await createCampaign(intent === "new-launch"
+      ? {
+          name: "Sortie", audience: "waitlist", subject: "SCULT : c'est sorti", preheader: "Tu avais demandé à être prévenu.",
+          title: "C'est sorti.", body: "Tu avais demandé à être prévenu : le pré-workout SCULT est en vente depuis aujourd'hui.\n\nTODO : compléter (prix, contenance, livraison) avant d'envoyer.",
+          cta_label: "Voir le produit", cta_url: `${site}/produits/cri`,
+        }
+      : { name: str(form, "name") || "Nouvelle campagne" });
+    back(`/admin/campagnes/${id}`, { ok: "Brouillon créé." });
+  }
+  const id = uuid.safeParse(str(form, "id"));
+  if (!id.success) back("/admin/campagnes", { erreur: "Campagne introuvable." });
+  const here = `/admin/campagnes/${id.data}`;
+  const fields = () => ({
+    name: str(form, "name").slice(0, 80) || "Sans nom", subject: str(form, "subject").slice(0, 150), preheader: str(form, "preheader").slice(0, 200), title: str(form, "title").slice(0, 150),
+    body: String(form.get("body") ?? "").slice(0, 8000), cta_label: str(form, "cta_label").slice(0, 60), cta_url: str(form, "cta_url").slice(0, 400),
+    audience: (["waitlist", "customers", "all"].includes(str(form, "audience")) ? str(form, "audience") : "waitlist") as Audience,
+  });
+  if (intent === "save" || intent === "test" || intent === "launch") {
+    // On enregistre toujours ce qui est à l'écran avant de tester ou de lancer : ce qui part est ce qu'on vient de lire.
+    if (form.has("subject") && !(await saveCampaign(id.data, fields()))) back(here, { erreur: "Cette campagne est déjà partie : elle ne se modifie plus." });
+    if (intent === "save") back(here, { ok: "Brouillon enregistré." });
+  }
+  const c = await getCampaign(id.data);
+  if (!c) back("/admin/campagnes", { erreur: "Campagne introuvable." });
+  if (intent === "test") {
+    const to = z.string().trim().toLowerCase().email().safeParse(str(form, "to") || admin.email);
+    if (!to.success) back(here, { erreur: "Adresse de test invalide." });
+    const lacks = missing(c);
+    if (lacks.length) back(here, { erreur: `Il manque ${lacks.join(", ")}.` });
+    const r = await sendTest(c, to.data, site);
+    back(here, r.ok ? { ok: `E-mail de test envoyé à ${to.data}.` } : { erreur: `Le test n'est pas parti : ${r.reason}.` });
+  }
+  if (intent === "launch") {
+    if (form.get("confirm") !== "1") back(here, { erreur: "Cochez la case de confirmation avant d'envoyer : un e-mail parti ne se rattrape pas." });
+    const r = await launchCampaign(id.data);
+    if (!r.ok) back(here, { erreur: r.error });
+    const first = await sendChunk(id.data, site);
+    refresh();
+    back(here, { ok: first.done ? `Campagne envoyée à ${first.sent} adresse(s).${first.failed ? ` ${first.failed} échec(s).` : ""}` : `Envoi lancé : ${first.sent} parti(s), ${first.left} en attente.` });
+  }
+  if (intent === "continue") {
+    const r = await sendChunk(id.data, site);
+    refresh();
+    back(here, { ok: r.done ? "Envoi terminé." : `${r.sent} de plus, ${r.left} en attente.` });
+  }
+  if (intent === "retry") {
+    const n = await retryFailed(id.data);
+    if (n === 0) back(here, { erreur: "Aucun échec à relancer." });
+    const r = await sendChunk(id.data, site);
+    refresh();
+    back(here, { ok: `${n} adresse(s) relancée(s) : ${r.sent} partie(s), ${r.failed} échec(s), ${r.left} en attente.` });
+  }
+  if (intent === "cancel") {
+    const ok = await cancelCampaign(id.data);
+    refresh();
+    back(here, ok ? { ok: "Envoi arrêté. Ce qui est parti est parti." } : { erreur: "Rien à arrêter." });
+  }
+  if (intent === "delete") {
+    const ok = await deleteDraft(id.data);
+    back(ok ? "/admin/campagnes" : here, ok ? { ok: "Brouillon supprimé." } : { erreur: "Seul un brouillon se supprime." });
+  }
+  back(here, { erreur: "Action inconnue." });
 }
 
 export async function passwordAction(form: FormData) {

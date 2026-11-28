@@ -13,10 +13,11 @@ export type OrderEmailKind = "confirmation" | "shipped" | "cancelled" | "refunde
 export type Mail = { subject: string; html: string; text: string };
 
 const ROSE = "#ff2e93", NOIR = "#070707", DOUX = "#52514e", LIGNE = "#e6e4de";
-const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+export const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const first = (name: string) => name.trim().split(/\s+/)[0] || "";
 
-function layout(site: string, preheader: string, title: string, body: string): string {
+/** Le gabarit de tous les e-mails. `footer` : le pied, quand ce n'est pas celui des e-mails de commande (campagnes : la désinscription). */
+export function layout(site: string, preheader: string, title: string, body: string, footer?: string): string {
   return `<!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${esc(title)}</title></head>
 <body style="margin:0;padding:0;background:#f4f3f0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:${NOIR};">
@@ -29,14 +30,14 @@ function layout(site: string, preheader: string, title: string, body: string): s
 ${body}
 </td></tr>
 <tr><td style="padding:20px 32px 28px;border-top:1px solid ${LIGNE};font-size:12px;line-height:1.6;color:${DOUX};">
-Une question ? Répondez à cet e-mail, ou écrivez à <a href="mailto:hello@scult.eu" style="color:${NOIR};">hello@scult.eu</a>.<br>
-SCULT · <a href="${site}" style="color:${NOIR};">${site.replace(/^https?:\/\//, "")}</a>
+${footer ?? `Une question ? Répondez à cet e-mail, ou écrivez à <a href="mailto:hello@scult.eu" style="color:${NOIR};">hello@scult.eu</a>.<br>
+SCULT · <a href="${site}" style="color:${NOIR};">${site.replace(/^https?:\/\//, "")}</a>`}
 </td></tr>
 </table></td></tr></table></body></html>`;
 }
 
-const p = (html: string) => `<p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:${NOIR};">${html}</p>`;
-const button = (href: string, label: string) => `<p style="margin:8px 0 24px;"><a href="${href}" style="display:inline-block;background:${ROSE};color:${NOIR};text-decoration:none;font-weight:700;font-size:14px;padding:14px 26px;border-radius:999px;">${esc(label)}</a></p>`;
+export const p = (html: string) => `<p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:${NOIR};">${html}</p>`;
+export const button = (href: string, label: string) => `<p style="margin:8px 0 24px;"><a href="${href}" style="display:inline-block;background:${ROSE};color:${NOIR};text-decoration:none;font-weight:700;font-size:14px;padding:14px 26px;border-radius:999px;">${esc(label)}</a></p>`;
 
 function summary(order: OrderDetail, lines: OrderLine[]): string {
   const row = (label: string, value: string, strong = false) => `<tr><td style="padding:6px 0;font-size:14px;color:${strong ? NOIR : DOUX};${strong ? "font-weight:700;" : ""}">${label}</td><td align="right" style="padding:6px 0;font-size:14px;${strong ? "font-weight:700;" : ""}">${value}</td></tr>`;

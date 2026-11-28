@@ -219,3 +219,44 @@ create table if not exists waitlist (
   notified_at timestamptz                              -- le jour où l'e-mail de sortie est parti
 );
 create index if not exists waitlist_created_idx on waitlist (created_at desc);
+
+-- — Campagnes d'e-mails (ajouté le 2026-11-28) —
+-- Une campagne : un e-mail écrit dans l'admin, envoyé à une audience figée au moment du lancement.
+create table if not exists campaigns (
+  id          uuid primary key default gen_random_uuid(),
+  name        text not null,                           -- nom interne, jamais envoyé
+  ref         text not null unique,                    -- « mail-lancement » : la provenance (utm_source) des liens de l'e-mail
+  subject     text not null default '',
+  preheader   text not null default '',                -- la ligne d'aperçu, après l'objet
+  title       text not null default '',
+  body        text not null default '',                -- paragraphes séparés par une ligne vide ; **gras**
+  cta_label   text not null default '',
+  cta_url     text not null default '',
+  audience    text not null default 'waitlist' check (audience in ('waitlist', 'customers', 'all')),
+  status      text not null default 'draft' check (status in ('draft', 'sending', 'sent', 'cancelled')),
+  total       integer not null default 0,              -- destinataires, figés au lancement
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now(),
+  started_at  timestamptz,
+  finished_at timestamptz
+);
+
+-- Un destinataire d'une campagne. `sending` : pris par un envoi en cours (évite d'écrire deux fois à la même adresse).
+create table if not exists campaign_recipients (
+  id          bigserial primary key,
+  campaign_id uuid not null references campaigns(id) on delete cascade,
+  email       text not null,
+  status      text not null default 'queued' check (status in ('queued', 'sending', 'sent', 'failed')),
+  error       text,
+  claimed_at  timestamptz,
+  sent_at     timestamptz,
+  unique (campaign_id, email)
+);
+create index if not exists campaign_recipients_status_idx on campaign_recipients (campaign_id, status);
+
+-- Les adresses qui ne veulent plus rien recevoir : aucune campagne ne leur écrit.
+create table if not exists email_optouts (
+  email       text primary key,                        -- en minuscules
+  campaign_id uuid references campaigns(id) on delete set null,   -- l'e-mail d'où la personne s'est désinscrite
+  created_at  timestamptz not null default now()
+);

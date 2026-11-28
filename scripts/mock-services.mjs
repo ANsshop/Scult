@@ -9,7 +9,7 @@
 import { createServer } from "node:http";
 
 const PORT = Number(process.env.MOCK_PORT ?? 3099);
-let sent = [], shipments = [], parcels = new Map(), nextParcel = 700001;
+let sent = [], shipments = [], parcels = new Map(), nextParcel = 700001, failOn = null;
 const PDF = Buffer.from("%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 288 432]>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n");
 
 const json = (res, status, body) => { res.writeHead(status, { "Content-Type": "application/json" }); res.end(JSON.stringify(body)); };
@@ -24,7 +24,7 @@ createServer(async (req, res) => {
   // — contrôle —
   if (path === "/_sent") return json(res, 200, sent);
   if (path === "/_shipments") return json(res, 200, shipments);
-  if (path === "/_reset") { sent = []; shipments = []; parcels = new Map(); return json(res, 200, { ok: true }); }
+  if (path === "/_reset") { sent = []; shipments = []; parcels = new Map(); failOn = null; return json(res, 200, { ok: true }); }
   let m = path.match(/^\/_parcels\/(\d+)\/status$/);
   if (m) { const p = parcels.get(Number(m[1])); if (!p) return json(res, 404, {}); p.statusId = body.id; p.statusMessage = body.message; return json(res, 200, view(p)); }
 
@@ -34,6 +34,17 @@ createServer(async (req, res) => {
     sent.push({ to: body.to?.[0], from: body.from, replyTo: body.reply_to, subject: body.subject, html: body.html, text: body.text, at: new Date().toISOString() });
     return json(res, 200, { id: `mock-${sent.length}` });
   }
+
+  // Un lot d'e-mails (les campagnes) : un tableau de messages, tout passe ou tout échoue. `MOCK_BATCH_FAIL` : une
+  // adresse dont la présence dans un lot le fait refuser, pour tester les échecs.
+  if (path === "/resend/emails/batch" && req.method === "POST") {
+    if (!req.headers.authorization) return json(res, 401, { message: "Missing API key" });
+    const lot = Array.isArray(body) ? body : [];
+    if (lot.some((m) => m.to?.[0] === failOn)) return json(res, 422, { message: "Invalid recipient" });
+    for (const m of lot) sent.push({ to: m.to?.[0], from: m.from, replyTo: m.reply_to, subject: m.subject, html: m.html, text: m.text, headers: m.headers ?? null, at: new Date().toISOString() });
+    return json(res, 200, { data: lot.map((_, i) => ({ id: `mock-lot-${sent.length - lot.length + i + 1}` })) });
+  }
+  if (path === "/_fail-on") { failOn = body.email ?? null; return json(res, 200, { failOn }); }
 
   // — Sendcloud —
   if (path.startsWith("/sendcloud/") && !String(req.headers.authorization ?? "").startsWith("Basic ")) return json(res, 401, { errors: [{ detail: "Authentication required" }] });

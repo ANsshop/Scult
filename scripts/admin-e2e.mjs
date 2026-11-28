@@ -29,6 +29,9 @@ const one = async (q, p) => (await db.query(q, p)).rows[0];
 let failed = 0;
 const check = (name, ok, detail = "") => { console.log(`${ok ? "✓" : "✗"} ${name}${detail ? " — " + detail : ""}`); if (!ok) failed++; };
 
+// Plusieurs passages de suite (chacun essaie un mauvais mot de passe) finiraient par bloquer la connexion : on repart de zéro.
+await db.query("delete from login_attempts");
+
 // 1. Accès : sans session, l'admin renvoie à la connexion
 for (const path of ["/admin", "/admin/commandes", "/admin/reglages"]) {
   const r = await fetch(base + path, { redirect: "manual" });
@@ -121,7 +124,11 @@ check("avis de remboursement envoyé pour chaque remboursement consigné", mails
 check("le stock est revenu à sa valeur de départ", (await one("select stock from variants where sku = 'SCULT-CRI-690-FP'")).stock === stock0);
 
 // Annulation d'une commande en attente, avec retour en stock
-const waitingOrder = await one("select o.id, (select sum(units)::int from order_lines l where l.order_id = o.id) as units from orders o where status = 'paid' order by paid_at limit 1");
+// Elle est créée pour ce test (un pot, par le signal Stripe) : les commandes de démonstration « payées » ne sont pas inépuisables.
+const refAnnul = "cs_test_e2e_annul_" + Date.now();
+const payloadAnnul = JSON.stringify({ id: "evt_e2e_annul_" + Date.now(), object: "event", type: "checkout.session.completed", data: { object: { ...session, id: refAnnul, metadata: { lines: JSON.stringify([{ sku: "SCULT-CRI-690-FP", quantity: 1 }]), shippingCents: "590" } } } });
+await fetch(base + "/api/stripe/webhook", { method: "POST", body: payloadAnnul, headers: { "stripe-signature": Stripe.webhooks.generateTestHeaderString({ payload: payloadAnnul, secret: env.STRIPE_WEBHOOK_SECRET }), "content-type": "application/json" } });
+const waitingOrder = await one("select o.id, (select sum(units)::int from order_lines l where l.order_id = o.id) as units from orders o where external_ref = $1", [refAnnul]);
 const sBefore = (await one("select stock from variants where sku = 'SCULT-CRI-690-FP'")).stock;
 await page.goto(`${base}/admin/commandes/${waitingOrder.id}`);
 await page.locator('summary:has-text("Annuler la commande")').click();
@@ -261,6 +268,90 @@ await visitor.goto(base + "/produits/cri?intro=0");
 check("boutique ouverte : le bouton d'achat revient", (await visitor.locator('main button:has-text("Ajouter"):visible').count()) > 0 && (await visitor.locator("#liste").count()) === 0);
 await visitorCtx.close();
 await db.query("delete from waitlist where email like '%@liste.test'");
+
+// Campagnes d'e-mails : brouillon, test, envoi à la liste d'attente, désinscription, échec et relance
+await db.query("delete from campaigns where name like 'Test %' or name = 'Sortie'");
+await db.query("delete from waitlist where email like '%@camp.test'");
+await db.query("delete from email_optouts where email like '%@camp.test'");
+await db.query("insert into waitlist (email, source) values ('a@camp.test', 'tiktok'), ('b@camp.test', 'direct'), ('c@camp.test', 'direct')");
+await db.query("insert into waitlist (email, source, notified_at) values ('d@camp.test', 'direct', now())");
+await db.query("insert into email_optouts (email) values ('c@camp.test')");
+const campSent = async (from) => (await sent()).slice(from);
+const fromCamp = (await sent()).length;
+const draft = async () => {
+  await page.goto(base + "/admin/campagnes");
+  await Promise.all([page.waitForURL(/\/admin\/campagnes\/[0-9a-f-]{36}/), page.click('button:has-text("Brouillon de l\'e-mail de sortie")')]);
+  return page.url().split("?")[0];
+};
+const campUrl = await draft();
+const campId = campUrl.split("/").pop();
+const press = async (value, expect = /ok=|erreur=/) => { await Promise.all([page.waitForURL(expect), page.click(`button[name="intent"][value="${value}"]`)]); return decodeURIComponent(page.url().split("?")[1] ?? ""); };
+await page.goto(campUrl);
+await page.fill('input[name="name"]', "Test sortie");
+await page.fill('textarea[name="body"]', "Premier paragraphe **important**.\n\nSecond paragraphe.");
+check("campagne : le brouillon s'enregistre", (await press("save")).includes("ok=") && (await one("select name, body from campaigns where id = $1", [campId])).name === "Test sortie");
+await page.goto(campUrl);
+check("campagne : l'aperçu montre l'e-mail tel qu'il partira", (await page.locator("iframe").getAttribute("srcdoc")).includes("<strong>important</strong>"));
+check("campagne : pas d'envoi sans la case de confirmation", (await press("launch")).includes("Cochez"));
+const todoUrl = await draft();
+await page.goto(todoUrl);
+check("campagne : un brouillon qui contient encore « TODO » ne peut pas partir", await page.locator('button[name="intent"][value="launch"]').isDisabled() && (await page.textContent("main")).includes("TODO"));
+await Promise.all([page.waitForURL(/\/admin\/campagnes\?ok=/), page.click('button:has-text("Supprimer le brouillon")')]);
+await page.goto(campUrl);
+await page.fill('input[name="to"]', "relecteur@camp.test");
+check("campagne : test envoyé à l'adresse choisie, marqué [TEST]", (await press("test")).includes("ok=") && (await campSent(fromCamp)).some((m) => m.to === "relecteur@camp.test" && m.subject.startsWith("[TEST] ")));
+await page.goto(campUrl);
+await page.setChecked('input[name="confirm"]', true);
+const launched = await press("launch");
+const recipients = (await db.query("select email, status from campaign_recipients where campaign_id = $1 order by email", [campId])).rows;
+check("campagne : part aux inscrits pas encore prévenus, ni au désinscrit ni au déjà prévenu", launched.includes("ok=") && recipients.map((r) => `${r.email}:${r.status}`).join(",") === "a@camp.test:sent,b@camp.test:sent", JSON.stringify(recipients));
+const mailA = (await campSent(fromCamp)).find((m) => m.to === "a@camp.test" && !m.subject.startsWith("[TEST]"));
+check("campagne : l'e-mail porte le texte, le lien suivi et la désinscription", Boolean(mailA) && mailA.html.includes("<strong>important</strong>") && /produits\/cri\?utm_source=mail-sortie[^"]*&amp;utm_medium=email|produits\/cri\?utm_source=mail-sortie[^"]*&utm_medium=email/.test(mailA.html) && mailA.html.includes("/desinscription?e=a%40camp.test&") && String(mailA.headers?.["List-Unsubscribe"]).includes("/api/desinscription?e=a%40camp.test") && mailA.text.includes("Ne plus recevoir"), mailA ? mailA.html.match(/href="[^"]*utm[^"]*"/)?.[0] : "pas d'e-mail");
+const afterCamp = await one("select (select status from campaigns where id = $1) as status, (select count(*) from waitlist where email in ('a@camp.test', 'b@camp.test') and notified_at is not null) as notified", [campId]);
+check("campagne : terminée, et les inscrits sont marqués prévenus", afterCamp.status === "sent" && Number(afterCamp.notified) === 2);
+const secondUrl = await draft();
+await page.goto(secondUrl);
+check("une seconde campagne ne réécrit pas aux inscrits déjà prévenus : audience vide, envoi grisé", await page.locator('button[name="intent"][value="launch"]').isDisabled() && (await page.textContent("main")).includes("0 adresse(s)"));
+await page.goto(secondUrl);
+await Promise.all([page.waitForURL(/\/admin\/campagnes\?ok=/), page.click('button:has-text("Supprimer le brouillon")')]);
+// La désinscription : par la page (lien du pied), puis en un clic (en-tête lu par les messageries)
+const link = mailA.html.match(/href="([^"]*\/desinscription\?[^"]*)"/)[1].replace(/&amp;/g, "&");
+const reader = await (await browser.newContext()).newPage();
+await reader.goto(link);
+check("désinscription : la page nomme l'adresse et demande confirmation", (await reader.textContent("main")).includes("a@camp.test") && !(await one("select 1 as x from email_optouts where email = 'a@camp.test'")));
+await Promise.all([reader.waitForURL(/fait=1/), reader.click('button:has-text("Oui, me désinscrire")')]);
+const outA = await one("select campaign_id, (select count(*) from waitlist where email = 'a@camp.test') as still from email_optouts where email = 'a@camp.test'");
+check("désinscription : adresse retirée de tout, rattachée à la campagne", outA?.campaign_id === campId && Number(outA.still) === 0);
+await reader.goto(link.replace(/t=[^&]+/, "t=faux"));
+check("désinscription : un lien falsifié ne désinscrit personne", (await reader.textContent("main")).includes("ne fonctionne pas"));
+await reader.close();
+const oneClick = String(mailA.headers["List-Unsubscribe"]).replace(/^<|>$/g, "").replace("a%40camp.test", "b%40camp.test");
+const badClick = await fetch(oneClick, { method: "POST" });
+const goodClick = await fetch((await campSent(fromCamp)).find((m) => m.to === "b@camp.test" && m.headers).headers["List-Unsubscribe"].replace(/^<|>$/g, ""), { method: "POST" });
+check("désinscription en un clic : acceptée avec la bonne signature seulement", badClick.status === 400 && goodClick.status === 200 && Boolean(await one("select 1 as x from email_optouts where email = 'b@camp.test'")));
+await page.goto(campUrl);
+check("campagne : la page compte les envois et les désinscrits", /Envoyés\s*2 \/ 2/.test((await page.textContent("main")).replace(/\u00a0|\u202f/g, " ")) && /Désinscrits\s*2/.test(await page.textContent("main")));
+// Un échec du service d'envoi, puis la relance
+await db.query("insert into waitlist (email) values ('e@camp.test')");
+await fetch(MOCK + "/_fail-on", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email: "e@camp.test" }) });
+const thirdUrl = await draft();
+await page.goto(thirdUrl);
+await page.fill('input[name="name"]', "Test échec");
+await page.fill('textarea[name="body"]', "Un texte complet, sans rien à compléter.");
+await press("save");
+await page.goto(thirdUrl);
+await page.setChecked('input[name="confirm"]', true);
+await press("launch");
+const failedRow = await one("select status, error from campaign_recipients where campaign_id = $1", [thirdUrl.split("/").pop()]);
+check("campagne : un refus du service est noté comme un échec, avec sa raison", failedRow?.status === "failed" && /422/.test(failedRow.error ?? ""), JSON.stringify(failedRow));
+await fetch(MOCK + "/_fail-on", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({}) });
+await page.goto(thirdUrl);
+await Promise.all([page.waitForURL(/ok=|erreur=/), page.click('button:has-text("Relancer les")')]);
+const retried = decodeURIComponent(page.url().split("?")[1] ?? "");
+check("campagne : les échecs se relancent", retried.includes("ok=") && (await one("select status from campaign_recipients where campaign_id = $1", [thirdUrl.split("/").pop()])).status === "sent");
+await db.query("delete from campaigns where name like 'Test %' or name = 'Sortie'");
+await db.query("delete from waitlist where email like '%@camp.test'");
+await db.query("delete from email_optouts where email like '%@camp.test'");
 
 // Code promo sur la page de commande : la raison du refus, puis la remise
 const shop = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
