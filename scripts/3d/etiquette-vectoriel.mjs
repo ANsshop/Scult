@@ -176,6 +176,11 @@ const lid = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-BLEED} ${-BLEED
 </svg>`;
 writeFileSync(resolve(OUT, "SCULT-couvercle.svg"), stamp("dessus du couvercle", `diamètre ${D} mm`) + lid);
 console.log("écrit SCULT-couvercle.svg");
+// La bouche seule, sans le disque : le logo à poser où l'on veut (60 mm de large ici, mais c'est un tracé : il s'agrandit sans perte).
+const SH = sh * k;
+const mouth = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SW} ${SH.toFixed(3)}" width="${SW}mm" height="${SH.toFixed(2)}mm"><g id="rose-metallise"><title>Rose métallisé : le sourire</title><path fill="${ROSE}" fill-rule="evenodd" d="${smileD}" transform="scale(${k.toFixed(5)})"/></g></svg>`;
+writeFileSync(resolve(OUT, "SCULT-sourire.svg"), `<?xml version="1.0" encoding="UTF-8"?>\n<!-- SCULT · le sourire du couvercle, seul · tracé · couleur RVB -->\n` + mouth);
+console.log("écrit SCULT-sourire.svg");
 
 // ——— Les PDF ———
 const browser = await chromium.launch({ channel: "chrome", headless: true });
@@ -188,6 +193,7 @@ const toPdf = async (svg, w, h, name) => {
 };
 await toPdf(label, WB, HB, "SCULT-etiquette-pot.pdf");
 await toPdf(lid, D + 2 * BLEED, D + 2 * BLEED, "SCULT-couvercle.pdf");
+await toPdf(mouth, SW, SH, "SCULT-sourire.pdf");
 
 // ——— La fiche technique ———
 const ZONES = [["Dos, côté gauche : ingrédients, conseils, précautions", 0, 58], ["Face", 76, 196], ["Dos, côté droit : composition par dose", 213.5, W]];
@@ -232,7 +238,7 @@ await fiche.setContent(`<!doctype html><meta charset="utf-8"><style>
       <h2>Les fichiers</h2>
       <ul>
         <li><strong>SCULT-etiquette-pot.pdf</strong> et <strong>.svg</strong> : l'étiquette à l'échelle 1. Tous les textes sont en tracés : aucune police à fournir.</li>
-        <li><strong>SCULT-couvercle.pdf</strong> et <strong>.svg</strong> : le dessus du couvercle.</li>
+        <li><strong>SCULT-couvercle.pdf</strong> et <strong>.svg</strong> : le dessus du couvercle, avec le sourire. <strong>SCULT-sourire</strong> : le sourire seul, sans fond.</li>
         <li>Une seule image : le bouffon, photo détourée en noir et blanc, à 400 points par pouce à la taille imprimée. Tout le reste est vectoriel.</li>
         <li>Les éléments sont rangés par groupes nommés (fond, rose métallisé, photo, blanc, noir sur rose, rose texte) pour séparer les passes.</li>
       </ul>
