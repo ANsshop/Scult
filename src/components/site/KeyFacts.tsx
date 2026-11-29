@@ -1,0 +1,105 @@
+import Link from "next/link";
+import { ButtonLink } from "@/components/ui/Button";
+import { Container } from "@/components/ui/Container";
+import { ToggleArrow } from "@/components/ui/ToggleArrow";
+import FORMULE from "@/lib/content/cri-formule.json";
+import { shortAmount } from "@/lib/content/formula";
+import { FOCUS, KEY_FACTS } from "@/lib/content/site";
+
+/**
+ * L'essentiel du produit, à la façon des fiches de BioTechUSA (demandé le 2026-11-29) : une carte claire, une
+ * liste à puces de chiffres — ce qu'il y a dans une dose — et, à part, ce que contient le complexe Focus.
+ * Sobre, lisible d'un coup d'œil ; elle remplace la grande section noire du complexe.
+ *
+ * Tout vient de cri-formule.json. Des quantités et des noms, aucune promesse d'effet (scripts/gate.sh).
+ */
+const amount = (nom: string) => shortAmount(FORMULE.actifs.find((a) => a.nom === nom)?.quantite ?? "TODO");
+const COUNT = FORMULE.complexe.ingredients.length;
+const FACTS: { value: string; label: string; focus?: boolean }[] = [
+  { value: amount("L-citrulline"), label: "de L-citrulline" },
+  { value: amount("Bêta-alanine"), label: "de bêta-alanine" },
+  { value: amount("Créatine"), label: "de créatine" },
+  { value: FORMULE.cafeineTotale, label: "de caféine, en deux formes" },
+  { value: FORMULE.complexe.quantite, label: `de ${FORMULE.complexe.nom.replace(/^C/, "c")}`, focus: true },
+  { value: `${FORMULE.doses} doses`, label: `par pot de ${FORMULE.poids}` },
+];
+
+/** « Mucuna pruriens (L-DOPA 99 %) » → le nom, et sa précision entre parenthèses. */
+function split(nom: string): { name: string; detail: string | null } {
+  const m = nom.match(/^(.*?)\s*\((.+)\)$/);
+  return m ? { name: m[1], detail: m[2] } : { name: nom, detail: null };
+}
+
+/** La carte « L'essentiel, par dose » : les chiffres clés en liste à puces ; la ligne du complexe Focus est mise en avant. */
+export function KeyFacts({ className = "", link = false }: { className?: string; link?: boolean }) {
+  return (
+    <div className={`rounded-card bg-surface p-5 md:p-6 ${className}`}>
+      <p className="text-[1.05rem] font-semibold">{KEY_FACTS.title}</p>
+      <ul className="mt-4 space-y-2.5">
+        {FACTS.map((f) => (
+          <li key={f.label} className="flex items-baseline gap-3 text-[0.95rem] leading-snug">
+            <span aria-hidden className="relative top-[-0.1em] h-1.5 w-1.5 shrink-0 rounded-full bg-rose" />
+            <span>
+              <strong className="font-semibold tabular-nums">{f.value}</strong> <span className={f.focus ? "font-semibold" : "text-doux"}>{f.label}</span>
+              {f.focus && <span className="ml-2 inline-block rounded-full bg-rose px-2 py-0.5 text-[0.72rem] font-semibold text-noir">{COUNT} ingrédients</span>}
+            </span>
+          </li>
+        ))}
+      </ul>
+      {link && <Link href="#focus" className="mt-4 inline-block text-[0.9rem] font-medium underline decoration-rose decoration-2 underline-offset-[5px] hover:text-rose">{KEY_FACTS.link}</Link>}
+    </div>
+  );
+}
+
+/** Ce que contient le complexe Focus : son poids, puis un ingrédient par ligne — son nom, ce qu'il est. */
+export function FocusContents() {
+  const { quantite, ingredients } = FORMULE.complexe;
+  return (
+    <div>
+      <p><strong className="font-semibold text-texte tabular-nums">{quantite}</strong> par dose, en {COUNT} ingrédients. {FOCUS.note}</p>
+      <ul className="mt-3 divide-y border-y">
+        {ingredients.map((ing) => {
+          const { name, detail } = split(ing.nom);
+          const gloss = FOCUS.glosses[ing.nom as keyof typeof FOCUS.glosses];
+          return (
+            <li key={ing.nom} className="py-2.5">
+              <span className="font-medium text-texte">{name}</span>{detail && <span className="text-doux"> · {detail}</span>}
+              {gloss && <span className="mt-0.5 block text-[0.88rem] text-doux">{gloss}</span>}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+/** Le volet « Que contient le complexe Focus ? » de la fiche produit (ancre #focus), ouvert d'emblée. */
+export function FocusAccordion() {
+  return (
+    <details id="focus" className="group scroll-mt-28 py-5" open>
+      <summary className="flex cursor-pointer list-none items-center justify-between font-bold [&::-webkit-details-marker]:hidden">{FOCUS.question}<ToggleArrow /></summary>
+      <div className="mt-4 text-[0.95rem] leading-relaxed text-doux"><FocusContents /></div>
+    </details>
+  );
+}
+
+/** Sur l'accueil : l'essentiel à gauche, le complexe Focus à droite, et le lien vers la fiche. */
+export function DoseSection() {
+  return (
+    <section id="dose" aria-labelledby="dose-titre" className="scroll-mt-(--entete) border-b bg-fond">
+      <Container className="py-16 md:py-24">
+        <h2 id="dose-titre" className="text-[clamp(1.6rem,3.2vw,2.4rem)] font-semibold leading-tight tracking-[-0.02em]">{KEY_FACTS.heading}</h2>
+        <div className="mt-8 grid items-start gap-4 md:mt-10 md:grid-cols-2 md:gap-6">
+          <div>
+            <KeyFacts />
+            <ButtonLink href={KEY_FACTS.cta.href} className="mt-6 md:h-14 md:px-10">{KEY_FACTS.cta.label}</ButtonLink>
+          </div>
+          <div className="rounded-card border bg-white p-5 text-[0.95rem] leading-relaxed text-doux md:p-6">
+            <p className="text-[1.05rem] font-semibold text-texte">{FOCUS.question}</p>
+            <div className="mt-3"><FocusContents /></div>
+          </div>
+        </div>
+      </Container>
+    </section>
+  );
+}

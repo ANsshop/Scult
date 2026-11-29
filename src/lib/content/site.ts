@@ -70,14 +70,10 @@ export const HERO = {
  * ⚠ Provisoire, à faire relire avec l'étiquetage.
  */
 export const FOCUS = {
-  eyebrow: "Dans chaque dose",
-  /** Le rappel du complexe près du bouton d'achat de la fiche, et le lien de la section sur l'accueil. */
-  teaser: (count: number) => `${count} ingrédients · voir lesquels`,
-  cta: { label: "Voir le produit", href: "/produits/cri" },
-  text: (count: number, amount: string) => `${count} ingrédients réunis en un seul complexe : ${amount} par dose. Les voici, un par un.`,
-  per: "par dose",
-  /** La dernière case de la section : elle mène à la composition complète, sur la fiche. */
-  rest: { eyebrow: "Et le reste", title: "Toute la formule", text: "Citrulline, bêta-alanine, créatine, théanine, caféine : chaque dose, au milligramme.", href: "/produits/cri#formule" },
+  /** Le titre du volet (fiche) et de la carte (accueil), façon « Que contient… ? ». */
+  question: "Que contient le complexe Focus ?",
+  /** Ce qu'on sait, et ce qu'on ne sait pas : le poids du complexe est connu, pas celui de chaque ingrédient. */
+  note: "Le détail par ingrédient n'est pas communiqué.",
   glosses: {
     "DMAE bitartrate": "Diméthylaminoéthanol, sous forme de bitartrate.",
     "Hericium erinaceus (lion's mane)": "Un champignon, la « crinière de lion ».",
@@ -104,6 +100,14 @@ export const SLIDES = [
     pot: { x: 66, y: 51.9, width: 45.5, tilt: -8, orbit: "8deg 72deg 135%" },
   },
 ];
+
+/** La carte « L'essentiel » (fiche produit, accueil) : les chiffres clés d'une dose, en liste. */
+export const KEY_FACTS = {
+  title: "L'essentiel, par dose",
+  heading: "Ce qu'il y a dans une dose",
+  link: "Que contient le complexe Focus ?",
+  cta: { label: "Voir le produit", href: "/produits/cri" },
+};
 
 /** La mascotte de face (page 404). */
 export const BOUFFON = {

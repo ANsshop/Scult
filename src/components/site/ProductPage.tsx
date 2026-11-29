@@ -9,7 +9,7 @@ import { ProductGallery } from "./ProductGallery";
 import { FlavourGallery, FlavourIngredients, FlavourProvider, FlavourSku } from "./FlavourContext";
 import { Reassurance } from "./Reassurance";
 import { FaqPreview } from "./FaqPreview";
-import { FocusComplex, FocusTeaser } from "./FocusComplex";
+import { FocusAccordion, KeyFacts } from "./KeyFacts";
 import { ToggleArrow } from "@/components/ui/ToggleArrow";
 import { CLAIMS } from "@/lib/content/methode";
 import { FAQ_ITEMS } from "@/lib/content/faq";
@@ -94,8 +94,8 @@ export function ProductPage({ product, offer, launch }: { product: Product; offe
           {info?.caffeineWarning && (
             <p className="mt-4 rounded-chip border border-rose px-4 py-3 text-sm">{info.caffeineWarning}</p>
           )}
-          {/* Le complexe Focus, rappelé près du bouton : il mène à sa section, juste sous ce bloc */}
-          {product.slug === "cri" && <FocusTeaser className="mt-5" />}
+          {/* L'essentiel en une liste, comme sur les fiches de BioTechUSA : les chiffres d'une dose, le complexe Focus en tête d'affiche */}
+          {product.slug === "cri" && <KeyFacts link className="mt-5" />}
           <Reassurance className="mt-7" />
           <p className="mt-8 max-w-md leading-relaxed text-doux">{product.description}</p>
           <div className="mt-8 divide-y border-y">
@@ -145,6 +145,7 @@ export function ProductPage({ product, offer, launch }: { product: Product; offe
                 </div>
               </details>
             )}
+            {product.slug === "cri" && <FocusAccordion />}
             {info && (
               <details className="group py-5">
                 <summary className="flex cursor-pointer list-none items-center justify-between font-bold [&::-webkit-details-marker]:hidden">Ingrédients<ToggleArrow /></summary>
@@ -168,8 +169,6 @@ export function ProductPage({ product, offer, launch }: { product: Product; offe
           </div>
         </div>
       </Container>
-      {/* Le complexe Focus, tout de suite après le bloc d'achat (il était tout en bas de la fiche jusqu'au 2026-11-29) */}
-      {product.slug === "cri" && <FocusComplex />}
       <FaqPreview count={3} />
 
     </FlavourProvider>
