@@ -9,6 +9,7 @@ import { ProductGallery } from "./ProductGallery";
 import { FlavourGallery, FlavourIngredients, FlavourProvider, FlavourSku } from "./FlavourContext";
 import { Reassurance } from "./Reassurance";
 import { FaqPreview } from "./FaqPreview";
+import { UgcSection } from "./UgcSection";
 import { FocusAccordion, KeyFacts } from "./KeyFacts";
 import { ToggleArrow } from "@/components/ui/ToggleArrow";
 import { CLAIMS } from "@/lib/content/methode";
@@ -169,6 +170,7 @@ export function ProductPage({ product, offer, launch }: { product: Product; offe
           </div>
         </div>
       </Container>
+      {product.slug === "cri" && <UgcSection className="border-t" />}
       <FaqPreview count={3} />
 
     </FlavourProvider>

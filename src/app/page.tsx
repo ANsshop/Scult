@@ -5,6 +5,7 @@ import { Hero } from "@/components/site/Hero";
 import { Slider } from "@/components/site/Slider";
 import { FaqPreview } from "@/components/site/FaqPreview";
 import { DoseSection } from "@/components/site/KeyFacts";
+import { UgcSection } from "@/components/site/UgcSection";
 import { JsonLd } from "@/components/site/JsonLd";
 import { organizationJsonLd } from "@/lib/seo";
 import { getFlavourOffer, getProductBySlug } from "@/lib/catalog/queries";
@@ -39,6 +40,8 @@ export default async function Home() {
       <main>
         <Hero />
         <Slider buy={buy} />
+        {/* Le pot dans des mains, en vidéos verticales (2026-11-29) : des vidéos de la marque, générées par IA et dites telles */}
+        <UgcSection />
         {/* Ce qu'il y a dans une dose, en liste claire, et le complexe Focus à côté (façon BioTechUSA, 2026-11-29) */}
         <DoseSection />
         <FaqPreview />
