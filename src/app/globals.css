@@ -305,6 +305,54 @@ label:has(> input[name="quantite"])::after {
 }
 label:has(> input[name="quantite"]):hover::after { animation: carte-reflet 1.1s cubic-bezier(0.45, 0, 0.55, 1); }
 
+/* Les boutons-autocollants de l'affiche (slider de l'accueil) : deux étiquettes collées de travers, en lettres
+   d'affiche, avec une ombre dure. Au repos, elles se décollent un peu toutes les sept secondes ; au survol elles se
+   redressent et se soulèvent, le texte saute comme dans l'intro ; sous le doigt, elles s'écrasent sur l'affiche.
+   Les propriétés `rotate`, `translate` et `scale` sont séparées : elles se combinent avec celles des boutons du site. */
+.btn-sticker {
+  --ombre: var(--color-noir);
+  --penche: -3deg;
+  --eclat-1: #fff; --eclat-2: rgb(7 7 7 / 0.4);
+  height: 3.4rem !important; padding-inline: 0.8rem !important; border-radius: 0.85rem !important; gap: 0.5rem !important;
+  font-family: var(--font-affiche) !important; font-style: italic; font-weight: 800 !important;
+  letter-spacing: 0.01em !important; line-height: 1 !important; white-space: nowrap;
+  rotate: var(--penche); box-shadow: 5px 5px 0 var(--ombre);
+  transition: rotate 0.28s var(--ease-scult), translate 0.28s var(--ease-scult), box-shadow 0.28s var(--ease-scult), background-color 0.2s;
+  animation: sticker-decolle 7s ease-in-out infinite;
+}
+/* La taille des lettres est dans la couche « base » : les boutons du site fixent la leur avec `!important` dans la
+   couche des utilitaires, et entre deux `!important`, c'est la couche la plus ancienne qui gagne. */
+@layer base {
+  .btn-sticker { font-size: clamp(1.2rem, 5vw, 1.5rem) !important; }
+  @media (min-width: 768px) { .btn-sticker { font-size: 1.75rem !important; } }
+}
+.btn-sticker--noir {
+  --ombre: var(--color-rose);
+  --penche: 2.5deg;
+  --eclat-1: var(--color-rose); --eclat-2: rgb(255 255 255 / 0.55);
+  --btn-reflet: rgb(255 46 147 / 0.5);
+  background: var(--color-noir) !important; color: #fff !important;
+  animation-delay: -3.5s;
+}
+.btn-sticker-fleche { display: none; transition: translate 0.28s var(--ease-scult); }
+@media (min-width: 768px) {
+  .btn-sticker { height: 4rem !important; padding-inline: 1.6rem !important; box-shadow: 6px 6px 0 var(--ombre); }
+  .btn-sticker-fleche { display: inline; }
+}
+@media (hover: hover) {
+  .btn-sticker:hover { rotate: 0deg; translate: -3px -4px; scale: 1 !important; box-shadow: 10px 11px 0 var(--ombre); animation: sticker-saute 0.34s steps(1, end); }
+  .btn-sticker:hover .btn-sticker-fleche { translate: 0.35rem 0; }
+}
+.btn-sticker:active { rotate: 0deg; translate: 4px 4px; scale: 1 !important; box-shadow: 0 0 0 var(--ombre); }
+.btn-sticker:focus-visible { rotate: 0deg; }
+@keyframes sticker-decolle { 0%, 86%, 100% { translate: 0 0; } 90% { translate: 0 -3px; rotate: calc(var(--penche) * 2); } 94% { translate: 0 0; rotate: calc(var(--penche) * 0.3); } }
+@keyframes sticker-saute {
+  0%   { text-shadow: 3px 0 0 var(--eclat-1), -3px 0 0 var(--eclat-2); }
+  30%  { text-shadow: -3px 1px 0 var(--eclat-1), 3px -1px 0 var(--eclat-2); }
+  60%  { text-shadow: 2px -1px 0 var(--eclat-1), -1px 1px 0 var(--eclat-2); }
+  100% { text-shadow: none; }
+}
+
 /* L'invitation à faire tourner un modèle 3D (TurnHint) : le doigt glisse de gauche à droite. */
 @keyframes invite-geste { 0%, 100% { transform: translateX(-3px); } 50% { transform: translateX(3px); } }
 .invite-geste { animation: invite-geste 1.4s cubic-bezier(0.45, 0, 0.55, 1) infinite; }

@@ -4,9 +4,6 @@
  */
 import { existsSync, readFileSync } from "node:fs";
 
-export const LOCAL_PORT = 54329;
-export const LOCAL_URL = `postgresql://scult:scult@localhost:${LOCAL_PORT}/scult`;
-
 for (const file of [".env.local", ".env"]) {
   if (!existsSync(file)) continue;
   for (const line of readFileSync(file, "utf8").split("\n")) {
@@ -15,6 +12,11 @@ for (const file of [".env.local", ".env"]) {
     process.env[m[1]] = m[2].replace(/^(['"])(.*)\1.*$/, "$2").replace(/\s+#.*$/, "");
   }
 }
+
+// Le port de la base embarquée. `DB_LOCAL_PORT` le déplace quand un autre projet occupe déjà celui par défaut
+// sur la machine (arrivé le 2026-11-29 : une autre base locale écoutait sur 54329) ; DATABASE_URL doit alors suivre.
+export const LOCAL_PORT = Number(process.env.DB_LOCAL_PORT) || 54329;
+export const LOCAL_URL = `postgresql://scult:scult@localhost:${LOCAL_PORT}/scult`;
 
 export function databaseUrl() {
   return process.env.DATABASE_URL || LOCAL_URL;
