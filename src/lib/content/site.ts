@@ -19,7 +19,7 @@ const dose = (nom: string) => shortAmount(FORMULE.actifs.find((a) => a.nom === n
  * la même que la fiche produit, la FAQ et l'avertissement caféine. Quand la
  * formule change là-bas, cette ligne suit.
  */
-const DOSAGES = `Citrulline ${dose("L-citrulline")}. Bêta-alanine ${dose("Bêta-alanine")}. Caféine ${FORMULE.cafeineTotale}.`;
+const DOSAGES = `Citrulline ${dose("L-citrulline")}. Bêta-alanine ${dose("Bêta-alanine")}. Caféine ${FORMULE.cafeineTotale}. ${FORMULE.complexe.nom} ${FORMULE.complexe.quantite}.`;
 
 /** Phase rose : le faux site. Décor pur — jamais lu par un lecteur d'écran, jamais indexé. */
 export const INTRO = {
@@ -71,9 +71,13 @@ export const HERO = {
  */
 export const FOCUS = {
   eyebrow: "Dans chaque dose",
+  /** Le rappel du complexe près du bouton d'achat de la fiche, et le lien de la section sur l'accueil. */
+  teaser: (count: number) => `${count} ingrédients · voir lesquels`,
+  cta: { label: "Voir le produit", href: "/produits/cri" },
   text: (count: number, amount: string) => `${count} ingrédients réunis en un seul complexe : ${amount} par dose. Les voici, un par un.`,
-  total: "Le complexe",
   per: "par dose",
+  /** La dernière case de la section : elle mène à la composition complète, sur la fiche. */
+  rest: { eyebrow: "Et le reste", title: "Toute la formule", text: "Citrulline, bêta-alanine, créatine, théanine, caféine : chaque dose, au milligramme.", href: "/produits/cri#formule" },
   glosses: {
     "DMAE bitartrate": "Diméthylaminoéthanol, sous forme de bitartrate.",
     "Hericium erinaceus (lion's mane)": "Un champignon, la « crinière de lion ».",

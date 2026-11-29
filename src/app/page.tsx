@@ -4,6 +4,7 @@ import { IntroRose } from "@/components/site/intro/IntroRose";
 import { Hero } from "@/components/site/Hero";
 import { Slider } from "@/components/site/Slider";
 import { FaqPreview } from "@/components/site/FaqPreview";
+import { FocusComplex } from "@/components/site/FocusComplex";
 import { JsonLd } from "@/components/site/JsonLd";
 import { organizationJsonLd } from "@/lib/seo";
 import { getFlavourOffer, getProductBySlug } from "@/lib/catalog/queries";
@@ -38,6 +39,8 @@ export default async function Home() {
       <main>
         <Hero />
         <Slider buy={buy} />
+        {/* Ce qu'il y a dans le pot que les autres n'ont pas : le complexe Focus, mis en avant (2026-11-29) */}
+        <FocusComplex cta />
         <FaqPreview />
       </main>
       <Footer />
