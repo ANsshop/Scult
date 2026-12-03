@@ -15,8 +15,9 @@
  */
 export type UgcClip = { id: string; label: string; alt: string; ai: boolean };
 
-export const UGC: { heading: string; note: string; aiTag: string; clips: UgcClip[] } = {
-  heading: "Le pot, en vidéo",
+export const UGC: { eyebrow: string; heading: string; note: string; aiTag: string; clips: UgcClip[] } = {
+  eyebrow: "En vidéo",
+  heading: "Le pot, partout.",
   note: "Des vidéos de la marque, générées par IA. Ce ne sont pas des avis de clients.",
   aiTag: "Généré par IA",
   clips: [

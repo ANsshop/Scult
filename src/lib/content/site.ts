@@ -104,9 +104,53 @@ export const SLIDES = [
 /** La carte « L'essentiel » (fiche produit, accueil) : les chiffres clés d'une dose, en liste. */
 export const KEY_FACTS = {
   title: "L'essentiel, par dose",
-  heading: "Ce qu'il y a dans une dose",
+  eyebrow: "La formule",
+  heading: "Ce qu'il y a dans une dose.",
   link: "Que contient le complexe Focus ?",
   cta: { label: "Voir le produit", href: "/produits/cri" },
+};
+
+/**
+ * L'architecture « page de vente », reprise d'Arntreal (arntreal.com) le 2026-12-03 : l'offre expliquée en
+ * trois étapes numérotées, une fiche produit déroulée en sections sous le bloc d'achat (plus de volets à
+ * ouvrir), et l'offre rappelée en bas de page, avec un bouton qui ramène au bloc d'achat.
+ * Ce qu'on n'a PAS repris, parce qu'on ne l'a pas : avis de clients, nombre de ventes, stock qui fond,
+ * compte à rebours, tableau de comparaison avec d'autres marques. Ici, des faits : prix, poids, doses.
+ * Les prix et le seuil de livraison ne sont pas écrits ici : ils viennent du catalogue et de lib/shipping.
+ */
+export const OFFRE = {
+  eyebrow: "L'offre",
+  heading: "Comment ça marche.",
+  steps: [
+    { title: "Choisis ton pot" },
+    { title: "Ajoute le deuxième" },
+    { title: "On te livre" },
+  ],
+  cta: "Choisir mes pots",
+  recap: { eyebrow: "L'offre", single: "1 pot", pack: "Le pack de 2" },
+};
+
+/** Les sections de la fiche produit, dans l'ordre de la page ; `tab` est le libellé dans la barre d'onglets. */
+export const FICHE = {
+  pitch: { tags: ["Pot de {poids}", "{doses} doses", "Goût {gout}"] },
+  formule: { id: "formule", tab: "Formule", eyebrow: "La formule", heading: "Ce qu'il y a dans une dose." },
+  usage: {
+    id: "utilisation", tab: "Utilisation", eyebrow: "Le mode d'emploi", heading: "Comment le prendre.",
+    steps: ["Mélange", "Commence par une demi-dose", "Une dose par jour"],
+    precautions: "Précautions d'emploi",
+    ingredients: "Ingrédients",
+  },
+  videos: { id: "videos", tab: "Vidéos" },
+  service: {
+    id: "livraison", tab: "Livraison", eyebrow: "Le service", heading: "Livraison, retours, fabrication.",
+    cards: [
+      { title: "Livraison", question: "Quels sont les délais et tarifs de livraison ?" },
+      { title: "Retours", question: "Puis-je retourner un pot ?" },
+      { title: "Fabrication", question: "Où sont fabriqués les produits ?" },
+    ],
+  },
+  faq: { id: "questions", tab: "Questions" },
+  autre: { eyebrow: "Aussi chez SCULT", cta: "Voir les pochons" },
 };
 
 /** La mascotte de face (page 404). */

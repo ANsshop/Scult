@@ -1,5 +1,6 @@
 import { Container } from "@/components/ui/Container";
 import { UGC } from "@/lib/content/ugc";
+import { SectionHead } from "./Offre";
 import { UgcClips } from "./UgcClips";
 
 /**
@@ -12,8 +13,8 @@ export function UgcSection({ className = "" }: { className?: string }) {
   return (
     <section id="videos" aria-labelledby="videos-titre" className={`scroll-mt-(--entete) border-b bg-fond ${className}`}>
       <Container className="py-16 md:py-24">
-        <h2 id="videos-titre" className="text-[clamp(1.6rem,3.2vw,2.4rem)] font-semibold leading-tight tracking-[-0.02em]">{UGC.heading}</h2>
-        <p className="mt-2 text-[0.9rem] text-doux">{UGC.note}</p>
+        <SectionHead eyebrow={UGC.eyebrow} heading={UGC.heading} id="videos-titre" />
+        <p className="mt-3 text-[0.9rem] text-doux">{UGC.note}</p>
         <div className="mt-8 md:mt-10">
           <UgcClips clips={UGC.clips} aiTag={UGC.aiTag} />
         </div>

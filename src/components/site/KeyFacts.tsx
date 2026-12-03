@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ButtonLink } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
-import { ToggleArrow } from "@/components/ui/ToggleArrow";
+import { SectionHead } from "./Offre";
 import FORMULE from "@/lib/content/cri-formule.json";
 import { shortAmount } from "@/lib/content/formula";
 import { FOCUS, KEY_FACTS } from "@/lib/content/site";
@@ -73,22 +73,12 @@ export function FocusContents() {
   );
 }
 
-/** Le volet « Que contient le complexe Focus ? » de la fiche produit (ancre #focus), ouvert d'emblée. */
-export function FocusAccordion() {
-  return (
-    <details id="focus" className="group scroll-mt-28 py-5" open>
-      <summary className="flex cursor-pointer list-none items-center justify-between font-bold [&::-webkit-details-marker]:hidden">{FOCUS.question}<ToggleArrow /></summary>
-      <div className="mt-4 text-[0.95rem] leading-relaxed text-doux"><FocusContents /></div>
-    </details>
-  );
-}
-
 /** Sur l'accueil : l'essentiel à gauche, le complexe Focus à droite, et le lien vers la fiche. */
 export function DoseSection() {
   return (
     <section id="dose" aria-labelledby="dose-titre" className="scroll-mt-(--entete) border-b bg-fond">
       <Container className="py-16 md:py-24">
-        <h2 id="dose-titre" className="text-[clamp(1.6rem,3.2vw,2.4rem)] font-semibold leading-tight tracking-[-0.02em]">{KEY_FACTS.heading}</h2>
+        <SectionHead eyebrow={KEY_FACTS.eyebrow} heading={KEY_FACTS.heading} id="dose-titre" />
         <div className="mt-8 grid items-start gap-4 md:mt-10 md:grid-cols-2 md:gap-6">
           <div>
             <KeyFacts />

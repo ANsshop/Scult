@@ -10,8 +10,13 @@ import { FlavourGallery, FlavourIngredients, FlavourProvider, FlavourSku } from 
 import { Reassurance } from "./Reassurance";
 import { FaqPreview } from "./FaqPreview";
 import { UgcSection } from "./UgcSection";
-import { FocusAccordion, KeyFacts } from "./KeyFacts";
-import { ToggleArrow } from "@/components/ui/ToggleArrow";
+import { FocusContents, KeyFacts } from "./KeyFacts";
+import { OfferRecap, SectionHead, Steps } from "./Offre";
+import { PaymentMarks } from "./PaymentMarks";
+import FORMULE from "@/lib/content/cri-formule.json";
+import { DEFAULT_FLAVOUR, getFlavour } from "@/lib/content/flavours";
+import { POCHONS, pochonsImage } from "@/lib/content/pochons";
+import { FICHE, FOCUS, HERO } from "@/lib/content/site";
 import { CLAIMS } from "@/lib/content/methode";
 import { FAQ_ITEMS } from "@/lib/content/faq";
 import { PRODUCT_INFO } from "@/lib/content/product-info";
@@ -21,6 +26,8 @@ import { pricePerKg } from "@/lib/seo";
 import { formatPrice } from "@/lib/utils";
 
 const answer = (q: string) => FAQ_ITEMS.find((i) => i.question === q)?.answer ?? "";
+/** Une section visée par la barre d'onglets s'arrête sous l'en-tête — et sous la barre elle-même, collante sur ordinateur. */
+const ANCHOR = "scroll-mt-(--entete) md:scroll-mt-[calc(var(--entete)+3.25rem)]";
 
 /**
  * La fiche produit : faite pour vendre. Pas de bandeau : on arrive sur le
@@ -34,15 +41,21 @@ const answer = (q: string) => FAQ_ITEMS.find((i) => i.question === q)?.answer ??
  * `launch` : avant la sortie (`open: false`), le bloc d'achat laisse la place à
  * la date et à la liste d'attente (ancre #liste) ; rien ne peut être mis au panier.
  *
- * L'ordre de la colonne : nom, prix, bloc d'achat (un pot ou le pack), puis
- * seulement la description et les détails — sur téléphone, on n'a plus à
- * descendre jusqu'en bas pour acheter. Le bouton d'achat reste à l'écran
- * pendant toute la lecture (BuyButton).
+ * L'architecture est celle d'une page de vente, reprise d'Arntreal (2026-12-03) : en haut, la galerie et le
+ * bloc d'achat, rien d'autre (nom, prix, un pot ou le pack, l'essentiel, les garanties) ; dessous, la page se
+ * déroule en sections pleine largeur, sans volet à ouvrir — la phrase, la formule, le mode d'emploi, les
+ * vidéos, le service, les questions, l'autre produit, puis l'offre rappelée. Une barre d'onglets mène à
+ * chaque section. Le bouton d'achat reste à l'écran pendant toute la lecture (BuyButton).
  */
 export function ProductPage({ product, offer, launch }: { product: Product; offer?: FlavourOffer | null; launch: Launch }) {
   const claims = CLAIMS.filter((c) => c.slug === product.slug);
   const info = PRODUCT_INFO[product.slug];
   const hasNrv = Boolean(info?.nutrition.some((n) => n.nrv));
+  const isCri = product.slug === "cri";
+  // Trois faits sous la phrase : le poids, les doses, le goût (le premier vendu).
+  const gout = getFlavour(offer?.flavours[0] ?? DEFAULT_FLAVOUR).label.toLowerCase();
+  const tags = info ? FICHE.pitch.tags.map((t) => t.replace("{poids}", `${info.netGrams} g`).replace("{doses}", String(info.servings)).replace("{gout}", gout)).filter((t) => isCri || !t.startsWith("Goût")) : [];
+  const tabs = [info && FICHE.formule, info && FICHE.usage, isCri && FICHE.videos, FICHE.service, FICHE.faq].filter((t): t is { id: string; tab: string } & Record<string, unknown> => Boolean(t));
   const skus = Object.fromEntries((offer?.flavours ?? []).map((id) => [id, offer!.singles[id]!.item.sku])) as Partial<Record<FlavourId, string>>;
   return (
     <FlavourProvider flavours={offer?.flavours ?? []}>
@@ -98,81 +111,153 @@ export function ProductPage({ product, offer, launch }: { product: Product; offe
           {/* L'essentiel en une liste, comme sur les fiches de BioTechUSA : les chiffres d'une dose, le complexe Focus en tête d'affiche */}
           {product.slug === "cri" && <KeyFacts link className="mt-5" />}
           <Reassurance className="mt-7" />
-          <p className="mt-8 max-w-md leading-relaxed text-doux">{product.description}</p>
-          <div className="mt-8 divide-y border-y">
-            {claims.length > 0 && (
-              <details className="group py-5" open>
-                <summary className="flex cursor-pointer list-none items-center justify-between font-bold [&::-webkit-details-marker]:hidden">Performance<ToggleArrow /></summary>
-                <div className="mt-4 space-y-4 text-[0.95rem] leading-relaxed text-doux">
-                  {claims.map((c) => (
-                    <div key={c.id}>
-                      <p className="text-texte">{c.claim}</p>
-                      <p className="mt-1">{c.condition}</p>
-                    </div>
-                  ))}
-                  <p className="label normal-case tracking-normal">Source : <a href={claims[0].url} className="underline" rel="noopener" target="_blank">Règlement (UE) n° 432/2012, annexe.</a></p>
-                </div>
-              </details>
-            )}
-            {info && (
-              <details id="formule" className="group scroll-mt-28 py-5" open>
-                <summary className="flex cursor-pointer list-none items-center justify-between font-bold [&::-webkit-details-marker]:hidden">Composition par dose<ToggleArrow /></summary>
-                <div className="mt-4 text-[0.95rem] leading-relaxed text-doux">
-                  <p className="text-texte">{info.denomination}</p>
-                  <table className="mt-4 w-full text-left tabular-nums">
-                    <thead>
-                      <tr className="label border-b border-texte text-texte"><th className="py-2 font-normal">{info.serving}</th><th className="py-2 text-right font-normal">Quantité</th>{hasNrv && <th className="py-2 text-right font-normal">% VNR*</th>}</tr>
-                    </thead>
-                    <tbody>
-                      {info.nutrition.map((n) => (
-                        <tr key={n.name} className="border-b"><td className="py-2 text-texte">{n.name}</td><td className="py-2 text-right">{n.amount}</td>{hasNrv && <td className="py-2 text-right">{n.nrv ?? "—"}</td>}</tr>
-                      ))}
-                    </tbody>
-                  </table>
-                  {info.blend && (
-                    <div className="mt-4 overflow-hidden rounded-chip border bg-surface">
-                      <p className="label flex items-center justify-between bg-texte px-4 py-2.5 text-fond"><span>{info.blend.name}</span><span className="tabular-nums">{info.blend.amount}</span></p>
-                      <ul className="divide-y px-4 tabular-nums">
-                        {info.blend.items.map((i) => (
-                          <li key={i.name} className="flex justify-between gap-4 py-2"><span className="text-texte">{i.name}</span>{i.amount && <span>{i.amount}</span>}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                  {hasNrv && <p className="mt-2 text-sm">*VNR : valeurs nutritionnelles de référence. — : pas de valeur de référence établie.</p>}
-                  {product.slug === "cri" && (
-                    <p className="mt-4 text-sm">Chaque ingrédient a sa fiche : <Link href="/ingredients/citrulline" className="underline underline-offset-4 hover:text-rose">citrulline</Link>, <Link href="/ingredients/beta-alanine" className="underline underline-offset-4 hover:text-rose">bêta-alanine</Link>, <Link href="/ingredients/creatine" className="underline underline-offset-4 hover:text-rose">créatine</Link>, <Link href="/ingredients/cafeine" className="underline underline-offset-4 hover:text-rose">caféine</Link>, <Link href="/ingredients/l-theanine" className="underline underline-offset-4 hover:text-rose">L-théanine</Link>. Et le <Link href="/guide/pre-workout" className="underline underline-offset-4 hover:text-rose">guide du pré-workout</Link> explique comment lire l&apos;étiquette.</p>
-                  )}
-                </div>
-              </details>
-            )}
-            {product.slug === "cri" && <FocusAccordion />}
-            {info && (
-              <details className="group py-5">
-                <summary className="flex cursor-pointer list-none items-center justify-between font-bold [&::-webkit-details-marker]:hidden">Ingrédients<ToggleArrow /></summary>
-                <div className="mt-4 text-[0.95rem] leading-relaxed text-doux">{offer ? <FlavourIngredients /> : <p>{info.ingredients}</p>}</div>
-              </details>
-            )}
-            {info && (
-              <details className="group py-5">
-                <summary className="flex cursor-pointer list-none items-center justify-between font-bold [&::-webkit-details-marker]:hidden">Conseils d&apos;utilisation et précautions<ToggleArrow /></summary>
-                <div className="mt-4 text-[0.95rem] leading-relaxed text-doux"><p>{info.usage}</p><p className="mt-3">{info.warnings}</p></div>
-              </details>
-            )}
-            <details className="group py-5">
-              <summary className="flex cursor-pointer list-none items-center justify-between font-bold [&::-webkit-details-marker]:hidden">Livraison &amp; retours<ToggleArrow /></summary>
-              <div className="mt-4 text-[0.95rem] leading-relaxed text-doux"><p>{answer("Quels sont les délais et tarifs de livraison ?")}</p><p className="mt-3">{answer("Puis-je retourner un pot ?")}</p></div>
-            </details>
-            <details className="group py-5">
-              <summary className="flex cursor-pointer list-none items-center justify-between font-bold [&::-webkit-details-marker]:hidden">Fabrication<ToggleArrow /></summary>
-              <div className="mt-4 text-[0.95rem] leading-relaxed text-doux"><p>{answer("Où sont fabriqués les produits ?")}</p></div>
-            </details>
-          </div>
+          {/* Les moyens de paiement, sous les garanties : on les voit avant de payer, pas seulement en pied de page */}
+          <PaymentMarks className="mt-5" />
         </div>
       </Container>
-      {product.slug === "cri" && <UgcSection className="border-t" />}
-      <FaqPreview count={3} />
 
+      {/* ── Sous le bloc d'achat : la page de vente, déroulée en sections (architecture Arntreal, 2026-12-03) ── */}
+      <nav aria-label="Sections de la fiche" className="border-y bg-fond/95 backdrop-blur md:sticky md:top-(--entete) md:z-30">
+        <Container>
+          <ul className="-mx-5 flex gap-1 overflow-x-auto px-5 no-scrollbar md:mx-0 md:px-0">
+            {tabs.map((t) => (
+              <li key={t.id} className="shrink-0"><a href={`#${t.id}`} className="label block px-3 py-4 hover:text-rose md:px-4">{t.tab}</a></li>
+            ))}
+          </ul>
+        </Container>
+      </nav>
+
+      {/* 1. La phrase, ce que c'est, trois faits */}
+      <section aria-label="Le produit en bref" className="sombre bg-fond text-texte">
+        <Container className="py-16 md:py-24">
+          {isCri && <p className="display text-[clamp(2.6rem,8vw,6.5rem)] leading-[0.95]">{HERO.title.main} <span className="text-rose">{HERO.title.accent}</span></p>}
+          <p className={`max-w-2xl text-[1.05rem] leading-relaxed text-doux md:text-[1.2rem] ${isCri ? "mt-6 md:mt-8" : ""}`}>{product.description}</p>
+          {tags.length > 0 && (
+            <ul className="mt-7 flex flex-wrap gap-2">
+              {tags.map((t) => <li key={t} className="label rounded-full border border-texte/30 px-3.5 py-2">{t}</li>)}
+            </ul>
+          )}
+        </Container>
+      </section>
+
+      {/* 2. La formule : le tableau d'une dose, et le complexe à côté */}
+      {info && (
+        <section id={FICHE.formule.id} aria-labelledby="formule-titre" className={`${ANCHOR} border-b bg-fond`}>
+          <Container className="py-16 md:py-24">
+            <SectionHead eyebrow={FICHE.formule.eyebrow} heading={FICHE.formule.heading} id="formule-titre" />
+            <div className="mt-8 grid items-start gap-4 md:mt-12 md:grid-cols-2 md:gap-6">
+              <div className="rounded-card border bg-white p-5 text-[0.95rem] leading-relaxed text-doux md:p-7">
+                <p className="text-texte">{info.denomination}</p>
+                <table className="mt-4 w-full text-left tabular-nums">
+                  <thead>
+                    <tr className="label border-b border-texte text-texte"><th className="py-2 font-normal">{info.serving}</th><th className="py-2 text-right font-normal">Quantité</th>{hasNrv && <th className="py-2 text-right font-normal">% VNR*</th>}</tr>
+                  </thead>
+                  <tbody>
+                    {info.nutrition.map((n) => (
+                      <tr key={n.name} className="border-b"><td className="py-2 text-texte">{n.name}</td><td className="whitespace-nowrap py-2 pl-3 text-right">{n.amount}</td>{hasNrv && <td className="py-2 text-right">{n.nrv ?? "—"}</td>}</tr>
+                    ))}
+                    {info.blend && <tr className="border-b font-semibold text-texte"><td className="py-2">{info.blend.name}</td><td className="whitespace-nowrap py-2 pl-3 text-right">{info.blend.amount}</td>{hasNrv && <td />}</tr>}
+                  </tbody>
+                </table>
+                {hasNrv && <p className="mt-2 text-sm">*VNR : valeurs nutritionnelles de référence. — : pas de valeur de référence établie.</p>}
+              </div>
+              <div className="space-y-4 md:space-y-6">
+                {isCri && (
+                  <div id="focus" className={`${ANCHOR} rounded-card bg-surface p-5 text-[0.95rem] leading-relaxed text-doux md:p-7`}>
+                    <p className="text-[1.05rem] font-semibold text-texte">{FOCUS.question}</p>
+                    <div className="mt-3"><FocusContents /></div>
+                  </div>
+                )}
+                {claims.length > 0 && (
+                  <div className="rounded-card border bg-white p-5 text-[0.95rem] leading-relaxed text-doux md:p-7">
+                    <p className="text-[1.05rem] font-semibold text-texte">Performance</p>
+                    {claims.map((c) => (
+                      <div key={c.id} className="mt-3">
+                        <p className="text-texte">{c.claim}</p>
+                        <p className="mt-1">{c.condition}</p>
+                      </div>
+                    ))}
+                    <p className="mt-3 text-sm">Source : <a href={claims[0].url} className="underline" rel="noopener" target="_blank">Règlement (UE) n° 432/2012, annexe.</a></p>
+                  </div>
+                )}
+              </div>
+            </div>
+            {isCri && (
+              <p className="mt-6 max-w-3xl text-sm leading-relaxed text-doux">Chaque ingrédient a sa fiche : <Link href="/ingredients/citrulline" className="underline underline-offset-4 hover:text-rose">citrulline</Link>, <Link href="/ingredients/beta-alanine" className="underline underline-offset-4 hover:text-rose">bêta-alanine</Link>, <Link href="/ingredients/creatine" className="underline underline-offset-4 hover:text-rose">créatine</Link>, <Link href="/ingredients/cafeine" className="underline underline-offset-4 hover:text-rose">caféine</Link>, <Link href="/ingredients/l-theanine" className="underline underline-offset-4 hover:text-rose">L-théanine</Link>. Et le <Link href="/guide/pre-workout" className="underline underline-offset-4 hover:text-rose">guide du pré-workout</Link> explique comment lire l&apos;étiquette.</p>
+            )}
+          </Container>
+        </section>
+      )}
+
+      {/* 3. Le mode d'emploi, en trois étapes ; puis les précautions et la liste d'ingrédients, en clair */}
+      {info && (
+        <section id={FICHE.usage.id} aria-labelledby="utilisation-titre" className={`${ANCHOR} border-b bg-surface`}>
+          <Container className="py-16 md:py-24">
+            <SectionHead eyebrow={FICHE.usage.eyebrow} heading={FICHE.usage.heading} id="utilisation-titre" />
+            <div className="mt-8 md:mt-12">
+              {isCri
+                ? <Steps items={[FORMULE.usage, FORMULE.usageFort, FORMULE.usageFin].map((text, i) => ({ title: FICHE.usage.steps[i], text }))} />
+                : <p className="max-w-2xl leading-relaxed text-doux">{info.usage}</p>}
+            </div>
+            <div className="mt-4 grid items-start gap-4 md:mt-6 md:grid-cols-2 md:gap-6">
+              <div className="rounded-card border bg-white p-5 text-[0.95rem] leading-relaxed text-doux md:p-7">
+                <p className="text-[1.05rem] font-semibold text-texte">{FICHE.usage.precautions}</p>
+                {info.caffeineWarning && <p className="mt-3 text-texte">{info.caffeineWarning}</p>}
+                <p className="mt-3">{info.warnings}</p>
+              </div>
+              <div className="rounded-card border bg-white p-5 text-[0.95rem] leading-relaxed text-doux md:p-7">
+                <p className="text-[1.05rem] font-semibold text-texte">{FICHE.usage.ingredients}</p>
+                <div className="mt-3">{offer ? <FlavourIngredients /> : <p>{info.ingredients}</p>}</div>
+              </div>
+            </div>
+          </Container>
+        </section>
+      )}
+
+      {/* 4. Le pot dans des mains */}
+      {isCri && <UgcSection />}
+
+      {/* 5. Livraison, retours, fabrication : trois cartes, les réponses de la FAQ */}
+      <section id={FICHE.service.id} aria-labelledby="service-titre" className={`${ANCHOR} border-b bg-fond`}>
+        <Container className="py-16 md:py-24">
+          <SectionHead eyebrow={FICHE.service.eyebrow} heading={FICHE.service.heading} id="service-titre" />
+          <ul className="mt-8 grid gap-3 md:mt-12 md:grid-cols-3 md:gap-5">
+            {FICHE.service.cards.map((c) => (
+              <li key={c.title} className="rounded-card bg-surface p-5 md:p-7">
+                <p className="text-[1.1rem] font-semibold">{c.title}</p>
+                <p className="mt-2 text-[0.95rem] leading-relaxed text-doux">{answer(c.question)}</p>
+              </li>
+            ))}
+          </ul>
+        </Container>
+      </section>
+
+      {/* 6. Les questions */}
+      <div id={FICHE.faq.id} className={ANCHOR}><FaqPreview count={6} /></div>
+
+      {/* 7. L'autre produit de la boutique */}
+      {isCri && (
+        <section aria-label={FICHE.autre.eyebrow} className="border-b bg-surface">
+          <Container className="py-16 md:py-20">
+            <Link href={POCHONS.path} className="group grid items-center gap-6 rounded-card bg-white p-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] md:gap-12 md:p-8">
+              {/* eslint-disable-next-line @next/next/no-img-element -- fichier fixe, déjà aux deux largeurs */}
+              <img src={pochonsImage("face", 600)} srcSet={`${pochonsImage("face", 600)} 600w, ${pochonsImage("face", 1100)} 1100w`} sizes="(min-width: 768px) 30vw, 90vw" alt="La boîte de pochons de caféine SCULT, vue de face" loading="lazy" className="mx-auto h-auto w-full max-w-[22rem] rounded-chip transition-transform duration-500 ease-(--ease-scult) group-hover:scale-[1.03]" />
+              <div>
+                <p className="flex flex-wrap items-center gap-3">
+                  <span className="label text-discret">{FICHE.autre.eyebrow}</span>
+                  <span className="label rounded-full bg-rose px-2.5 py-0.5 font-bold text-noir">{POCHONS.badge}</span>
+                </p>
+                <p className="display mt-3 text-[clamp(1.8rem,3.6vw,3rem)]">{POCHONS.name.main} <span className="text-rose">{POCHONS.name.accent}</span></p>
+                <p className="mt-3 max-w-md leading-relaxed text-doux">{POCHONS.text}</p>
+                <p className="label mt-5 underline decoration-rose decoration-2 underline-offset-[6px] group-hover:text-rose">{FICHE.autre.cta} →</p>
+              </div>
+            </Link>
+          </Container>
+        </section>
+      )}
+
+      {/* 8. L'offre, rappelée : le bouton remonte au bloc d'achat */}
+      {offer && <OfferRecap offer={offer} launch={launch} />}
     </FlavourProvider>
   );
 }

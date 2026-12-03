@@ -6,6 +6,8 @@ import { Slider } from "@/components/site/Slider";
 import { FaqPreview } from "@/components/site/FaqPreview";
 import { DoseSection } from "@/components/site/KeyFacts";
 import { UgcSection } from "@/components/site/UgcSection";
+import { OfferRecap, OfferSteps } from "@/components/site/Offre";
+import { getLaunch } from "@/lib/launch";
 import { JsonLd } from "@/components/site/JsonLd";
 import { organizationJsonLd } from "@/lib/seo";
 import { getFlavourOffer, getProductBySlug } from "@/lib/catalog/queries";
@@ -15,7 +17,8 @@ export const metadata = { alternates: { canonical: "/" } };
 
 /**
  * Boutique mono-produit : toute la page d'accueil mène à la fiche de CRI
- * (le hero, puis le pot 3D du slider). La section « formule », avec son pot
+ * (le hero, puis le pot 3D du slider). Depuis le 2026-12-03, l'ordre suit celui d'une page de vente à la
+ * façon d'Arntreal : le produit, l'offre en trois étapes, les vidéos, la dose, les questions, l'offre rappelée. La section « formule », avec son pot
  * qui tournait au défilement, a été retirée le 2026-11-26 : elle doublait le
  * slider ; la formule se lit sur la fiche (`/produits/cri#formule`). La bande de
  * texte qui glissait sous le hero a été retirée le même jour.
@@ -24,7 +27,7 @@ export const metadata = { alternates: { canonical: "/" } };
  */
 export default async function Home() {
   // Ce que le bouton d'ajout du slider met au panier : le pot du premier goût vendu, sinon la première variante du catalogue.
-  const [cri, offer] = await Promise.all([getProductBySlug("cri"), getFlavourOffer("cri")]);
+  const [cri, offer, launch] = await Promise.all([getProductBySlug("cri"), getFlavourOffer("cri"), getLaunch()]);
   const single = offer ? offer.singles[offer.flavours[0]] : null;
   const buy = single
     ? single
@@ -40,11 +43,15 @@ export default async function Home() {
       <main>
         <Hero />
         <Slider buy={buy} />
+        {/* L'offre en trois étapes numérotées, juste sous le produit (architecture Arntreal, 2026-12-03) */}
+        {offer && <OfferSteps offer={offer} launch={launch} base="/produits/cri" />}
         {/* Le pot dans des mains, en vidéos verticales (2026-11-29) : des vidéos de la marque, générées par IA et dites telles */}
         <UgcSection />
         {/* Ce qu'il y a dans une dose, en liste claire, et le complexe Focus à côté (façon BioTechUSA, 2026-11-29) */}
         <DoseSection />
         <FaqPreview />
+        {/* L'offre rappelée avant le pied de page : le bouton mène au bloc d'achat de la fiche */}
+        {offer && <OfferRecap offer={offer} launch={launch} base="/produits/cri" />}
       </main>
       <Footer />
     </>
