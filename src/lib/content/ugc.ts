@@ -9,9 +9,11 @@
  * règlement européen sur l'IA (article 50) demande de signaler les vidéos réalistes de personnes fabriquées
  * par IA. `ai: true` garde la trace de ce que sont ces fichiers ; il n'affiche plus rien. Pour remettre la
  * mention : rétablir la pastille dans UgcClips.tsx.
+ * La phrase « Des vidéos de la marque. Ce ne sont pas des avis de clients. » a été retirée le même jour, à sa
+ * demande aussi : ces vidéos sont provisoires, et le site sert d'abord à être présenté à l'usine.
+ * ⚠ Avant l'ouverture au public : les remplacer par de vraies vidéos, ou remettre les mentions.
  * Ce qui reste, et doit rester :
- *   – la section dit que ce sont des vidéos de la marque, pas des avis de clients (un faux avis est une
- *     pratique trompeuse) ; aucun mot d'avis, aucune note, aucun prénom de « cliente » ;
+ *   – aucun mot d'avis, aucune note, aucun prénom de « cliente » (un faux avis est une pratique trompeuse) ;
  *   – aucune promesse d'effet dans les textes (scripts/gate.sh) : des lieux, rien d'autre.
  * Le jour où de vraies vidéos de clients arrivent, elles remplacent celles-ci (`ai: false`), avec l'accord
  * écrit de leur auteur.
@@ -21,10 +23,9 @@
  */
 export type UgcClip = { id: string; label: string; alt: string; ai: boolean };
 
-export const UGC: { eyebrow: string; heading: string; note: string; clips: UgcClip[] } = {
+export const UGC: { eyebrow: string; heading: string; clips: UgcClip[] } = {
   eyebrow: "En vidéo",
   heading: "Le pot, partout.",
-  note: "Des vidéos de la marque. Ce ne sont pas des avis de clients.",
   clips: [
     { id: "salle", label: "À la salle", alt: "Un homme en t-shirt noir tient le pot SCULT à côté de son visage, dans une salle de sport.", ai: true },
     { id: "cuisine", label: "Dans la cuisine", alt: "Une femme secoue un shaker noir dans une cuisine ; le pot SCULT est posé sur le plan de travail.", ai: true },
