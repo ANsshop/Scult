@@ -60,8 +60,8 @@ function Clip({ clip }: { clip: UgcClip }) {
       <video
         ref={ref}
         className="h-full w-full object-cover"
-        src={`/ugc/${clip.id}.mp4`}
-        poster={`/ugc/${clip.id}.webp`}
+        src={`/ugc/v2/${clip.id}.mp4`}
+        poster={`/ugc/v2/${clip.id}.webp`}
         muted
         loop
         playsInline
