@@ -101,9 +101,9 @@ export function ProductFaq({ description, offer, launch, flavour, className = ""
           {launch.waitlist && <p>Inscris-toi à la <a href="#liste" className={LINK}>liste d&apos;attente</a> : on t&apos;écrit le jour de la sortie.</p>}
           <p>{shipping("Ensuite, la livraison")}</p>
           {/* Chez Arntreal : un compteur de stock. Ici, l'état réel, sans chiffre inventé. */}
-          <div className="mt-3.5 flex items-center justify-between gap-3 rounded-xl border bg-white px-4 py-3">
-            <span className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.12em] text-texte"><i aria-hidden className="h-2 w-2 rounded-full bg-rose motion-safe:animate-pulse" />Sortie · {launch.when}</span>
-            <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-discret">Pas encore en vente</span>
+          <div className="mt-3.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-xl border bg-white px-4 py-3">
+            <span className="flex items-center gap-2 whitespace-nowrap text-[11px] font-bold uppercase tracking-[0.12em] text-texte"><i aria-hidden className="h-2 w-2 rounded-full bg-rose motion-safe:animate-pulse" />Sortie · {launch.when}</span>
+            <span className="whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.12em] text-discret">Pas encore en vente</span>
           </div>
         </>
       ),
