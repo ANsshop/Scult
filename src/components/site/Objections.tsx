@@ -29,7 +29,7 @@ export function Objections({ offer, launch, id, className = "" }: { offer?: Flav
   const perDose = (cents: number, units: number) => formatPrice(Math.round(cents / (FORMULE.doses * units)));
   // « France, 2 à 4 jours ouvrés ; Europe proche, 3 à 6 ; reste de l'Europe, 4 à 8 »
   const delays = SHIPPING_ZONES.map((z, i) => `${i === 0 ? z.label : z.label.replace(/^Reste/, "reste")}, ${z.delayDays[0]} à ${z.delayDays[1]}${i === 0 ? " jours ouvrés" : ""}`).join(" ; ");
-  const shipping = <>Livraison : {delays}. Offerte dès {formatPrice(FREE_SHIPPING_THRESHOLD_CENTS)}.</>;
+  const shipping = (lead: string) => <>{lead} : {delays}. Offerte dès {formatPrice(FREE_SHIPPING_THRESHOLD_CENTS)}.</>;
 
   const items: Item[] = [
     {
@@ -69,13 +69,13 @@ export function Objections({ offer, launch, id, className = "" }: { offer?: Flav
       ],
     },
     launch.open
-      ? { question: "Il arrive quand ?", paragraphs: [<>Ta commande part sous 24 h ouvrées. {shipping}</>, "Tu reçois le numéro de suivi par e-mail dès l'expédition."] }
+      ? { question: "Il arrive quand ?", paragraphs: [<>Ta commande part sous 24 h ouvrées. {shipping("Livraison")}</>, "Tu reçois le numéro de suivi par e-mail dès l'expédition."] }
       : {
           question: "Il arrive quand ?",
           paragraphs: [
             <>Il sort en {strong(launch.when)}. Il n&apos;est pas encore en vente.</>,
             launch.waitlist ? <>Inscris-toi à la <a href="#liste" className="underline decoration-rose decoration-2 underline-offset-4 hover:text-rose">liste d&apos;attente</a> : on t&apos;écrit le jour de la sortie.</> : null,
-            <>Ensuite : {shipping}</>,
+            shipping("Ensuite, la livraison"),
           ].filter(Boolean),
           after: <p className="label mt-4 inline-block rounded-full bg-rose px-3 py-1.5 font-bold text-noir">Sortie · {launch.when}</p>,
         },
