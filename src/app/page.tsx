@@ -45,7 +45,7 @@ export default async function Home() {
         <Slider buy={buy} />
         {/* L'offre en trois étapes numérotées, juste sous le produit (architecture Arntreal, 2026-12-03) */}
         {offer && <OfferSteps offer={offer} launch={launch} base="/produits/cri" />}
-        {/* Le pot dans des mains, en vidéos verticales (2026-11-29) : des vidéos de la marque, générées par IA et dites telles */}
+        {/* Le pot dans des mains, en vidéos verticales (2026-11-29) : des vidéos de la marque (fabriquées par IA ; mention retirée le 2026-12-03, voir lib/content/ugc.ts) */}
         <UgcSection />
         {/* Ce qu'il y a dans une dose, en liste claire, et le complexe Focus à côté (façon BioTechUSA, 2026-11-29) */}
         <DoseSection />

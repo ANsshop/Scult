@@ -16,7 +16,7 @@ export function UgcSection({ className = "" }: { className?: string }) {
         <SectionHead eyebrow={UGC.eyebrow} heading={UGC.heading} id="videos-titre" />
         <p className="mt-3 text-[0.9rem] text-doux">{UGC.note}</p>
         <div className="mt-8 md:mt-10">
-          <UgcClips clips={UGC.clips} aiTag={UGC.aiTag} />
+          <UgcClips clips={UGC.clips} />
         </div>
       </Container>
     </section>
