@@ -1,16 +1,23 @@
 /** Une seule liste : la page /faq et son JSON-LD FAQPage lisent la même source. */
+import FORMULE from "./cri-formule.json";
+
 export type FaqItem = { question: string; answer: string };
+
+/** La composition, écrite à partir de cri-formule.json : la réponse suit la recette. */
+const g = (q: string) => q.replace(/^(\d+) 000 mg$/, "$1 g").replace(/^(\d) (\d)00 mg$/, "$1,$2 g");
+const ACTIFS = FORMULE.actifs.map((a) => `${a.nom.charAt(0).toLowerCase()}${a.nom.slice(1)} ${g(a.quantite)}`).join(", ").replace(/^l-/, "L-").replace(/, l-/g, ", L-");
+const FOCUS = FORMULE.complexe.ingredients.map((a) => `${a.nom} ${a.quantite}`).join(", ");
 
 export const FAQ_ITEMS: FaqItem[] = [
   {
     question: "Qu'est-ce qu'il y a dans CRI ?",
     answer:
-      "Par dose de 23 g : L-citrulline 8 g, bêta-alanine 3,2 g, créatine 3 g, L-théanine 400 mg, dicaféine malate 300 mg, caféine anhydre 170 mg, théacrine 100 mg, sodium 300 mg, extrait de poivre noir 4,8 mg, capsaïcine 3 mg, et un complexe Focus de 5 523 mg (DMAE, lion's mane, genévrier, mucuna, N-phénéthyl diméthylamine, hordénine, huperzine). Avec édulcorant. Le pot fait 690 g, soit 30 doses.",
+      `Par dose de ${FORMULE.dose} : ${ACTIFS}, et un complexe Focus de ${FORMULE.complexe.quantite} (${FOCUS}). Avec édulcorant. Le pot fait ${FORMULE.poids}, soit ${FORMULE.doses} doses.`,
   },
   {
     question: "CRI est-il compatible avec la compétition ?",
     answer:
-      "Non, pas pour un sportif soumis aux contrôles antidopage : la formule contient des stimulants (dont la N-phénéthyl diméthylamine) interdits en compétition par l'Agence mondiale antidopage. Vérifiez le règlement de votre fédération avant d'en prendre.",
+      "On ne vous le garantit pas. La formule contient des stimulants (caféine, théacrine) et des extraits de plantes. Si vous êtes soumis aux contrôles antidopage, vérifiez chaque ingrédient sur la Liste des interdictions de l'Agence mondiale antidopage et le règlement de votre fédération avant d'en prendre.",
   },
   {
     question: "Quels goûts existent pour CRI ?",
@@ -20,7 +27,7 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     question: "Combien de caféine dans CRI, et pour qui est-ce déconseillé ?",
     answer:
-      "Environ 390 mg par dose, en deux formes (dicaféine malate et caféine anhydre) : c'est une dose forte, l'équivalent de quatre à cinq expressos. Une dose par jour maximum, et une demi-dose les premières prises. CRI est réservé à l'adulte et déconseillé aux enfants, aux adolescents et aux femmes enceintes ou allaitantes. Ne l'associez pas à d'autres sources de caféine ou de stimulants, et demandez l'avis d'un professionnel de santé en cas d'hypertension, de trouble cardiaque ou de traitement médical.",
+      `Environ ${FORMULE.cafeineTotale} par dose : ${FORMULE.cafeineDetail}. C'est une dose très forte, l'équivalent de six à sept expressos, au-dessus des repères de l'Autorité européenne de sécurité des aliments pour un adulte en bonne santé (200 mg en une prise, 400 mg par jour). Une dose par jour maximum, et une demi-dose les premières prises. CRI est réservé à l'adulte et déconseillé aux enfants, aux adolescents et aux femmes enceintes ou allaitantes. Ne l'associez pas à d'autres sources de caféine ou de stimulants, et demandez l'avis d'un professionnel de santé en cas d'hypertension, de trouble cardiaque ou de traitement médical.`,
   },
   {
     question: "Pourquoi ça picote après avoir pris CRI ?",
@@ -30,7 +37,7 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     question: "Qu'est-ce que CRI apporte à l'entraînement ?",
     answer:
-      "CRI apporte 3 g de créatine par dose : la créatine améliore les capacités physiques en cas de séries successives d'exercices très intenses de courte durée. Autour : 8 g de citrulline, 3,2 g de bêta-alanine, 400 mg de théanine, 390 mg de caféine et un complexe Focus. Le détail, ligne par ligne, est sur la page Performance.",
+      `Des ingrédients à dose connue, pas une promesse. Par dose : 8 g de citrulline, 3,2 g de bêta-alanine, 1 g de tyrosine, 400 mg de théanine, ${FORMULE.cafeineTotale} de caféine et un complexe Focus de ${FORMULE.complexe.quantite}. Aucun de ces ingrédients ne porte d'allégation de santé autorisée dans l'Union européenne : on n'écrit donc pas ce qu'ils « font ». Le détail, ligne par ligne, est sur la page La formule.`,
   },
   {
     question: "Quels sont les délais et tarifs de livraison ?",

@@ -5,9 +5,9 @@
  * vérifié.
  *
  * Trois règles d'écriture, non négociables :
- *  1. Des faits, avec leur source. Aucune promesse d'effet : la seule phrase de
- *     bénéfice du site est l'allégation autorisée sur la créatine, citée telle
- *     quelle (règlement (UE) n° 432/2012). scripts/gate.sh passe sur ce fichier.
+ *  1. Des faits, avec leur source. Aucune promesse d'effet : depuis la recette du
+ *     2026-12-03 (plus de créatine), CRI ne contient aucun ingrédient à allégation
+ *     autorisée, et le site n'en écrit aucune. scripts/gate.sh passe sur ce fichier.
  *  2. Les doses de CRI viennent de cri-formule.json, jamais recopiées à la main.
  *  3. Pas de faux expert : l'auteur est la marque. Une relecture par un
  *     professionnel (diététicien, pharmacien) reste à faire — ASSUMPTIONS.md.
@@ -20,7 +20,7 @@ import FORMULE from "./cri-formule.json";
 import { shortAmount } from "./formula";
 
 export const PUBLISHED = "2026-11-26";
-export const UPDATED = "2026-11-26";
+export const UPDATED = "2026-12-03";
 
 const dose = (nom: string) => shortAmount(FORMULE.actifs.find((a) => a.nom === nom)?.quantite ?? "TODO");
 
@@ -127,52 +127,18 @@ export const INGREDIENTS: Ingredient[] = [
     sources: [S.registre, S.reg432, S.reg1924],
   },
   {
-    slug: "creatine",
-    name: "Créatine",
-    title: "Créatine : la seule dont on a le droit de dire ce qu'elle fait",
-    seoTitle: "Créatine : définition, dose de 3 g, ce que dit la réglementation",
-    description: `La créatine est le seul ingrédient de CRI qui porte une allégation de santé autorisée dans l'Union européenne, pour 3 g par jour. Ce que c'est, et la phrase exacte du règlement.`,
-    intro: "La créatine est un composé que le corps fabrique à partir de trois acides aminés et qu'il stocke surtout dans les muscles. La viande et le poisson en apportent aussi. C'est, de tous les ingrédients d'un pré-workout, celui que la réglementation européenne traite à part.",
-    facts: [
-      ["Nature", "Composé azoté, fabriqué par le corps à partir d'arginine, de glycine et de méthionine"],
-      ["Où on en trouve", "La viande et le poisson ; le corps en produit"],
-      ["Forme dans CRI", "Créatine monohydrate"],
-      ["Dans CRI", `${dose("Créatine")} par dose`],
-      ["Allégation autorisée dans l'UE", "Oui, pour 3 g par jour"],
-    ],
-    sections: [
-      {
-        heading: "La phrase que le règlement autorise",
-        paragraphs: [
-          "Le règlement (UE) n° 432/2012 dresse la liste des allégations de santé qu'un fabricant peut écrire. Pour la créatine, il en autorise une, mot pour mot : « La créatine améliore les capacités physiques en cas de séries successives d'exercices très intenses de courte durée. »",
-          "Cette phrase a une condition : le produit doit apporter 3 g de créatine par jour, et le consommateur doit en être informé. Elle vaut pour des adultes qui pratiquent un exercice physique intense.",
-          `CRI apporte ${dose("Créatine")} de créatine par dose, une dose par jour : exactement la quantité à laquelle le règlement attache cette phrase. C'est le seul bénéfice que SCULT écrit sur son site.`,
-        ],
-      },
-      {
-        heading: "Monohydrate : pourquoi cette forme",
-        paragraphs: ["La créatine monohydrate est une molécule de créatine liée à une molécule d'eau. C'est la forme la plus répandue, et celle que l'on retrouve dans la liste d'ingrédients de CRI."],
-      },
-    ],
-    questions: [
-      { question: "Combien de créatine dans CRI ?", answer: `${dose("Créatine")} de créatine monohydrate par dose de ${FORMULE.dose}, une dose par jour.` },
-      { question: "Que peut-on dire de la créatine, légalement ?", answer: "Une seule phrase, celle du règlement (UE) n° 432/2012 : « La créatine améliore les capacités physiques en cas de séries successives d'exercices très intenses de courte durée », pour 3 g par jour." },
-    ],
-    sources: [S.reg432, S.registre, S.reg1924],
-  },
-  {
     slug: "cafeine",
     name: "Caféine",
     title: "Caféine : combien il y en a, et les repères à connaître",
     seoTitle: "Caféine dans un pré-workout : dose, repères de l'EFSA, précautions",
-    description: `La caféine d'un pré-workout expliquée en chiffres : les repères de l'EFSA (200 mg en une prise, 400 mg par jour), la mention obligatoire, et la dose de CRI : ${FORMULE.cafeineTotale} par dose.`,
-    intro: `La caféine est un alcaloïde présent dans le café, le thé, le guarana et le cacao. C'est l'ingrédient d'un pré-workout pour lequel il existe des repères chiffrés officiels, et celui qu'il faut regarder en premier sur une étiquette. Dans CRI, il y en a ${FORMULE.cafeineTotale} par dose : c'est une dose forte.`,
+    description: `La caféine d'un pré-workout expliquée en chiffres : les repères de l'EFSA (200 mg en une prise, 400 mg par jour), la mention obligatoire, et la dose de CRI : environ ${FORMULE.cafeineTotale} par dose.`,
+    intro: `La caféine est un alcaloïde présent dans le café, le thé, le guarana et le cacao. C'est l'ingrédient d'un pré-workout pour lequel il existe des repères chiffrés officiels, et celui qu'il faut regarder en premier sur une étiquette. Dans CRI, il y en a environ ${FORMULE.cafeineTotale} par dose : c'est une dose très forte, au-dessus des repères de l'EFSA.`,
     facts: [
       ["Nature", "Alcaloïde présent dans le café, le thé, le guarana, le cacao"],
       ["Un expresso", "Environ 80 mg de caféine"],
       ["Repère EFSA, une prise", "Jusqu'à 200 mg pour un adulte en bonne santé"],
       ["Repère EFSA, par jour", "Jusqu'à 400 mg toutes sources confondues ; 200 mg pendant la grossesse"],
-      ["Dans CRI", `Environ ${FORMULE.cafeineTotale} par dose, en deux formes`],
+      ["Dans CRI", `Environ ${FORMULE.cafeineTotale} par dose : caféine anhydre et guarana`],
       ["Allégation autorisée dans l'UE", "Aucune"],
     ],
     sections: [
@@ -180,13 +146,13 @@ export const INGREDIENTS: Ingredient[] = [
         heading: "Les repères de l'EFSA",
         paragraphs: [
           "En 2015, l'Autorité européenne de sécurité des aliments (EFSA) a publié un avis sur la sécurité de la caféine. Pour un adulte en bonne santé, elle estime qu'une prise unique allant jusqu'à 200 mg ne pose pas de problème de sécurité, et qu'une consommation habituelle allant jusqu'à 400 mg par jour, toutes sources confondues, n'en pose pas non plus. Pour une femme enceinte ou allaitante, le repère est de 200 mg par jour.",
-          `Une dose de CRI apporte environ ${FORMULE.cafeineTotale} de caféine : près du double du repère pour une prise unique, et presque tout le repère de la journée. C'est écrit sur le pot, et c'est la raison des consignes qui l'accompagnent : une demi-dose les premières prises, une dose par jour au plus, aucune autre source de caféine ou de stimulant le même jour.`,
+          `Une dose de CRI apporte environ ${FORMULE.cafeineTotale} de caféine : plus de deux fois et demie le repère pour une prise unique, et plus que le repère de la journée. Une demi-dose en apporte environ 260 mg. C'est écrit sur le pot, et c'est la raison des consignes qui l'accompagnent : une demi-dose les premières prises, une dose par jour au plus, aucune autre source de caféine ou de stimulant le même jour.`,
         ],
       },
       {
-        heading: "Deux formes de caféine dans CRI",
+        heading: "D'où vient la caféine de CRI",
         paragraphs: [
-          `CRI contient ${dose("Caféine anhydre")} de caféine anhydre, c'est-à-dire de la caféine sans eau, et ${dose("Dicaféine malate")} de dicaféine malate, un sel de caféine et d'acide malique. Le dicaféine malate n'est pas de la caféine pure : ses ${dose("Dicaféine malate")} en apportent environ 220 mg. Les deux réunis font les ${FORMULE.cafeineTotale} annoncés.`,
+          `CRI contient ${dose("Caféine anhydre")} de caféine anhydre, c'est-à-dire de la caféine sans eau, et ${dose("Extrait de guarana (22 % de caféine)")} d'extrait de guarana titré à 22 % de caféine, qui en apporte donc environ 220 mg. Les deux réunis font les ${FORMULE.cafeineTotale} annoncés. L'extrait de thé vert (${dose("Extrait de thé vert")}) peut en apporter aussi : sa teneur en caféine n'est pas précisée dans la formule, et elle n'est pas comptée dans ce total.`,
           "Sur une étiquette, c'est toujours le total de caféine qui compte, pas le poids de chaque forme. La réglementation européenne impose d'ailleurs de l'écrire : tout aliment auquel de la caféine a été ajoutée qui n'est pas une boisson doit porter la mention « Contient de la caféine. Déconseillé aux enfants et aux femmes enceintes », suivie de la teneur.",
         ],
       },
@@ -200,7 +166,7 @@ export const INGREDIENTS: Ingredient[] = [
       },
     ],
     questions: [
-      { question: "Combien de caféine dans une dose de CRI ?", answer: `Environ ${FORMULE.cafeineTotale}, l'équivalent de quatre à cinq expressos, en deux formes : caféine anhydre et dicaféine malate.` },
+      { question: "Combien de caféine dans une dose de CRI ?", answer: `Environ ${FORMULE.cafeineTotale}, l'équivalent de six à sept expressos : ${FORMULE.cafeineDetail}.` },
       { question: "Quelle quantité de caféine par jour l'EFSA juge-t-elle sans risque ?", answer: "Pour un adulte en bonne santé : jusqu'à 200 mg en une prise et jusqu'à 400 mg par jour, toutes sources confondues. Pour une femme enceinte ou allaitante : 200 mg par jour (avis de 2015)." },
     ],
     sources: [S.efsaCafeine, S.reg1169, S.registre],
@@ -242,10 +208,10 @@ export const GUIDE = {
   intro: "Un pré-workout est un complément alimentaire, le plus souvent une poudre à diluer, que l'on prend avant une séance de sport. Ce guide dit ce qu'il y a dedans, comment lire l'étiquette et ce qu'un fabricant a le droit d'en dire. Il ne promet rien : on vous donne les chiffres et leurs sources.",
   summary: [
     "Un pré-workout est un complément alimentaire en poudre, pris avant l'entraînement.",
-    "On y trouve surtout des acides aminés (citrulline, bêta-alanine), de la créatine et de la caféine.",
+    "On y trouve surtout des acides aminés (citrulline, bêta-alanine), de la caféine, et parfois de la créatine.",
     "L'étiquette se compare dose par dose, en regardant la forme de chaque ingrédient et le total de caféine.",
-    `Repères de l'EFSA pour la caféine : 200 mg en une prise, 400 mg par jour. CRI en apporte ${FORMULE.cafeineTotale} par dose.`,
-    "Dans l'Union européenne, seule la créatine porte une allégation de santé autorisée, pour 3 g par jour.",
+    `Repères de l'EFSA pour la caféine : 200 mg en une prise, 400 mg par jour. CRI en apporte environ ${FORMULE.cafeineTotale} par dose, plus que les deux.`,
+    "Parmi ces ingrédients, seule la créatine porte une allégation de santé autorisée dans l'Union européenne, pour 3 g par jour. CRI n'en contient pas.",
   ],
   sections: [
     {
@@ -259,23 +225,23 @@ export const GUIDE = {
       heading: "Ce qu'il y a dedans",
       paragraphs: [
         "Quatre familles d'ingrédients reviennent dans presque toutes les formules. Des acides aminés, d'abord : la citrulline et la bêta-alanine, souvent les deux plus dosés. De la créatine, parfois. De la caféine, presque toujours, et parfois d'autres stimulants. Enfin des extraits de plantes, du sel, des arômes et un édulcorant.",
-        `Dans CRI, par dose de ${FORMULE.dose} : ${dose("L-citrulline")} de L-citrulline, ${dose("Bêta-alanine")} de bêta-alanine, ${dose("Créatine")} de créatine, ${dose("L-théanine")} de L-théanine et ${FORMULE.cafeineTotale} de caféine, plus un complexe de sept ingrédients donné par son poids total (${shortAmount(FORMULE.complexe.quantite)}). Chaque ingrédient a sa fiche, liée plus bas.`,
+        `Dans CRI, par dose de ${FORMULE.dose} : ${dose("L-citrulline")} de L-citrulline, ${dose("Bêta-alanine")} de bêta-alanine, ${dose("L-tyrosine")} de L-tyrosine, ${dose("L-théanine")} de L-théanine et environ ${FORMULE.cafeineTotale} de caféine, plus un complexe de ${FORMULE.complexe.ingredients.length} ingrédients (${shortAmount(FORMULE.complexe.quantite)}), dont chaque dose est donnée sur la fiche. Chaque ingrédient a sa fiche, liée plus bas.`,
       ],
     },
     {
       heading: "Lire une étiquette en quatre points",
       paragraphs: [
-        "La dose, d'abord. Tous les chiffres d'une étiquette valent « par dose » : une dose de 10 g et une dose de 23 g ne se comparent pas ligne à ligne. Regardez aussi le nombre de doses par pot : c'est lui qui donne le vrai prix, celui d'une dose.",
-        "La forme de chaque ingrédient, ensuite. Six grammes de citrulline malate 2:1 n'apportent que quatre grammes de L-citrulline. Trois cents milligrammes de dicaféine malate n'apportent pas trois cents milligrammes de caféine.",
+        "La dose, d'abord. Tous les chiffres d'une étiquette valent « par dose » : une dose de 10 g et une dose de 20 g ne se comparent pas ligne à ligne. Regardez aussi le nombre de doses par pot : c'est lui qui donne le vrai prix, celui d'une dose.",
+        "La forme de chaque ingrédient, ensuite. Six grammes de citrulline malate 2:1 n'apportent que quatre grammes de L-citrulline. Un gramme d'extrait de guarana titré à 22 % apporte 220 mg de caféine, pas un gramme.",
         "Le total de caféine. Quand elle vient de plusieurs ingrédients, c'est la somme qui compte, et elle doit être écrite.",
-        "Les mélanges, enfin. Un « complexe » ou une « matrice » donnés par leur seul poids total ne disent pas combien il y a de chaque ingrédient. CRI donne la dose de dix actifs un par un ; son complexe Focus, lui, est donné par son poids total.",
+        "Les mélanges, enfin. Un « complexe » ou une « matrice » donnés par leur seul poids total ne disent pas combien il y a de chaque ingrédient. CRI donne la dose de ses actifs un par un, et celle de chaque ingrédient de son complexe Focus.",
       ],
     },
     {
       heading: "Combien de caféine ?",
       paragraphs: [
         "C'est le chiffre à regarder en premier. L'Autorité européenne de sécurité des aliments (EFSA) retient deux repères pour un adulte en bonne santé : jusqu'à 200 mg en une prise, et jusqu'à 400 mg par jour toutes sources confondues, café et thé compris. Pour une femme enceinte ou allaitante : 200 mg par jour.",
-        `Un expresso en apporte environ 80 mg. Une dose de CRI en apporte environ ${FORMULE.cafeineTotale} : c'est une dose forte, au-dessus du repère pour une prise unique. D'où les consignes écrites sur le pot : une demi-dose pour commencer, une dose par jour au plus, et rien d'autre de caféiné ce jour-là.`,
+        `Un expresso en apporte environ 80 mg. Une dose de CRI en apporte environ ${FORMULE.cafeineTotale} : c'est une dose très forte, au-dessus des deux repères. D'où les consignes écrites sur le pot : une demi-dose pour commencer, une dose par jour au plus, et rien d'autre de caféiné ce jour-là.`,
       ],
     },
     {
@@ -286,22 +252,22 @@ export const GUIDE = {
       heading: "Pour qui c'est déconseillé",
       paragraphs: [
         "Un pré-workout caféiné est réservé à l'adulte. Il est déconseillé aux enfants, aux adolescents et aux femmes enceintes ou allaitantes. En cas d'hypertension, de trouble cardiaque ou de traitement médical, demandez l'avis d'un professionnel de santé avant d'en prendre.",
-        "Si vous êtes soumis aux contrôles antidopage, vérifiez chaque ingrédient sur la Liste des interdictions de l'Agence mondiale antidopage. CRI contient des stimulants interdits en compétition : il n'est pas fait pour un sportif contrôlé.",
+        "Si vous êtes soumis aux contrôles antidopage, vérifiez chaque ingrédient sur la Liste des interdictions de l'Agence mondiale antidopage. CRI contient des stimulants (caféine, théacrine) et des extraits de plantes : vérifiez-les un par un avant d'en prendre.",
         "Un complément alimentaire ne remplace pas une alimentation variée et équilibrée ni un mode de vie sain.",
       ],
     },
     {
       heading: "Ce qu'un fabricant a le droit de dire",
       paragraphs: [
-        "Dans l'Union européenne, une marque ne peut écrire sur un aliment qu'une allégation de santé inscrite sur une liste officielle (règlements n° 1924/2006 et n° 432/2012). Pour la citrulline, la bêta-alanine, la L-théanine et la caféine, cette liste ne contient rien.",
-        "Pour la créatine, elle contient une phrase : « La créatine améliore les capacités physiques en cas de séries successives d'exercices très intenses de courte durée », à condition d'en apporter 3 g par jour. C'est la seule que SCULT écrit. Le reste du site donne des doses.",
+        "Dans l'Union européenne, une marque ne peut écrire sur un aliment qu'une allégation de santé inscrite sur une liste officielle (règlements n° 1924/2006 et n° 432/2012). Pour la citrulline, la bêta-alanine, la tyrosine, la L-théanine et la caféine, cette liste ne contient rien.",
+        "Pour la créatine, elle contient une phrase : « La créatine améliore les capacités physiques en cas de séries successives d'exercices très intenses de courte durée », à condition d'en apporter 3 g par jour. CRI ne contient pas de créatine : SCULT n'écrit donc aucune allégation, seulement des doses.",
       ],
     },
   ] satisfies Section[],
   questions: [
     { question: "Un pré-workout, c'est quoi ?", answer: "Un complément alimentaire, le plus souvent en poudre à diluer, pris avant une séance de sport. Il contient en général des acides aminés (citrulline, bêta-alanine), parfois de la créatine, et de la caféine." },
     { question: "Combien de temps avant l'entraînement faut-il le prendre ?", answer: `Suivez l'étiquette du produit. Pour CRI : 20 à 30 minutes avant, une dose de ${FORMULE.dose} dans 400 ml d'eau.` },
-    { question: "Un pré-workout est-il dangereux ?", answer: `Le point à surveiller est la caféine. L'EFSA retient pour un adulte en bonne santé jusqu'à 200 mg en une prise et 400 mg par jour. Certaines formules dépassent le premier repère : CRI apporte ${FORMULE.cafeineTotale} par dose. Un pré-workout caféiné est déconseillé aux enfants, aux adolescents, aux femmes enceintes ou allaitantes, et demande un avis médical en cas d'hypertension, de trouble cardiaque ou de traitement.` },
+    { question: "Un pré-workout est-il dangereux ?", answer: `Le point à surveiller est la caféine. L'EFSA retient pour un adulte en bonne santé jusqu'à 200 mg en une prise et 400 mg par jour. Certaines formules dépassent ces repères : CRI apporte environ ${FORMULE.cafeineTotale} par dose, plus que les deux. Un pré-workout caféiné est déconseillé aux enfants, aux adolescents, aux femmes enceintes ou allaitantes, et demande un avis médical en cas d'hypertension, de trouble cardiaque ou de traitement.` },
     { question: "Que contient un pré-workout ?", answer: "Le plus souvent : citrulline, bêta-alanine, caféine, parfois créatine et extraits de plantes, avec des arômes et un édulcorant. Les doses varient beaucoup d'une marque à l'autre : comparez-les dose par dose." },
     { question: "Peut-on prendre un pré-workout tous les jours ?", answer: "Suivez l'étiquette : CRI se prend à raison d'une dose par jour au maximum, et pas dans les six heures avant le coucher. Comptez aussi la caféine du café et du thé de la journée." },
   ] satisfies Qa[],

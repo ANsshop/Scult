@@ -72,14 +72,13 @@ export const HERO = {
 export const FOCUS = {
   /** Le titre du volet (fiche) et de la carte (accueil), façon « Que contient… ? ». */
   question: "Que contient le complexe Focus ?",
-  /** Ce qu'on sait, et ce qu'on ne sait pas : le poids du complexe est connu, pas celui de chaque ingrédient. */
-  note: "Le détail par ingrédient n'est pas communiqué.",
+  /** Depuis la recette du 2026-12-03, chaque ingrédient du complexe a sa dose. */
+  note: "Chaque ingrédient est donné avec sa dose.",
   glosses: {
     "DMAE bitartrate": "Diméthylaminoéthanol, sous forme de bitartrate.",
     "Hericium erinaceus (lion's mane)": "Un champignon, la « crinière de lion ».",
     "Extrait de genévrier 10:1": "Baies de genévrier, extrait concentré dix fois.",
     "Mucuna pruriens (L-DOPA 99 %)": "Le pois mascate, extrait titré en L-DOPA.",
-    "Hordénine 98 %": "Hordénine pure à 98 %.",
     "Huperzia serrata (huperzine A 1 %)": "Un lycopode, extrait titré en huperzine A.",
   },
 };
@@ -149,7 +148,6 @@ export const FICHE = {
       { title: "Fabrication", question: "Où sont fabriqués les produits ?" },
     ],
   },
-  faq: { id: "questions", tab: "Questions" },
   autre: { eyebrow: "Aussi chez SCULT", cta: "Voir les pochons" },
 };
 

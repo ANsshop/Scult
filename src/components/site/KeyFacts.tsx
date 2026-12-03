@@ -18,8 +18,8 @@ const COUNT = FORMULE.complexe.ingredients.length;
 const FACTS: { value: string; label: string; focus?: boolean }[] = [
   { value: amount("L-citrulline"), label: "de L-citrulline" },
   { value: amount("Bêta-alanine"), label: "de bêta-alanine" },
-  { value: amount("Créatine"), label: "de créatine" },
-  { value: FORMULE.cafeineTotale, label: "de caféine, en deux formes" },
+  { value: amount("L-tyrosine"), label: "de L-tyrosine" },
+  { value: FORMULE.cafeineTotale, label: "de caféine (caféine anhydre et guarana)" },
   { value: FORMULE.complexe.quantite, label: `de ${FORMULE.complexe.nom.replace(/^C/, "c")}`, focus: true },
   { value: `${FORMULE.doses} doses`, label: `par pot de ${FORMULE.poids}` },
 ];
@@ -63,7 +63,10 @@ export function FocusContents() {
           const gloss = FOCUS.glosses[ing.nom as keyof typeof FOCUS.glosses];
           return (
             <li key={ing.nom} className="py-2.5">
-              <span className="font-medium text-texte">{name}</span>{detail && <span className="text-doux"> · {detail}</span>}
+              <span className="flex items-baseline justify-between gap-4">
+                <span><span className="font-medium text-texte">{name}</span>{detail && <span className="text-doux"> · {detail}</span>}</span>
+                {ing.quantite && <span className="shrink-0 font-medium text-texte tabular-nums">{ing.quantite}</span>}
+              </span>
               {gloss && <span className="mt-0.5 block text-[0.88rem] text-doux">{gloss}</span>}
             </li>
           );

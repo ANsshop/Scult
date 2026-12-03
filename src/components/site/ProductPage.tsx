@@ -8,7 +8,7 @@ import type { Launch } from "@/lib/launch";
 import { ProductGallery } from "./ProductGallery";
 import { FlavourGallery, FlavourIngredients, FlavourProvider, FlavourSku } from "./FlavourContext";
 import { Reassurance } from "./Reassurance";
-import { Objections } from "./Objections";
+import { ProductFaq } from "./ProductFaq";
 import { UgcSection } from "./UgcSection";
 import { FocusContents, KeyFacts } from "./KeyFacts";
 import { OfferRecap, SectionHead, Steps } from "./Offre";
@@ -43,8 +43,9 @@ const ANCHOR = "scroll-mt-(--entete) md:scroll-mt-[calc(var(--entete)+3.25rem)]"
  *
  * L'architecture est celle d'une page de vente, reprise d'Arntreal (2026-12-03) : en haut, la galerie et le
  * bloc d'achat, rien d'autre (nom, prix, un pot ou le pack, l'essentiel, les garanties) ; dessous, la page se
- * déroule en sections pleine largeur, sans volet à ouvrir — la phrase, les questions d'avant achat, la formule,
- * le mode d'emploi, les vidéos, le service, l'autre produit, puis l'offre rappelée. Une barre d'onglets mène à
+ * déroule en sections pleine largeur — la phrase, la formule, le mode d'emploi, les vidéos, le service, l'autre
+ * produit, puis l'offre rappelée. La description et les questions d'avant achat sont des cases à déplier sous
+ * le bloc d'achat (ProductFaq), comme sur la fiche d'Arntreal. Une barre d'onglets mène à
  * chaque section. Le bouton d'achat reste à l'écran pendant toute la lecture (BuyButton).
  */
 export function ProductPage({ product, offer, launch }: { product: Product; offer?: FlavourOffer | null; launch: Launch }) {
@@ -55,7 +56,7 @@ export function ProductPage({ product, offer, launch }: { product: Product; offe
   // Trois faits sous la phrase : le poids, les doses, le goût (le premier vendu).
   const gout = getFlavour(offer?.flavours[0] ?? DEFAULT_FLAVOUR).label.toLowerCase();
   const tags = info ? FICHE.pitch.tags.map((t) => t.replace("{poids}", `${info.netGrams} g`).replace("{doses}", String(info.servings)).replace("{gout}", gout)).filter((t) => isCri || !t.startsWith("Goût")) : [];
-  const tabs = [isCri && FICHE.faq, info && FICHE.formule, info && FICHE.usage, isCri && FICHE.videos, FICHE.service].filter((t): t is { id: string; tab: string } & Record<string, unknown> => Boolean(t));
+  const tabs = [info && FICHE.formule, info && FICHE.usage, isCri && FICHE.videos, FICHE.service].filter((t): t is { id: string; tab: string } & Record<string, unknown> => Boolean(t));
   const skus = Object.fromEntries((offer?.flavours ?? []).map((id) => [id, offer!.singles[id]!.item.sku])) as Partial<Record<FlavourId, string>>;
   return (
     <FlavourProvider flavours={offer?.flavours ?? []}>
@@ -113,6 +114,8 @@ export function ProductPage({ product, offer, launch }: { product: Product; offe
           <Reassurance className="mt-7" />
           {/* Les moyens de paiement, sous les garanties : on les voit avant de payer, pas seulement en pied de page */}
           <PaymentMarks className="mt-5" />
+          {/* La description et les questions d'avant achat, en cases à déplier, sous le bloc d'achat : la pile d'Arntreal */}
+          {isCri && <ProductFaq description={product.description} offer={offer} launch={launch} flavour={gout} className="mt-8" />}
         </div>
       </Container>
 
@@ -140,10 +143,7 @@ export function ProductPage({ product, offer, launch }: { product: Product; offe
         </Container>
       </section>
 
-      {/* 2. Les questions qu'on se pose avant d'acheter, réponses visibles (la FAQ d'Arntreal) — juste après la description */}
-      {isCri && <Objections offer={offer} launch={launch} id={FICHE.faq.id} className={ANCHOR} />}
-
-      {/* 3. La formule : le tableau d'une dose, et le complexe à côté */}
+      {/* 2. La formule : le tableau d'une dose, et le complexe à côté */}
       {info && (
         <section id={FICHE.formule.id} aria-labelledby="formule-titre" className={`${ANCHOR} border-b bg-fond`}>
           <Container className="py-16 md:py-24">
@@ -186,13 +186,13 @@ export function ProductPage({ product, offer, launch }: { product: Product; offe
               </div>
             </div>
             {isCri && (
-              <p className="mt-6 max-w-3xl text-sm leading-relaxed text-doux">Chaque ingrédient a sa fiche : <Link href="/ingredients/citrulline" className="underline underline-offset-4 hover:text-rose">citrulline</Link>, <Link href="/ingredients/beta-alanine" className="underline underline-offset-4 hover:text-rose">bêta-alanine</Link>, <Link href="/ingredients/creatine" className="underline underline-offset-4 hover:text-rose">créatine</Link>, <Link href="/ingredients/cafeine" className="underline underline-offset-4 hover:text-rose">caféine</Link>, <Link href="/ingredients/l-theanine" className="underline underline-offset-4 hover:text-rose">L-théanine</Link>. Et le <Link href="/guide/pre-workout" className="underline underline-offset-4 hover:text-rose">guide du pré-workout</Link> explique comment lire l&apos;étiquette.</p>
+              <p className="mt-6 max-w-3xl text-sm leading-relaxed text-doux">Chaque ingrédient a sa fiche : <Link href="/ingredients/citrulline" className="underline underline-offset-4 hover:text-rose">citrulline</Link>, <Link href="/ingredients/beta-alanine" className="underline underline-offset-4 hover:text-rose">bêta-alanine</Link>, <Link href="/ingredients/cafeine" className="underline underline-offset-4 hover:text-rose">caféine</Link>, <Link href="/ingredients/l-theanine" className="underline underline-offset-4 hover:text-rose">L-théanine</Link>. Et le <Link href="/guide/pre-workout" className="underline underline-offset-4 hover:text-rose">guide du pré-workout</Link> explique comment lire l&apos;étiquette.</p>
             )}
           </Container>
         </section>
       )}
 
-      {/* 4. Le mode d'emploi, en trois étapes ; puis les précautions et la liste d'ingrédients, en clair */}
+      {/* 3. Le mode d'emploi, en trois étapes ; puis les précautions et la liste d'ingrédients, en clair */}
       {info && (
         <section id={FICHE.usage.id} aria-labelledby="utilisation-titre" className={`${ANCHOR} border-b bg-surface`}>
           <Container className="py-16 md:py-24">
@@ -217,10 +217,10 @@ export function ProductPage({ product, offer, launch }: { product: Product; offe
         </section>
       )}
 
-      {/* 5. Le pot dans des mains */}
+      {/* 4. Le pot dans des mains */}
       {isCri && <UgcSection />}
 
-      {/* 6. Livraison, retours, fabrication : trois cartes, les réponses de la FAQ */}
+      {/* 5. Livraison, retours, fabrication : trois cartes, les réponses de la FAQ */}
       <section id={FICHE.service.id} aria-labelledby="service-titre" className={`${ANCHOR} border-b bg-fond`}>
         <Container className="py-16 md:py-24">
           <SectionHead eyebrow={FICHE.service.eyebrow} heading={FICHE.service.heading} id="service-titre" />
@@ -235,7 +235,7 @@ export function ProductPage({ product, offer, launch }: { product: Product; offe
         </Container>
       </section>
 
-      {/* 7. L'autre produit de la boutique */}
+      {/* 6. L'autre produit de la boutique */}
       {isCri && (
         <section aria-label={FICHE.autre.eyebrow} className="border-b bg-surface">
           <Container className="py-16 md:py-20">
@@ -256,7 +256,7 @@ export function ProductPage({ product, offer, launch }: { product: Product; offe
         </section>
       )}
 
-      {/* 8. L'offre, rappelée : le bouton remonte au bloc d'achat */}
+      {/* 7. L'offre, rappelée : le bouton remonte au bloc d'achat */}
       {offer && <OfferRecap offer={offer} launch={launch} />}
     </FlavourProvider>
   );

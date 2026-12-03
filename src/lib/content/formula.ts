@@ -5,10 +5,10 @@ import { PRODUCT_INFO } from "./product-info";
  * PRODUCT_INFO (même source que la fiche produit et le dos du pot) : rien
  * n'est ressaisi ici.
  */
-export const CRI_DOSES = 30; // pot de 690 g, dose de 23 g
+export const CRI_DOSES = 30; // pot de 600 g, dose de 20 g
 
 /** Les actifs listés un par un, dans l'ordre du tableau ; le reste tient en une phrase. */
-const MAIN = ["L-citrulline", "Bêta-alanine", "Créatine", "L-théanine", "Dicaféine malate", "Caféine anhydre", "Théacrine"];
+const MAIN = ["L-citrulline", "Bêta-alanine", "L-tyrosine", "Extrait de guarana (22 % de caféine)", "L-théanine", "Caféine anhydre", "Théacrine"];
 
 /** « 8 000 mg » → « 8 g » ; « 200 mg » et « 1,4 mg » restent tels quels. */
 export function shortAmount(amount: string): string {
@@ -26,7 +26,7 @@ export function getFormula(slug: string) {
     const line = info.nutrition.find((n) => n.name === name);
     return line ? [{ name, amount: shortAmount(line.amount) }] : [];
   });
-  // Le complexe ferme la liste, donné par son total (« 5 523 mg » → « 5,5 g »).
+  // Le complexe ferme la liste, donné par son total (« 3 000 mg » → « 3 g »).
   if (info.blend) {
     const mg = Number(info.blend.amount.replace(/[^\d]/g, ""));
     main.push({ name: info.blend.name, amount: `${(Math.round(mg / 100) / 10).toString().replace(".", ",")} g` });

@@ -32,8 +32,8 @@ check("fiche : lien canonique", prod.text.includes(`<link rel="canonical" href="
 // Avant la sortie (la fiche montre « Sortie · … » à la place du bouton d'achat), le produit ne doit pas être annoncé en stock.
 const closed = prod.text.includes("Sortie · ");
 check(`fiche : Product avec prix, devise, stock (${closed ? "boutique fermée : pas en stock" : "en stock"}), état, référence, marque`, p?.offers?.price === 49 && p.offers.priceCurrency === "EUR" && p.offers.availability.endsWith(closed ? "OutOfStock" : "InStock") && p.sku === "SCULT-CRI-690-FP" && p.mpn === p.sku && p.brand.name === "SCULT");
-check("fiche : prix au kilo (0,69 kg rapporté à 1 kg)", p.offers.priceSpecification?.referenceQuantity?.value === "0.69" && p.offers.priceSpecification.referenceQuantity.valueReference.unitCode === "KGM");
-check("fiche : le prix au kilo et à la dose est écrit sur la page", prod.text.includes("71,01") && prod.text.includes("le kilo") && prod.text.includes("1,63"));
+check("fiche : prix au kilo (0,6 kg rapporté à 1 kg)", p.offers.priceSpecification?.referenceQuantity?.value === "0.6" && p.offers.priceSpecification.referenceQuantity.valueReference.unitCode === "KGM");
+check("fiche : le prix au kilo et à la dose est écrit sur la page", prod.text.includes("81,67") && prod.text.includes("le kilo") && prod.text.includes("1,63"));
 check("fiche : ni note ni avis inventés", !("aggregateRating" in p) && !("review" in p));
 const imgs = await Promise.all(p.image.map(async (u) => (await fetch(u)).status));
 check("fiche : images nommées avec le mot-clé, en WebP, toutes servies", p.image.length >= 3 && p.image.every((u) => /pre-workout-scult-cri-[a-z-]+-\d+\.webp$/.test(u)) && imgs.every((s) => s === 200), p.image[0].split("/").pop());
@@ -43,8 +43,8 @@ check("fiche : image de partage = la photo du produit, 1200 px", (meta(prod.text
 const guide = await get("/guide/pre-workout");
 const art = ld(guide.text);
 check("guide : 200, un h1, Article daté, questions, fil d'Ariane", guide.status === 200 && h1(guide.text).length === 1 && art.some((d) => d["@type"] === "Article" && d.dateModified) && art.some((d) => d["@type"] === "FAQPage") && art.some((d) => d["@type"] === "BreadcrumbList"), title(guide.text));
-check("guide : sources citées et liens vers les cinq ingrédients", guide.text.includes("efsa.europa.eu") && ["citrulline", "beta-alanine", "creatine", "cafeine", "l-theanine"].every((s) => guide.text.includes(`/ingredients/${s}`)));
-for (const s of ["citrulline", "beta-alanine", "creatine", "cafeine", "l-theanine"]) {
+check("guide : sources citées et liens vers les quatre ingrédients", guide.text.includes("efsa.europa.eu") && ["citrulline", "beta-alanine", "cafeine", "l-theanine"].every((s) => guide.text.includes(`/ingredients/${s}`)));
+for (const s of ["citrulline", "beta-alanine", "cafeine", "l-theanine"]) {
   const r = await get(`/ingredients/${s}`);
   check(`ingrédient ${s} : 200, un h1, canonique`, r.status === 200 && h1(r.text).length === 1 && r.text.includes(`<link rel="canonical" href="${base}/ingredients/${s}"`), title(r.text));
 }
@@ -54,12 +54,12 @@ const robots = (await get("/robots.txt")).text;
 check("robots.txt : moteurs de réponse nommés, zones privées fermées, sitemap", ["OAI-SearchBot", "ClaudeBot", "PerplexityBot", "Google-Extended", "bingbot", "MistralAI-Index"].every((b) => robots.includes(`User-Agent: ${b}`)) && robots.includes("Disallow: /admin") && robots.includes(`Sitemap: ${base}/sitemap.xml`));
 const sm = (await get("/sitemap.xml")).text;
 const locs = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-check("sitemap : accueil, fiche, guide, 5 ingrédients, pages d'aide ; ni admin ni pochons", locs.includes(`${base}/guide/pre-workout`) && locs.filter((l) => l.includes("/ingredients/")).length === 5 && !sm.includes("/admin") && !sm.includes("pochons") && !sm.includes("<priority>") && !sm.includes("<changefreq>"), `${locs.length} adresses`);
+check("sitemap : accueil, fiche, guide, 4 ingrédients, pages d'aide ; ni admin ni pochons", locs.includes(`${base}/guide/pre-workout`) && locs.filter((l) => l.includes("/ingredients/")).length === 4 && !sm.includes("/admin") && !sm.includes("pochons") && !sm.includes("<priority>") && !sm.includes("<changefreq>"), `${locs.length} adresses`);
 check("sitemap : images de la fiche produit déclarées", (sm.match(/<image:loc>/g) ?? []).length >= 3 && sm.includes("pre-workout-scult-cri-face"));
 const statuses = await Promise.all(locs.map(async (l) => (await fetch(l)).status));
 check("sitemap : toutes les adresses répondent 200", statuses.every((s) => s === 200), statuses.filter((s) => s !== 200).join(","));
 const feed = await get("/feeds/google.xml");
-check("flux Merchant Center : deux articles, prix, marque, référence, prix au kilo, pack déclaré", feed.type.includes("xml") && (feed.text.match(/<item>/g) ?? []).length === 2 && feed.text.includes("<g:price>49.00 EUR</g:price>") && feed.text.includes("<g:sale_price>83.30 EUR</g:sale_price>") && feed.text.includes("<g:unit_pricing_measure>690 g") && feed.text.includes("<g:multipack>2") && feed.text.includes("<g:mpn>SCULT-CRI-690-FP</g:mpn>") && !feed.text.includes(".avif"));
+check("flux Merchant Center : deux articles, prix, marque, référence, prix au kilo, pack déclaré", feed.type.includes("xml") && (feed.text.match(/<item>/g) ?? []).length === 2 && feed.text.includes("<g:price>49.00 EUR</g:price>") && feed.text.includes("<g:sale_price>83.30 EUR</g:sale_price>") && feed.text.includes("<g:unit_pricing_measure>600 g") && feed.text.includes("<g:multipack>2") && feed.text.includes("<g:mpn>SCULT-CRI-690-FP</g:mpn>") && !feed.text.includes(".avif"));
 const key = meta(home.text, "indexnow-key");
 check("IndexNow : la clé de l'accueil correspond au fichier servi", Boolean(key) && (await get(`/${key}.txt`)).text.trim() === key);
 check("pochons et admin : hors index", (meta((await get("/produits/pochons")).text, "robots") ?? "").includes("noindex") && (meta((await get("/admin/connexion")).text, "robots") ?? "").includes("noindex"));

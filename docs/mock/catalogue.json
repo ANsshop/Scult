@@ -24,15 +24,15 @@
       "id": "0199f000-0000-7000-8000-00000000a005",
       "name": "CRI",
       "slug": "cri",
-      "description": "Pré-workout en poudre, goût fraise piquante. Par dose de 23 g : L-citrulline 8 g, bêta-alanine 3,2 g, créatine 3 g, L-théanine 400 mg, 390 mg de caféine en deux formes, théacrine 100 mg et un complexe Focus de 5,5 g. Pot de 690 g, soit 30 doses. Avec édulcorant. Réservé à l'adulte.",
+      "description": "Pré-workout en poudre, goût fraise piquante. Par dose de 20 g : L-citrulline 8 g, bêta-alanine 3,2 g, L-tyrosine 1 g, L-théanine 400 mg, environ 520 mg de caféine (caféine anhydre et guarana), théacrine 100 mg et un complexe Focus de 3 g. Pot de 600 g, soit 30 doses. Avec édulcorant. Réservé à l'adulte.",
       "imageUrl": "/bouffon/pre-workout-scult-cri-face-1200.webp",
       "category": {
         "slug": "poudres",
         "name": "Poudres"
       },
       "seo": {
-        "title": "Pré-workout CRI : citrulline 8 g, créatine 3 g, 30 doses",
-        "description": "CRI, le pré-workout en poudre SCULT, goût fraise piquante. Par dose : citrulline 8 g, bêta-alanine 3,2 g, créatine 3 g, 390 mg de caféine. Pot de 690 g, 30 doses, 49 €."
+        "title": "Pré-workout CRI : citrulline 8 g, bêta-alanine 3,2 g, 30 doses",
+        "description": "CRI, le pré-workout en poudre SCULT, goût fraise piquante. Par dose : citrulline 8 g, bêta-alanine 3,2 g, tyrosine 1 g, environ 520 mg de caféine. Pot de 600 g, 30 doses, 49 €."
       },
       "images": [
         {
@@ -59,7 +59,7 @@
         {
           "id": "0199f000-0000-7000-8000-00000000b005",
           "sku": "SCULT-CRI-690-FP",
-          "name": "690 g · Fraise piquante",
+          "name": "600 g · Fraise piquante",
           "priceCents": 4900,
           "compareAtCents": null,
           "stock": 100,
@@ -77,7 +77,7 @@
       "id": "0199f000-0000-7000-8000-00000000a006",
       "name": "CRI — pack de 2",
       "slug": "cri-duo",
-      "description": "Deux pots de CRI, pré-workout goût fraise piquante : 2 × 690 g, soit 60 doses. 83,30 € au lieu de 98 €. Livraison offerte.",
+      "description": "Deux pots de CRI, pré-workout goût fraise piquante : 2 × 600 g, soit 60 doses. 83,30 € au lieu de 98 €. Livraison offerte.",
       "imageUrl": "/bouffon/pre-workout-scult-cri-face-1200.webp",
       "category": {
         "slug": "packs",
@@ -85,7 +85,7 @@
       },
       "seo": {
         "title": "CRI — pack de 2 pots, 60 doses",
-        "description": "Deux pots de CRI, 2 × 690 g, 60 doses. 83,30 € au lieu de 98 €, livraison offerte."
+        "description": "Deux pots de CRI, 2 × 600 g, 60 doses. 83,30 € au lieu de 98 €, livraison offerte."
       },
       "images": [
         {
@@ -100,7 +100,7 @@
         {
           "id": "0199f000-0000-7000-8000-00000000b006",
           "sku": "SCULT-CRI-690-FP-X2",
-          "name": "2 × 690 g · Fraise piquante",
+          "name": "2 × 600 g · Fraise piquante",
           "priceCents": 8330,
           "compareAtCents": 9800,
           "stock": 50,

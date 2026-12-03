@@ -6,12 +6,18 @@ import { JsonLd } from "@/components/site/JsonLd";
 import { ButtonLink } from "@/components/ui/Button";
 import { CLAIMS } from "@/lib/content/methode";
 import { PRODUCT_INFO } from "@/lib/content/product-info";
+import FORMULE from "@/lib/content/cri-formule.json";
+import { shortAmount } from "@/lib/content/formula";
 import { Picture } from "@/components/site/Picture";
 import { breadcrumbJsonLd } from "@/lib/seo";
 
+const dose = (nom: string) => shortAmount(FORMULE.actifs.find((a) => a.nom === nom)?.quantite ?? "TODO");
+/** Les doses mises en avant, lues dans cri-formule.json : la phrase suit la recette. */
+const RESUME = `${dose("L-citrulline")} de citrulline, ${dose("Bêta-alanine")} de bêta-alanine, ${dose("L-tyrosine")} de tyrosine, ${FORMULE.cafeineTotale} de caféine`;
+
 export const metadata: Metadata = {
-  title: "Performance — ce que la formule de CRI apporte à l'entraînement",
-  description: "Créatine 3 g, citrulline 8 g, bêta-alanine 3,2 g, 390 mg de caféine : la formule de CRI, ligne par ligne, avec chaque dose.",
+  title: "La formule de CRI, ligne par ligne",
+  description: `${RESUME.charAt(0).toUpperCase()}${RESUME.slice(1)} : la formule de CRI, ligne par ligne, avec chaque dose.`,
   alternates: { canonical: "/methode" },
 };
 
@@ -19,23 +25,23 @@ export default function MethodePage() {
   const info = PRODUCT_INFO.cri;
   return (
     <>
-      <JsonLd data={breadcrumbJsonLd([{ name: "Accueil", path: "/" }, { name: "Performance", path: "/methode" }])} />
+      <JsonLd data={breadcrumbJsonLd([{ name: "Accueil", path: "/" }, { name: "La formule", path: "/methode" }])} />
       <Header />
       <main>
         <section className="border-b">
           <Container className="py-20 md:py-32">
-            <p className="label text-rose">Performance · par dose de 23 g</p>
-            <h1 className="display ombre-titre mt-5 max-w-5xl text-[clamp(2.8rem,9vw,8.5rem)]">Pour les séries qui comptent.</h1>
+            <p className="label text-rose">La formule · par dose de {FORMULE.dose}</p>
+            <h1 className="display ombre-titre mt-5 max-w-5xl text-[clamp(2.8rem,9vw,8.5rem)]">Ligne par ligne.</h1>
             <p className="mt-8 max-w-2xl text-lg leading-relaxed text-doux">
-              3 g de créatine pour les capacités physiques sur les séries intenses, 8 g de citrulline, 3,2 g de bêta-alanine, 390 mg de caféine. La formule de CRI, ligne par ligne, avec chaque dose.
+              {RESUME}. La formule de CRI, ligne par ligne, avec chaque dose. Aucun de ces ingrédients ne porte d&apos;allégation de santé autorisée dans l&apos;Union européenne : on donne des doses, pas des promesses.
             </p>
           </Container>
         </section>
 
         <section className="border-b">
           <Container className="py-20 md:py-28">
-            <div className="grid gap-4 lg:grid-cols-2">
-              {/* Le bénéfice : la créatine, à sa dose */}
+            <div className={`grid gap-4 ${CLAIMS.length > 0 ? "lg:grid-cols-2" : "max-w-3xl"}`}>
+              {/* Les allégations autorisées, s'il y en a (aucune depuis la recette du 2026-12-03) */}
               {CLAIMS.map((c) => (
                 <article key={c.id} className="carte-reflet flex flex-col rounded-card border bg-surface p-6 md:p-8">
                   <p className="label text-rose">{c.ingredient}</p>
@@ -80,7 +86,7 @@ export default function MethodePage() {
               <h2 className="display mt-4 text-[clamp(2rem,5vw,4rem)]">Le tableau au dos. Le lot sur le pot.</h2>
               <dl className="mt-10 divide-y border-y">
                 {[
-                  ["Composition", "Dix actifs dans le tableau, chacun avec sa quantité par dose, et un complexe Focus de sept ingrédients."],
+                  ["Composition", `${FORMULE.actifs.length} actifs dans le tableau, chacun avec sa quantité par dose, et un complexe Focus de ${FORMULE.complexe.ingredients.length} ingrédients, chacun avec la sienne.`],
                   ["Traçabilité", "Numéro de lot imprimé sur chaque pot. Sur demande, la fiche d'analyse du lot."],
                   ["Fabrication", "Façonnage chez un fabricant certifié, lots numérotés."],
                   ["Mention", "Les compléments alimentaires ne remplacent pas une alimentation variée et équilibrée ni un mode de vie sain."],
