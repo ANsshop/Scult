@@ -20,7 +20,7 @@ export async function listCustomers(opts: { q?: string; sort?: CustomerSort; pag
   const where: string[] = [];
   const q = opts.q?.trim();
   if (q) { params.push(`%${q.replace(/[%_\\]/g, "\\$&")}%`); where.push(`(c.email ilike $${params.length} or c.name ilike $${params.length})`); }
-  // « À relancer » : dernier achat il y a 30 à 75 jours — le pot (30 doses) est fini, le client n'est pas encore perdu.
+  // « À relancer » : dernier achat il y a 30 à 75 jours — le pot est fini, le client n'est pas encore perdu.
   const having = opts.only === "fideles" ? "having count(o.id) >= 2"
     : opts.only === "a-relancer" ? "having max(o.paid_at) < now() - interval '30 days' and max(o.paid_at) >= now() - interval '75 days'" : "";
   const clause = where.length ? `where ${where.join(" and ")}` : "";

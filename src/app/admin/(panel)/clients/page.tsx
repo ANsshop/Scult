@@ -41,7 +41,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
     <>
       <PageHeader
         title="Clients"
-        sub={filter === "a-relancer" ? "Dernier achat il y a 30 à 75 jours : leur pot de 30 doses est fini, ils n'ont pas recommandé." : `${num(total)} client${total > 1 ? "s" : ""}, invités compris : une ligne par adresse e-mail.`}
+        sub={filter === "a-relancer" ? "Dernier achat il y a 30 à 75 jours : leur pot est fini, ils n'ont pas recommandé." : `${num(total)} client${total > 1 ? "s" : ""}, invités compris : une ligne par adresse e-mail.`}
       />
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <Tabs current={filter} items={FILTERS.map((f) => ({ id: f.id, label: f.label, href: href({ filtre: f.id, page: 1 }) }))} />

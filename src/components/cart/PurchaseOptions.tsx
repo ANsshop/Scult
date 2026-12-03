@@ -5,13 +5,14 @@ import type { FlavourOffer } from "@/lib/catalog/queries";
 import { packKey, type FlavourId } from "@/lib/content/flavours";
 import { FREE_SHIPPING_THRESHOLD_CENTS } from "@/lib/shipping";
 import { formatPrice } from "@/lib/utils";
+import FORMULE from "@/lib/content/cri-formule.json";
 import { FlavourPicker } from "@/components/site/FlavourPicker";
 import { useFlavour } from "@/components/site/FlavourContext";
 import { BuyButton } from "./BuyButton";
 import { PotPile3D } from "@/components/site/PotPile3D";
 
-/** Doses par pot : sert seulement à afficher le prix par dose. */
-const DOSES_PER_UNIT = 30;
+/** Doses par pot (cri-formule.json) : sert à afficher le nombre de doses et le prix par dose. */
+const DOSES_PER_UNIT = FORMULE.doses;
 
 /**
  * Le choix d'achat sur la fiche produit : le goût, puis un pot ou le pack de

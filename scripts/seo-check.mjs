@@ -32,8 +32,8 @@ check("fiche : lien canonique", prod.text.includes(`<link rel="canonical" href="
 // Avant la sortie (la fiche montre « Sortie · … » à la place du bouton d'achat), le produit ne doit pas être annoncé en stock.
 const closed = prod.text.includes("Sortie · ");
 check(`fiche : Product avec prix, devise, stock (${closed ? "boutique fermée : pas en stock" : "en stock"}), état, référence, marque`, p?.offers?.price === 49 && p.offers.priceCurrency === "EUR" && p.offers.availability.endsWith(closed ? "OutOfStock" : "InStock") && p.sku === "SCULT-CRI-690-FP" && p.mpn === p.sku && p.brand.name === "SCULT");
-check("fiche : prix au kilo (0,6 kg rapporté à 1 kg)", p.offers.priceSpecification?.referenceQuantity?.value === "0.6" && p.offers.priceSpecification.referenceQuantity.valueReference.unitCode === "KGM");
-check("fiche : le prix au kilo et à la dose est écrit sur la page", prod.text.includes("81,67") && prod.text.includes("le kilo") && prod.text.includes("1,63"));
+check("fiche : prix au kilo (0,4 kg rapporté à 1 kg)", p.offers.priceSpecification?.referenceQuantity?.value === "0.4" && p.offers.priceSpecification.referenceQuantity.valueReference.unitCode === "KGM");
+check("fiche : le prix au kilo et à la dose est écrit sur la page", prod.text.includes("122,50") && prod.text.includes("le kilo") && prod.text.includes("2,45"));
 check("fiche : ni note ni avis inventés", !("aggregateRating" in p) && !("review" in p));
 const imgs = await Promise.all(p.image.map(async (u) => (await fetch(u)).status));
 check("fiche : images nommées avec le mot-clé, en WebP, toutes servies", p.image.length >= 3 && p.image.every((u) => /pre-workout-scult-cri-[a-z-]+-\d+\.webp$/.test(u)) && imgs.every((s) => s === 200), p.image[0].split("/").pop());
@@ -59,7 +59,7 @@ check("sitemap : images de la fiche produit déclarées", (sm.match(/<image:loc>
 const statuses = await Promise.all(locs.map(async (l) => (await fetch(l)).status));
 check("sitemap : toutes les adresses répondent 200", statuses.every((s) => s === 200), statuses.filter((s) => s !== 200).join(","));
 const feed = await get("/feeds/google.xml");
-check("flux Merchant Center : deux articles, prix, marque, référence, prix au kilo, pack déclaré", feed.type.includes("xml") && (feed.text.match(/<item>/g) ?? []).length === 2 && feed.text.includes("<g:price>49.00 EUR</g:price>") && feed.text.includes("<g:sale_price>83.30 EUR</g:sale_price>") && feed.text.includes("<g:unit_pricing_measure>600 g") && feed.text.includes("<g:multipack>2") && feed.text.includes("<g:mpn>SCULT-CRI-690-FP</g:mpn>") && !feed.text.includes(".avif"));
+check("flux Merchant Center : deux articles, prix, marque, référence, prix au kilo, pack déclaré", feed.type.includes("xml") && (feed.text.match(/<item>/g) ?? []).length === 2 && feed.text.includes("<g:price>49.00 EUR</g:price>") && feed.text.includes("<g:sale_price>83.30 EUR</g:sale_price>") && feed.text.includes("<g:unit_pricing_measure>400 g") && feed.text.includes("<g:multipack>2") && feed.text.includes("<g:mpn>SCULT-CRI-690-FP</g:mpn>") && !feed.text.includes(".avif"));
 const key = meta(home.text, "indexnow-key");
 check("IndexNow : la clé de l'accueil correspond au fichier servi", Boolean(key) && (await get(`/${key}.txt`)).text.trim() === key);
 check("pochons et admin : hors index", (meta((await get("/produits/pochons")).text, "robots") ?? "").includes("noindex") && (meta((await get("/admin/connexion")).text, "robots") ?? "").includes("noindex"));

@@ -5,7 +5,7 @@ import { PRODUCT_INFO } from "./product-info";
  * PRODUCT_INFO (même source que la fiche produit et le dos du pot) : rien
  * n'est ressaisi ici.
  */
-export const CRI_DOSES = 30; // pot de 600 g, dose de 20 g
+export const CRI_DOSES = 20; // pot de 400 g, dose de 20 g
 
 /** Les actifs listés un par un, dans l'ordre du tableau ; le reste tient en une phrase. */
 const MAIN = ["L-citrulline", "Bêta-alanine", "L-tyrosine", "Extrait de guarana (22 % de caféine)", "L-théanine", "Caféine anhydre", "Théacrine"];
