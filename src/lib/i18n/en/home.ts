@@ -158,7 +158,7 @@ export const HOME: Record<string, string> = {
   // la FAQ : questions et réponses sans valeur calculée (les autres sont dans HOME_RULES)
   "Un pre workout, c'est quoi ?": "What is a pre-workout?",
   "Un complément alimentaire, le plus souvent une poudre à diluer, que l'on prend avant une séance de sport. On y trouve surtout des acides aminés (citrulline, bêta-alanine) et de la caféine. Le guide du pré-workout explique ce qu'il contient et comment lire son étiquette.":
-    "A food supplement, most often a powder you mix with water, taken before a workout. It mostly contains amino acids (citrulline, beta-alanine) and caffeine. The pre-workout guide (in French) explains what's in one and how to read its label.",
+    "A food supplement, most often a powder you mix with water, taken before a workout. It mostly contains amino acids (citrulline, beta-alanine) and caffeine. The pre-workout guide explains what's in one and how to read its label.",
   "Qu'est-ce qu'il y a dans FOOLS ?": "What's in FOOLS?",
   "FOOLS est-il compatible avec la compétition ?": "Is FOOLS OK for competition?",
   "On ne vous le garantit pas. La formule contient des stimulants (caféine, théacrine) et des extraits de plantes. Si vous êtes soumis aux contrôles antidopage, vérifiez chaque ingrédient sur la Liste des interdictions de l'Agence mondiale antidopage et le règlement de votre fédération avant d'en prendre.":

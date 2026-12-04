@@ -72,3 +72,28 @@ Toutes les questions : /faq
 - Paiement : Stripe (carte bancaire, Apple Pay, Google Pay)
 - Fabrication : Union européenne, lots numérotés sur le pot
 - FAQ : /faq — Livraison : /livraison-retours
+
+## English
+
+The pages below are the English versions of the pages above: same content, same figures, same sources. No health claims: amounts only.
+
+- Home: /en
+- FOOLS Pre-Workout (product page): /en/products/pre-workout
+- The formula, line by line: /en/formula
+- FAQ: /en/faq
+- Pre-workout guide: what it is, what's in it, how to read a label, caffeine, precautions. URL: /en/guide/pre-workout
+- Pre-workout risks and side effects: caffeine and EFSA's reference levels, tingling from beta-alanine, dry scooping, banned substances, who it's not recommended for. URL: /en/guide/pre-workout-side-effects
+- DMAA (1,3-dimethylamylamine): what it is, its other names, why it is banned. FOOLS contains none, nor DMHA. URL: /en/guide/dmaa
+- How to choose a pre-workout: five criteria you can check on the label. No brand ranking. URL: /en/guide/how-to-choose-a-pre-workout
+- All ingredients, with their amount per serving: /en/ingredients
+- Citrulline: /en/ingredients/citrulline
+- Beta-alanine: /en/ingredients/beta-alanine
+- Caffeine: /en/ingredients/caffeine
+- L-theanine: /en/ingredients/l-theanine
+- L-tyrosine: /en/ingredients/tyrosine
+- Guarana: /en/ingredients/guarana
+- Lion's mane (Hericium erinaceus): /en/ingredients/lions-mane
+- Capsaicin: /en/ingredients/capsaicin
+- Mucuna pruriens: /en/ingredients/mucuna-pruriens
+- DMAE bitartrate (not to be confused with DMAA): /en/ingredients/dmae
+- Huperzine A: /en/ingredients/huperzine-a

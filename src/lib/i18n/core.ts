@@ -1,8 +1,8 @@
 /**
  * La version anglaise du site (demandée le 2026-12-04 : « sélectionner la langue, anglais ou français, français par
- * défaut »). Seules les pages de vente sont traduites : accueil, fiche produit, panier, paiement, ticket à gratter,
- * tirage au sort, FAQ, règlement des jeux. Les guides, les fiches d'ingrédients et les pages légales restent en
- * français, à leur adresse.
+ * défaut »). Sont traduites : les pages de vente (accueil, fiche produit, panier, paiement, ticket à gratter, tirage
+ * au sort, FAQ, règlement des jeux) et, depuis « améliore l'anglais » (2026-12-04), les pages de fond — les guides,
+ * les fiches d'ingrédients et la formule. Les pages légales restent en français, à leur adresse.
  *
  * Comment ça marche — une seule règle : **le français est la source, l'anglais est un dictionnaire**.
  *  - Les textes restent écrits en français dans les composants et dans lib/content. On ne les déplace pas.
@@ -17,12 +17,40 @@
  * Côté serveur : `t`, `tr`, `lp` de lib/i18n/server (la langue est celle que la page a annoncée avec `setLang`).
  * Côté navigateur : `useI18n()` de lib/i18n/client (la langue se lit dans l'adresse : `/en…`).
  * Ce fichier-ci ne dépend ni de l'un ni de l'autre.
+ *
+ * Le dictionnaire d'ici (`DICT`) part dans le navigateur avec les composants qui traduisent à l'écran. Les textes
+ * longs des pages de fond n'y sont pas : ils ne sont lus que par le serveur (lib/i18n/en/guides.ts, branché dans
+ * lib/i18n/server.ts), pour ne pas alourdir chaque page de dizaines de Ko de guides.
  */
 import { DICT, RULES } from "./en";
 
 export type Lang = "fr" | "en";
 export const LANGS: Lang[] = ["fr", "en"];
 export const LANG_LABEL: Record<Lang, string> = { fr: "FR", en: "EN" };
+
+/**
+ * Les pages de fond ont une adresse anglaise à elles : le dernier segment est traduit quand le mot français n'est
+ * pas celui qu'on tape en anglais (« cafeine » → « caffeine »). Slug français (lib/content/guides.ts) → slug anglais.
+ * Un guide ou un ingrédient ajouté sans ligne ici n'a pas de page anglaise : son lien reste français, marqué « (FR) ».
+ */
+export const EN_GUIDE_SLUGS: Record<string, string> = {
+  "pre-workout-danger": "pre-workout-side-effects",
+  "dmaa": "dmaa",
+  "choisir-pre-workout": "how-to-choose-a-pre-workout",
+};
+export const EN_INGREDIENT_SLUGS: Record<string, string> = {
+  "citrulline": "citrulline",
+  "beta-alanine": "beta-alanine",
+  "cafeine": "caffeine",
+  "l-theanine": "l-theanine",
+  "tyrosine": "tyrosine",
+  "guarana": "guarana",
+  "lions-mane": "lions-mane",
+  "capsaicine": "capsaicin",
+  "mucuna-pruriens": "mucuna-pruriens",
+  "dmae": "dmae",
+  "huperzine-a": "huperzine-a",
+};
 
 /** Les pages qui existent dans les deux langues : adresse française → adresse anglaise. */
 const ROUTES: [string, string][] = [
@@ -33,6 +61,11 @@ const ROUTES: [string, string][] = [
   ["/checkout/merci", "/en/checkout/thanks"],
   ["/checkout", "/en/checkout"],
   ["/jeu", "/en/rules"],
+  ["/guide/pre-workout", "/en/guide/pre-workout"],
+  ...Object.entries(EN_GUIDE_SLUGS).map(([fr, en]): [string, string] => [`/guide/${fr}`, `/en/guide/${en}`]),
+  ["/ingredients", "/en/ingredients"],
+  ...Object.entries(EN_INGREDIENT_SLUGS).map(([fr, en]): [string, string] => [`/ingredients/${fr}`, `/en/ingredients/${en}`]),
+  ["/methode", "/en/formula"],
 ];
 
 const split = (href: string): [string, string] => {
@@ -96,13 +129,16 @@ export function translate(lang: Lang, text: string): string {
 /** Les clés d'un objet de contenu qui ne sont pas des textes : on n'y touche pas. */
 const SKIP = new Set(["id", "key", "image", "orbit", "sku", "slug", "logo", "file", "src", "icon"]);
 
-/** Un objet de contenu dans la langue demandée : textes traduits, liens internes à l'adresse de la langue. */
-export function deep<T>(lang: Lang, value: T): T {
+/**
+ * Un objet de contenu dans la langue demandée : textes traduits, liens internes à l'adresse de la langue.
+ * `via` : le traducteur à utiliser — celui du serveur connaît en plus les pages de fond (lib/i18n/server.ts).
+ */
+export function deep<T>(lang: Lang, value: T, via: (lang: Lang, text: string) => string = translate): T {
   if (lang === "fr") return value;
-  if (typeof value === "string") return (value.startsWith("/") ? localizePath(lang, value) : translate(lang, value)) as T;
-  if (Array.isArray(value)) return value.map((v) => deep(lang, v)) as T;
+  if (typeof value === "string") return (value.startsWith("/") ? localizePath(lang, value) : via(lang, value)) as T;
+  if (Array.isArray(value)) return value.map((v) => deep(lang, v, via)) as T;
   if (value && typeof value === "object" && Object.getPrototypeOf(value) === Object.prototype) {
-    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, SKIP.has(k) ? v : deep(lang, v)])) as T;
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, SKIP.has(k) ? v : deep(lang, v, via)])) as T;
   }
   return value;
 }
