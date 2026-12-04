@@ -10,8 +10,10 @@ const DATE = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", y
  * Repris de l'encart « tirage au sort » des fiches d'Arntreal, comme le fondateur l'a demandé après avoir trouvé une
  * première version, pleine largeur et très illustrée, « trop cheap » : une carte sobre — un surtitre, la règle en
  * une phrase, la photo du lot sur fond noir, son nom, le lien du règlement. Rien d'autre.
- * La photo : une carte de membre en métal, fabriquée par IA (Higgsfield, GPT Image) le 2026-12-04 ; c'est un
- * symbole du lot, pas un objet remis au gagnant. Source : docs/visuels/tirage-pass-1-an-source.png.
+ * La photo : une carte de membre posée contre un haltère, sur le sol d'une salle. Fabriquée par IA (Higgsfield,
+ * Nano Banana) le 2026-12-04, en rendu « vraie photo » : une première version, une carte en métal brillant sur fond
+ * noir, « faisait trop IA ». C'est un symbole du lot, pas un objet remis au gagnant.
+ * Source : docs/visuels/tirage-carte-salle-source.png.
  * Avant la sortie, l'encart annonce le jeu ; boutique ouverte, il donne la date de fin ; le jeu fini, il disparaît.
  * Chiffres et textes : lib/content/tirage.ts.
  */
@@ -28,15 +30,15 @@ export function GymDraw({ launch, className = "" }: { launch: Launch; className?
       </h2>
       <figure className="mt-4 overflow-hidden rounded-xl border bg-white">
         <picture>
-          <source type="image/avif" srcSet="/bouffon/tirage-pass-1-an-640.avif 640w, /bouffon/tirage-pass-1-an-1200.avif 1200w" sizes="(min-width: 1024px) 30rem, 92vw" />
+          <source type="image/avif" srcSet="/bouffon/tirage-carte-salle-640.avif 640w, /bouffon/tirage-carte-salle-1200.avif 1200w" sizes="(min-width: 1024px) 30rem, 92vw" />
           <img
-            src="/bouffon/tirage-pass-1-an-1200.webp"
-            srcSet="/bouffon/tirage-pass-1-an-640.webp 640w, /bouffon/tirage-pass-1-an-1200.webp 1200w"
+            src="/bouffon/tirage-carte-salle-1200.webp"
+            srcSet="/bouffon/tirage-carte-salle-640.webp 640w, /bouffon/tirage-carte-salle-1200.webp 1200w"
             sizes="(min-width: 1024px) 30rem, 92vw"
             width={1200}
-            height={797}
+            height={670}
             loading="lazy"
-            alt="Une carte de membre en métal noir, gravée « 1 AN » en rose, « Pass salle · 365 jours »."
+            alt="Une carte de membre noire marquée « 1 AN » en rose, posée contre un haltère sur le sol d'une salle de sport."
             className="block aspect-[16/9] w-full bg-black object-cover"
           />
         </picture>
