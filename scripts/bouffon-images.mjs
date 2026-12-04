@@ -21,15 +21,18 @@ const OUT = "public/bouffon";
 const MANIFEST = "src/lib/content/bouffon-images.json";
 
 /** nom → fichier source et largeurs produites (jamais plus large que la source). */
+// Le 2026-12-04, la marque est devenue FOOLS : les quatre affiches et le visuel du slider ont été retouchés sur
+// Higgsfield (GPT Image, l'image d'origine en référence) pour que le pot porte le nouveau nom et les dosages de la
+// recette — rien d'autre n'y a changé. Les fichiers d'avant (étiquette « SCULT ») sont nommés dans l'historique git.
 const IMAGES = {
-  "hero-rose-desktop": { file: "hf_20261125_105536_6c39dcac-2b3d-4334-ae4f-8ee310bdb12e.png", widths: [960, 1440, 1920, 2688] },
-  "hero-rose-mobile": { file: "hf_20261125_111007_04cc17cd-ac63-46f8-b005-8d2d70d732fb.png", widths: [480, 780, 1170] },
+  "hero-rose-desktop": { file: "hf_20261204_013220_708cc268-1fde-4ec6-8765-938180dcdc75.png", widths: [960, 1440, 1920, 2688] },
+  "hero-rose-mobile": { file: "hf_20261204_013221_d4f8feb9-4565-4e76-b55c-7533049d7347.png", widths: [480, 780, 1170] },
   // Refaite le 2026-11-25 sur Higgsfield, comme la version mobile, à partir de l'image d'origine (hf_20261125_110717_3ae8150c-…) :
   // le pot poussé vers l'objectif à deux mains, le bouffon à droite, la moitié gauche dans le noir pour le texte.
-  "hero-dark-desktop": { file: "hf_20261125_162853_f15fcaa7-b94f-4137-bdec-47b81ae83db7.png", widths: [960, 1440, 1920, 2688] },
+  "hero-dark-desktop": { file: "hf_20261204_013221_44ac37e0-4c73-410c-a576-9c1f47d04c92.png", widths: [960, 1440, 1920, 2688] },
   // Refaite le 2026-11-25 sur Higgsfield à partir de l'affiche d'origine (hf_20261125_110717_0e6ecaeb-…) : le pot
   // poussé vers l'objectif, et un cadrage fait pour le téléphone — du noir en haut pour le titre, en bas pour le bouton.
-  "hero-dark-mobile": { file: "hf_20261125_151524_27029277-a3b2-4e39-85e2-ff62ebc457cb.png", widths: [480, 780, 1170] },
+  "hero-dark-mobile": { file: "hf_20261204_013220_a61fa35a-b1eb-4e63-af28-ad5b1d0e4372.png", widths: [480, 780, 1170] },
   "bouffon-face": { file: "hf_20261124_211831_7a9d9a94-9fbc-4c83-877d-2edd84efc413.png", widths: [480, 800, 1200, 1792] },
   "bouffon-applaudit": { file: "hf_20261124_211828_c2cae7e6-464b-4dbd-ad49-57ebb026a115.png", widths: [480, 800, 1200, 1792] },
   // Fournie en fichier le 2026-11-25 (pas de lien) : la source est versionnée.

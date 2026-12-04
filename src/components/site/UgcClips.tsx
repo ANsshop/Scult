@@ -12,7 +12,7 @@ export function UgcClips({ clips }: { clips: UgcClip[] }) {
       {clips.map((clip) => (
         <li key={clip.id} className="w-[64vw] max-w-[17.5rem] shrink-0 snap-center md:w-auto md:max-w-none">
           <figure className="relative aspect-[9/16] overflow-hidden rounded-card bg-noir">
-            <Image src={`/ugc/v2/${clip.id}.webp`} alt={clip.alt} fill sizes="(min-width: 768px) 25vw, 64vw" className="object-cover" />
+            <Image src={`/ugc/v3/${clip.id}.webp`} alt={clip.alt} fill sizes="(min-width: 768px) 25vw, 64vw" className="object-cover" />
             <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-noir/80 to-transparent p-3 pt-10 text-white">
               <span className="text-[0.95rem] font-semibold leading-tight">{clip.label}</span>
             </figcaption>
