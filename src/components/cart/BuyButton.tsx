@@ -20,7 +20,7 @@ const HEADER_PX = 88;
  * La barre est montée dans <body> : collée à l'écran quel que soit le bloc qui
  * contient le bouton, et au-dessus des sections suivantes.
  *
- * `title`, `detail` : ce que la barre écrit à côté du bouton (« FOOLS », « Pack de 2 »).
+ * `title`, `detail` : ce que la barre écrit à côté du bouton (« FOOLS », « Pack de 2 »), déjà dans la langue de la page.
  */
 export function BuyButton({ item, inStock = true, preorderEta = null, title, detail, className = "" }: { item: CartLine; inStock?: boolean; preorderEta?: string | null; title: string; detail?: string; className?: string }) {
   const anchor = useRef<HTMLDivElement>(null);

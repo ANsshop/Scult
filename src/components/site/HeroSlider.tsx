@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
+import { useI18n } from "@/lib/i18n/client";
 
 export type HeroSlide = {
   id: string;
@@ -43,6 +44,7 @@ export function HeroSlider({ slides, legal }: { slides: HeroSlide[]; legal: stri
   const since = useRef(0);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const clair = Boolean(slides[index].clair);
+  const { t } = useI18n();
 
   const go = (i: number) => {
     setAuto(false);
@@ -73,7 +75,7 @@ export function HeroSlider({ slides, legal }: { slides: HeroSlide[]; legal: stri
   const chip = `label flex h-10 items-center justify-center rounded-full border backdrop-blur transition-colors hover:border-rose hover:bg-rose hover:text-noir ${clair ? "border-noir/20 bg-white/80 text-noir" : "border-white/25 bg-black/50 text-[#f2f0ea]"}`;
 
   return (
-    <section data-clair={clair ? "" : undefined} {...(count > 1 ? { "aria-roledescription": "carrousel", "aria-label": "À la une" } : {})} className="hero relative isolate">
+    <section data-clair={clair ? "" : undefined} {...(count > 1 ? { "aria-roledescription": t("carrousel"), "aria-label": t("À la une") } : {})} className="hero relative isolate">
       <div
         className="relative grid h-[max(100svh,calc(130vw+6rem))] overflow-hidden bg-noir lg:h-auto"
         onPointerEnter={(e) => { if (e.pointerType === "mouse") hold.current = true; }}
@@ -103,7 +105,7 @@ export function HeroSlider({ slides, legal }: { slides: HeroSlide[]; legal: stri
           return (
             <div
               key={s.id}
-              {...(count > 1 ? { role: "group", "aria-roledescription": "slide", "aria-label": `${i + 1} sur ${count} : ${s.label}` } : {})}
+              {...(count > 1 ? { role: "group", "aria-roledescription": t("slide"), "aria-label": t(`${i + 1} sur ${count} : ${s.label}`) } : {})}
               aria-hidden={!active}
               inert={!active}
               className={`relative col-start-1 row-start-1 min-h-0 transition-opacity duration-700 ease-(--ease-scult) ${active ? "opacity-100" : "pointer-events-none opacity-0"}`}
@@ -118,7 +120,7 @@ export function HeroSlider({ slides, legal }: { slides: HeroSlide[]; legal: stri
             {/* Mobile : un trait par slide, sous le bouton */}
             <div className="absolute inset-x-0 bottom-2.5 z-20 flex justify-center gap-2 lg:hidden">
               {slides.map((s, i) => (
-                <button key={s.id} type="button" onClick={() => go(i)} aria-label={`Slide ${i + 1} : ${s.label}`} aria-current={i === index} className="flex h-6 w-9 items-center">
+                <button key={s.id} type="button" onClick={() => go(i)} aria-label={t(`Slide ${i + 1} : ${s.label}`)} aria-current={i === index} className="flex h-6 w-9 items-center">
                   <span className={`h-1 w-full rounded-full transition-colors ${i === index ? "bg-rose" : clair ? "bg-noir/25" : "bg-white/30"}`} />
                 </button>
               ))}
@@ -126,9 +128,9 @@ export function HeroSlider({ slides, legal }: { slides: HeroSlide[]; legal: stri
             {/* Ordinateur : compteur, flèches, pause */}
             <div className="absolute bottom-7 right-10 z-20 hidden items-center gap-2 lg:flex">
               <span className={`${chip} pointer-events-none px-4 tabular-nums`} aria-live="polite">{pad(index + 1)} / {pad(count)}</span>
-              <button type="button" onClick={() => go(index - 1)} aria-label="Slide précédente" className={`${chip} w-10`}>←</button>
-              <button type="button" onClick={() => go(index + 1)} aria-label="Slide suivante" className={`${chip} w-10`}>→</button>
-              <button type="button" onClick={() => setAuto((v) => !v)} aria-label={auto ? "Arrêter le défilement automatique" : "Relancer le défilement automatique"} className={`${chip} w-10 motion-reduce:hidden`}>
+              <button type="button" onClick={() => go(index - 1)} aria-label={t("Slide précédente")} className={`${chip} w-10`}>←</button>
+              <button type="button" onClick={() => go(index + 1)} aria-label={t("Slide suivante")} className={`${chip} w-10`}>→</button>
+              <button type="button" onClick={() => setAuto((v) => !v)} aria-label={t(auto ? "Arrêter le défilement automatique" : "Relancer le défilement automatique")} className={`${chip} w-10 motion-reduce:hidden`}>
                 <span aria-hidden>{auto ? "❚❚" : "▶"}</span>
               </button>
             </div>

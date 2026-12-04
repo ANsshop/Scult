@@ -8,7 +8,7 @@ import type { Launch } from "@/lib/launch";
 import { ProductGallery } from "./ProductGallery";
 import { FlavourGallery, FlavourIngredients, FlavourProvider, FlavourSku } from "./FlavourContext";
 import { Reassurance } from "./Reassurance";
-import { ProductFaq } from "./ProductFaq";
+import { ProductFaq, frOnly, rich } from "./ProductFaq";
 import { UgcSection } from "./UgcSection";
 import { FocusContents, KeyFacts } from "./KeyFacts";
 import { GymDraw } from "./GymDraw";
@@ -23,12 +23,15 @@ import { FAQ_ITEMS } from "@/lib/content/faq";
 import { PRODUCT_INFO } from "@/lib/content/product-info";
 import type { FlavourOffer, Product } from "@/lib/catalog/queries";
 import type { FlavourId } from "@/lib/content/flavours";
+import { lp, money, t } from "@/lib/i18n/server";
 import { pricePerKg } from "@/lib/seo";
-import { formatPrice } from "@/lib/utils";
 
 const answer = (q: string) => FAQ_ITEMS.find((i) => i.question === q)?.answer ?? "";
 /** Une section visée par la barre d'onglets s'arrête sous l'en-tête — et sous la barre elle-même, collante sur ordinateur. */
 const ANCHOR = "scroll-mt-(--entete) md:scroll-mt-[calc(var(--entete)+3.25rem)]";
+const PAGE_LINK = "underline underline-offset-4 hover:text-rose";
+/** Les pages liées sous le tableau, dans l'ordre de la phrase : les fiches d'ingrédients, puis les deux guides. */
+const PAGES = ["/ingredients/citrulline", "/ingredients/beta-alanine", "/ingredients/cafeine", "/ingredients/l-theanine", "/ingredients/tyrosine", "/ingredients/guarana", "/ingredients/lions-mane", "/ingredients/capsaicine", "/ingredients/mucuna-pruriens", "/ingredients/dmae", "/ingredients/huperzine-a", "/guide/pre-workout", "/guide/pre-workout-danger"];
 
 /**
  * La fiche produit : faite pour vendre. Pas de bandeau : on arrive sur le
@@ -48,6 +51,9 @@ const ANCHOR = "scroll-mt-(--entete) md:scroll-mt-[calc(var(--entete)+3.25rem)]"
  * produit, puis l'offre rappelée. La description et les questions d'avant achat sont des cases à déplier sous
  * le bloc d'achat (ProductFaq), comme sur la fiche d'Arntreal. Une barre d'onglets mène à
  * chaque section. Le bouton d'achat reste à l'écran pendant toute la lecture (BuyButton).
+ *
+ * Version anglaise (lib/i18n) : les textes restent écrits ici en français et passent par `t()` à l'affichage —
+ * le nom et la description du catalogue aussi. Les recherches (réponses de la FAQ, filtres) se font sur le français.
  */
 export function ProductPage({ product, offer, launch }: { product: Product; offer?: FlavourOffer | null; launch: Launch }) {
   const claims = CLAIMS.filter((c) => c.slug === product.slug);
@@ -56,8 +62,8 @@ export function ProductPage({ product, offer, launch }: { product: Product; offe
   const isCri = product.slug === "cri";
   // Trois faits sous la phrase : le poids, les doses, le goût (le premier vendu).
   const gout = getFlavour(offer?.flavours[0] ?? DEFAULT_FLAVOUR).label.toLowerCase();
-  const tags = info ? FICHE.pitch.tags.map((t) => t.replace("{poids}", `${info.netGrams} g`).replace("{doses}", String(info.servings)).replace("{gout}", gout)).filter((t) => isCri || !t.startsWith("Goût")) : [];
-  const tabs = [info && FICHE.formule, info && FICHE.usage, isCri && FICHE.videos, FICHE.service].filter((t): t is { id: string; tab: string } & Record<string, unknown> => Boolean(t));
+  const tags = info ? FICHE.pitch.tags.map((tag) => tag.replace("{poids}", `${info.netGrams} g`).replace("{doses}", String(info.servings)).replace("{gout}", gout)).filter((tag) => isCri || !tag.startsWith("Goût")) : [];
+  const tabs = [info && FICHE.formule, info && FICHE.usage, isCri && FICHE.videos, FICHE.service].filter((tab): tab is { id: string; tab: string } & Record<string, unknown> => Boolean(tab));
   const skus = Object.fromEntries((offer?.flavours ?? []).map((id) => [id, offer!.singles[id]!.item.sku])) as Partial<Record<FlavourId, string>>;
   return (
     <FlavourProvider flavours={offer?.flavours ?? []}>
@@ -67,32 +73,32 @@ export function ProductPage({ product, offer, launch }: { product: Product; offe
           {offer ? <FlavourGallery fallback={product.images} /> : <ProductGallery images={product.images} />}
         </div>
         <div id="commander" className="scroll-mt-28 md:sticky md:top-28 md:self-start">
-          <p className="label text-discret">{product.categorySlug === "packs" ? "Pack" : "Poudre"} · <FlavourSku skus={skus} fallback={product.variant.sku} /></p>
+          <p className="label text-discret">{t(product.categorySlug === "packs" ? "Pack" : "Poudre")} · <FlavourSku skus={skus} fallback={product.variant.sku} /></p>
           {/* Le nom, et ce que c'est : les deux dans le titre de la page, pour les lecteurs comme pour les moteurs */}
           <h1 className="mt-4">
-            <span className="display block text-[clamp(2.6rem,6vw,5rem)]">{product.name}</span>
-            {info?.label && <span className="display mt-2 block text-[clamp(1.1rem,2.2vw,1.6rem)] text-doux">{info.label}</span>}
+            <span className="display block text-[clamp(2.6rem,6vw,5rem)]">{t(product.name)}</span>
+            {info?.label && <span className="display mt-2 block text-[clamp(1.1rem,2.2vw,1.6rem)] text-doux">{t(info.label)}</span>}
           </h1>
           <p className="mt-6 flex items-baseline gap-3">
-            <span className="text-2xl tabular-nums">{formatPrice(product.priceCents)}</span>
+            <span className="text-2xl tabular-nums">{money(product.priceCents)}</span>
             {product.compareAtCents && product.compareAtCents > product.priceCents && (
               <>
-                <span className="text-discret line-through tabular-nums">{formatPrice(product.compareAtCents)}</span>
-                <span className="label rounded-full bg-rose px-2.5 py-0.5 text-noir">−{Math.round((1 - product.priceCents / product.compareAtCents) * 100)} %</span>
+                <span className="text-discret line-through tabular-nums">{money(product.compareAtCents)}</span>
+                <span className="label rounded-full bg-rose px-2.5 py-0.5 text-noir">{t(`−${Math.round((1 - product.priceCents / product.compareAtCents) * 100)} %`)}</span>
               </>
             )}
           </p>
           {info && product.categorySlug !== "packs" && (
-            <p className="mt-2 text-sm text-discret tabular-nums">Soit {formatPrice(Math.round(pricePerKg(product.priceCents, info.netGrams) * 100))} le kilo · {formatPrice(Math.round(product.priceCents / info.servings))} la dose · pot de {info.netGrams} g, {info.servings} doses</p>
+            <p className="mt-2 text-sm text-discret tabular-nums">{t("Soit")} {money(Math.round(pricePerKg(product.priceCents, info.netGrams) * 100))} {t("le kilo")} · {money(Math.round(product.priceCents / info.servings))} {t("la dose")} · {t(`pot de ${info.netGrams} g, ${info.servings} doses`)}</p>
           )}
           {!launch.open ? (
             // Avant la sortie : pas d'achat. La date, et la liste d'attente si la base est là pour la tenir.
             <div id="liste" className="mt-8 scroll-mt-28">
-              <p className="label inline-block rounded-full bg-rose px-3 py-1.5 font-bold text-noir">Sortie · {launch.when}</p>
+              <p className="label inline-block rounded-full bg-rose px-3 py-1.5 font-bold text-noir">{t(`Sortie · ${launch.when}`)}</p>
               {launch.waitlist
                 ? <WaitlistForm when={launch.when} className="mt-5" />
-                : <p className="mt-4 text-[0.95rem] leading-relaxed text-doux">Pas encore en vente. Les inscriptions pour être prévenu ouvrent bientôt.</p>}
-              {launch.waitlist && <WaitlistBar title={product.name} when={launch.when} />}
+                : <p className="mt-4 text-[0.95rem] leading-relaxed text-doux">{t("Pas encore en vente. Les inscriptions pour être prévenu ouvrent bientôt.")}</p>}
+              {launch.waitlist && <WaitlistBar title={t(product.name)} when={launch.when} />}
             </div>
           ) : offer ? (
             <PurchaseOptions offer={offer} />
@@ -101,14 +107,14 @@ export function ProductPage({ product, offer, launch }: { product: Product; offe
               item={{ sku: product.variant.sku, slug: product.slug, name: product.name, priceCents: product.priceCents, image: product.images[0]?.url ?? null }}
               inStock={product.inStock}
               preorderEta={product.preorderEta}
-              title={product.name}
-              detail={info?.label}
+              title={t(product.name)}
+              detail={info?.label ? t(info.label) : undefined}
               className="mt-8"
             />
           )}
           {/* La mention caféine reste collée au bouton d'achat : on la lit avant de commander */}
           {info?.caffeineWarning && (
-            <p className="mt-4 rounded-chip border border-rose px-4 py-3 text-sm">{info.caffeineWarning}</p>
+            <p className="mt-4 rounded-chip border border-rose px-4 py-3 text-sm">{t(info.caffeineWarning)}</p>
           )}
           {/* Le tirage au sort « 1 an de salle », en encart sous le bouton d'achat, à la façon des fiches d'Arntreal (2026-12-04) */}
           {isCri && <GymDraw launch={launch} className="mt-5" />}
@@ -123,24 +129,24 @@ export function ProductPage({ product, offer, launch }: { product: Product; offe
       </Container>
 
       {/* ── Sous le bloc d'achat : la page de vente, déroulée en sections (architecture Arntreal, 2026-12-03) ── */}
-      <nav aria-label="Sections de la fiche" className="border-y bg-fond/95 backdrop-blur md:sticky md:top-(--entete) md:z-30">
+      <nav aria-label={t("Sections de la fiche")} className="border-y bg-fond/95 backdrop-blur md:sticky md:top-(--entete) md:z-30">
         <Container>
           <ul className="-mx-5 flex gap-1 overflow-x-auto px-5 no-scrollbar md:mx-0 md:px-0">
-            {tabs.map((t) => (
-              <li key={t.id} className="shrink-0"><a href={`#${t.id}`} className="label block px-3 py-4 hover:text-rose md:px-4">{t.tab}</a></li>
+            {tabs.map((tab) => (
+              <li key={tab.id} className="shrink-0"><a href={`#${tab.id}`} className="label block px-3 py-4 hover:text-rose md:px-4">{t(tab.tab)}</a></li>
             ))}
           </ul>
         </Container>
       </nav>
 
       {/* 1. La phrase, ce que c'est, trois faits */}
-      <section aria-label="Le produit en bref" className="sombre bg-fond text-texte">
+      <section aria-label={t("Le produit en bref")} className="sombre bg-fond text-texte">
         <Container className="py-16 md:py-24">
-          {isCri && <p className="display text-[clamp(2.6rem,8vw,6.5rem)] leading-[0.95]">{HERO.title.main} <span className="text-rose">{HERO.title.accent}</span></p>}
-          <p className={`max-w-2xl text-[1.05rem] leading-relaxed text-doux md:text-[1.2rem] ${isCri ? "mt-6 md:mt-8" : ""}`}>{product.description}</p>
+          {isCri && <p className="display text-[clamp(2.6rem,8vw,6.5rem)] leading-[0.95]">{t(HERO.title.main)} <span className="text-rose">{t(HERO.title.accent)}</span></p>}
+          <p className={`max-w-2xl text-[1.05rem] leading-relaxed text-doux md:text-[1.2rem] ${isCri ? "mt-6 md:mt-8" : ""}`}>{t(product.description)}</p>
           {tags.length > 0 && (
             <ul className="mt-7 flex flex-wrap gap-2">
-              {tags.map((t) => <li key={t} className="label rounded-full border border-texte/30 px-3.5 py-2">{t}</li>)}
+              {tags.map((tag) => <li key={tag} className="label rounded-full border border-texte/30 px-3.5 py-2">{t(tag)}</li>)}
             </ul>
           )}
         </Container>
@@ -150,46 +156,47 @@ export function ProductPage({ product, offer, launch }: { product: Product; offe
       {info && (
         <section id={FICHE.formule.id} aria-labelledby="formule-titre" className={`${ANCHOR} border-b bg-fond`}>
           <Container className="py-16 md:py-24">
-            <SectionHead eyebrow={FICHE.formule.eyebrow} heading={FICHE.formule.heading} id="formule-titre" />
+            <SectionHead eyebrow={t(FICHE.formule.eyebrow)} heading={t(FICHE.formule.heading)} id="formule-titre" />
             <div className="mt-8 grid items-start gap-4 md:mt-12 md:grid-cols-2 md:gap-6">
               <div className="rounded-card border bg-white p-5 text-[0.95rem] leading-relaxed text-doux md:p-7">
-                <p className="text-texte">{info.denomination}</p>
+                <p className="text-texte">{t(info.denomination)}</p>
                 <table className="mt-4 w-full text-left tabular-nums">
                   <thead>
-                    <tr className="label border-b border-texte text-texte"><th className="py-2 font-normal">{info.serving}</th><th className="py-2 text-right font-normal">Quantité</th>{hasNrv && <th className="py-2 text-right font-normal">% VNR*</th>}</tr>
+                    <tr className="label border-b border-texte text-texte"><th className="py-2 font-normal">{t(info.serving)}</th><th className="py-2 text-right font-normal">{t("Quantité")}</th>{hasNrv && <th className="py-2 text-right font-normal">{t("% VNR*")}</th>}</tr>
                   </thead>
                   <tbody>
                     {info.nutrition.map((n) => (
-                      <tr key={n.name} className="border-b"><td className="py-2 text-texte">{n.name}</td><td className="whitespace-nowrap py-2 pl-3 text-right">{n.amount}</td>{hasNrv && <td className="py-2 text-right">{n.nrv ?? "—"}</td>}</tr>
+                      <tr key={n.name} className="border-b"><td className="py-2 text-texte">{t(n.name)}</td><td className="whitespace-nowrap py-2 pl-3 text-right">{t(n.amount)}</td>{hasNrv && <td className="py-2 text-right">{n.nrv ?? "—"}</td>}</tr>
                     ))}
-                    {info.blend && <tr className="border-b font-semibold text-texte"><td className="py-2">{info.blend.name}</td><td className="whitespace-nowrap py-2 pl-3 text-right">{info.blend.amount}</td>{hasNrv && <td />}</tr>}
+                    {info.blend && <tr className="border-b font-semibold text-texte"><td className="py-2">{t(info.blend.name)}</td><td className="whitespace-nowrap py-2 pl-3 text-right">{t(info.blend.amount)}</td>{hasNrv && <td />}</tr>}
                   </tbody>
                 </table>
-                {hasNrv && <p className="mt-2 text-sm">*VNR : valeurs nutritionnelles de référence. — : pas de valeur de référence établie.</p>}
+                {hasNrv && <p className="mt-2 text-sm">{t("*VNR : valeurs nutritionnelles de référence. — : pas de valeur de référence établie.")}</p>}
               </div>
               <div className="space-y-4 md:space-y-6">
                 {isCri && (
                   <div id="focus" className={`${ANCHOR} rounded-card bg-surface p-5 text-[0.95rem] leading-relaxed text-doux md:p-7`}>
-                    <p className="text-[1.05rem] font-semibold text-texte">{FOCUS.question}</p>
+                    <p className="text-[1.05rem] font-semibold text-texte">{t(FOCUS.question)}</p>
                     <div className="mt-3"><FocusContents /></div>
                   </div>
                 )}
                 {claims.length > 0 && (
                   <div className="rounded-card border bg-white p-5 text-[0.95rem] leading-relaxed text-doux md:p-7">
-                    <p className="text-[1.05rem] font-semibold text-texte">Performance</p>
+                    <p className="text-[1.05rem] font-semibold text-texte">{t("Performance")}</p>
                     {claims.map((c) => (
                       <div key={c.id} className="mt-3">
-                        <p className="text-texte">{c.claim}</p>
-                        <p className="mt-1">{c.condition}</p>
+                        <p className="text-texte">{t(c.claim)}</p>
+                        <p className="mt-1">{t(c.condition)}</p>
                       </div>
                     ))}
-                    <p className="mt-3 text-sm">Source : <a href={claims[0].url} className="underline" rel="noopener" target="_blank">Règlement (UE) n° 432/2012, annexe.</a></p>
+                    <p className="mt-3 text-sm">{rich(t("Source : [Règlement (UE) n° 432/2012, annexe.]"), (label) => <a href={claims[0].url} className="underline" rel="noopener" target="_blank">{label}</a>)}</p>
                   </div>
                 )}
               </div>
             </div>
             {isCri && (
-              <p className="mt-6 max-w-3xl text-sm leading-relaxed text-doux">Chaque ingrédient a sa fiche : <Link href="/ingredients/citrulline" className="underline underline-offset-4 hover:text-rose">citrulline</Link>, <Link href="/ingredients/beta-alanine" className="underline underline-offset-4 hover:text-rose">bêta-alanine</Link>, <Link href="/ingredients/cafeine" className="underline underline-offset-4 hover:text-rose">caféine</Link>, <Link href="/ingredients/l-theanine" className="underline underline-offset-4 hover:text-rose">L-théanine</Link>, <Link href="/ingredients/tyrosine" className="underline underline-offset-4 hover:text-rose">tyrosine</Link>, <Link href="/ingredients/guarana" className="underline underline-offset-4 hover:text-rose">guarana</Link>, <Link href="/ingredients/lions-mane" className="underline underline-offset-4 hover:text-rose">lion&apos;s mane</Link>, <Link href="/ingredients/capsaicine" className="underline underline-offset-4 hover:text-rose">capsaïcine</Link>, <Link href="/ingredients/mucuna-pruriens" className="underline underline-offset-4 hover:text-rose">mucuna pruriens</Link>, <Link href="/ingredients/dmae" className="underline underline-offset-4 hover:text-rose">DMAE</Link>, <Link href="/ingredients/huperzine-a" className="underline underline-offset-4 hover:text-rose">huperzine A</Link>. Le <Link href="/guide/pre-workout" className="underline underline-offset-4 hover:text-rose">guide du pré-workout</Link> explique comment lire l&apos;étiquette, et celui sur les <Link href="/guide/pre-workout-danger" className="underline underline-offset-4 hover:text-rose">dangers et effets secondaires</Link> dit à qui il est déconseillé.</p>
+              // Les fiches d'ingrédients et les guides n'existent qu'en français : la traduction le dit, en fin de phrase.
+              <p className="mt-6 max-w-3xl text-sm leading-relaxed text-doux">{rich(t("Chaque ingrédient a sa fiche : [citrulline], [bêta-alanine], [caféine], [L-théanine], [tyrosine], [guarana], [lion's mane], [capsaïcine], [mucuna pruriens], [DMAE], [huperzine A]. Le [guide du pré-workout] explique comment lire l'étiquette, et celui sur les [dangers et effets secondaires] dit à qui il est déconseillé."), (label, i) => <Link href={lp(PAGES[i])} className={PAGE_LINK}>{label}</Link>)}</p>
             )}
           </Container>
         </section>
@@ -199,21 +206,21 @@ export function ProductPage({ product, offer, launch }: { product: Product; offe
       {info && (
         <section id={FICHE.usage.id} aria-labelledby="utilisation-titre" className={`${ANCHOR} border-b bg-surface`}>
           <Container className="py-16 md:py-24">
-            <SectionHead eyebrow={FICHE.usage.eyebrow} heading={FICHE.usage.heading} id="utilisation-titre" />
+            <SectionHead eyebrow={t(FICHE.usage.eyebrow)} heading={t(FICHE.usage.heading)} id="utilisation-titre" />
             <div className="mt-8 md:mt-12">
               {isCri
-                ? <Steps items={[FORMULE.usage, FORMULE.usageFort, FORMULE.usageFin].map((text, i) => ({ title: FICHE.usage.steps[i], text }))} />
-                : <p className="max-w-2xl leading-relaxed text-doux">{info.usage}</p>}
+                ? <Steps items={[FORMULE.usage, FORMULE.usageFort, FORMULE.usageFin].map((text, i) => ({ title: t(FICHE.usage.steps[i]), text: t(text) }))} />
+                : <p className="max-w-2xl leading-relaxed text-doux">{t(info.usage)}</p>}
             </div>
             <div className="mt-4 grid items-start gap-4 md:mt-6 md:grid-cols-2 md:gap-6">
               <div className="rounded-card border bg-white p-5 text-[0.95rem] leading-relaxed text-doux md:p-7">
-                <p className="text-[1.05rem] font-semibold text-texte">{FICHE.usage.precautions}</p>
-                {info.caffeineWarning && <p className="mt-3 text-texte">{info.caffeineWarning}</p>}
-                <p className="mt-3">{info.warnings}</p>
+                <p className="text-[1.05rem] font-semibold text-texte">{t(FICHE.usage.precautions)}</p>
+                {info.caffeineWarning && <p className="mt-3 text-texte">{t(info.caffeineWarning)}</p>}
+                <p className="mt-3">{t(info.warnings)}</p>
               </div>
               <div className="rounded-card border bg-white p-5 text-[0.95rem] leading-relaxed text-doux md:p-7">
-                <p className="text-[1.05rem] font-semibold text-texte">{FICHE.usage.ingredients}</p>
-                <div className="mt-3">{offer ? <FlavourIngredients /> : <p>{info.ingredients}</p>}</div>
+                <p className="text-[1.05rem] font-semibold text-texte">{t(FICHE.usage.ingredients)}</p>
+                <div className="mt-3">{offer ? <FlavourIngredients /> : <p>{t(info.ingredients)}</p>}</div>
               </div>
             </div>
           </Container>
@@ -226,12 +233,13 @@ export function ProductPage({ product, offer, launch }: { product: Product; offe
       {/* 5. Livraison, retours, fabrication : trois cartes, les réponses de la FAQ */}
       <section id={FICHE.service.id} aria-labelledby="service-titre" className={`${ANCHOR} border-b bg-fond`}>
         <Container className="py-16 md:py-24">
-          <SectionHead eyebrow={FICHE.service.eyebrow} heading={FICHE.service.heading} id="service-titre" />
+          <SectionHead eyebrow={t(FICHE.service.eyebrow)} heading={t(FICHE.service.heading)} id="service-titre" />
           <ul className="mt-8 grid gap-3 md:mt-12 md:grid-cols-3 md:gap-5">
             {FICHE.service.cards.map((c) => (
               <li key={c.title} className="rounded-card bg-surface p-5 md:p-7">
-                <p className="text-[1.1rem] font-semibold">{c.title}</p>
-                <p className="mt-2 text-[0.95rem] leading-relaxed text-doux">{answer(c.question)}</p>
+                <p className="text-[1.1rem] font-semibold">{t(c.title)}</p>
+                {/* La réponse se cherche par sa question française ; elle se traduit à l'affichage (lib/i18n/en/home.ts) */}
+                <p className="mt-2 text-[0.95rem] leading-relaxed text-doux">{t(answer(c.question))}</p>
               </li>
             ))}
           </ul>
@@ -240,19 +248,19 @@ export function ProductPage({ product, offer, launch }: { product: Product; offe
 
       {/* 6. L'autre produit de la boutique */}
       {isCri && (
-        <section aria-label={FICHE.autre.eyebrow} className="border-b bg-surface">
+        <section aria-label={t(FICHE.autre.eyebrow)} className="border-b bg-surface">
           <Container className="py-16 md:py-20">
-            <Link href={POCHONS.path} className="group grid items-center gap-6 rounded-card bg-white p-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] md:gap-12 md:p-8">
+            <Link href={lp(POCHONS.path)} className="group grid items-center gap-6 rounded-card bg-white p-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] md:gap-12 md:p-8">
               {/* eslint-disable-next-line @next/next/no-img-element -- fichier fixe, déjà aux deux largeurs */}
-              <img src={pochonsImage("face", 600)} srcSet={`${pochonsImage("face", 600)} 600w, ${pochonsImage("face", 1100)} 1100w`} sizes="(min-width: 768px) 30vw, 90vw" alt="La boîte de pochons de caféine FOOLS, vue de face" loading="lazy" className="mx-auto h-auto w-full max-w-[22rem] rounded-chip transition-transform duration-500 ease-(--ease-scult) group-hover:scale-[1.03]" />
+              <img src={pochonsImage("face", 600)} srcSet={`${pochonsImage("face", 600)} 600w, ${pochonsImage("face", 1100)} 1100w`} sizes="(min-width: 768px) 30vw, 90vw" alt={t("La boîte de pochons de caféine FOOLS, vue de face")} loading="lazy" className="mx-auto h-auto w-full max-w-[22rem] rounded-chip transition-transform duration-500 ease-(--ease-scult) group-hover:scale-[1.03]" />
               <div>
                 <p className="flex flex-wrap items-center gap-3">
-                  <span className="label text-discret">{FICHE.autre.eyebrow}</span>
-                  <span className="label rounded-full bg-rose px-2.5 py-0.5 font-bold text-noir">{POCHONS.badge}</span>
+                  <span className="label text-discret">{t(FICHE.autre.eyebrow)}</span>
+                  <span className="label rounded-full bg-rose px-2.5 py-0.5 font-bold text-noir">{t(POCHONS.badge)}</span>
                 </p>
-                <p className="display mt-3 text-[clamp(1.8rem,3.6vw,3rem)]">{POCHONS.name.main} <span className="text-rose">{POCHONS.name.accent}</span></p>
-                <p className="mt-3 max-w-md leading-relaxed text-doux">{POCHONS.text}</p>
-                <p className="label mt-5 underline decoration-rose decoration-2 underline-offset-[6px] group-hover:text-rose">{FICHE.autre.cta} →</p>
+                <p className="display mt-3 text-[clamp(1.8rem,3.6vw,3rem)]">{rich(t(`${POCHONS.name.main} [${POCHONS.name.accent}]`), (label) => <span className="text-rose">{label}</span>)}</p>
+                <p className="mt-3 max-w-md leading-relaxed text-doux">{t(POCHONS.text)}</p>
+                <p className="label mt-5 underline decoration-rose decoration-2 underline-offset-[6px] group-hover:text-rose">{t(FICHE.autre.cta)}{frOnly(POCHONS.path)} →</p>
               </div>
             </Link>
           </Container>

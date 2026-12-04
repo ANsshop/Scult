@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { ButtonLink } from "@/components/ui/Button";
 import { imageSize, imageSrcSet, imageUrl, type ImageName } from "@/lib/content/images";
-import { HERO } from "@/lib/content/site";
+import { HERO, HERO_TIRAGE } from "@/lib/content/site";
+import { gymDrawEnd } from "@/lib/content/tirage";
+import { t, tr } from "@/lib/i18n/server";
+import { getLaunch } from "@/lib/launch";
 import { HeroSlider } from "./HeroSlider";
 
 /** Les mêmes `sizes` pour le préchargement et pour l'image, sinon le navigateur télécharge deux fichiers. */
@@ -45,13 +48,20 @@ type Affiche = {
  * automatique. Une deuxième slide (une offre, puis l'annonce des pochons de
  * caféine) a été essayée sous plusieurs formes le 2026-11-25 et retirée.
  */
-export function Hero() {
-  const pre: Affiche = { ...HERO, images: { desktop: "hero-dark-desktop", mobile: "hero-dark-mobile" } };
+export async function Hero() {
+  // Les textes dans la langue de la page (lib/i18n) : en français, HERO tel quel.
+  const hero = tr(HERO);
+  const pre: Affiche = { ...hero, images: { desktop: "hero-dark-desktop", mobile: "hero-dark-mobile" } };
+  // La deuxième affiche : le tirage au sort « 1 an de salle », tant que le jeu n'est pas fini.
+  const launch = await getLaunch();
+  const end = gymDrawEnd(launch.openedAt);
+  const tirage: Affiche | null = launch.open && end && end.getTime() < Date.now() ? null : { ...tr(HERO_TIRAGE), images: { desktop: "hero-tirage-desktop", mobile: "hero-tirage-mobile" } };
   return (
     <HeroSlider
-      legal={HERO.legal}
+      legal={hero.legal}
       slides={[
-        { id: "pre-workout", label: "le pré-workout", node: <SlideAffiche first {...pre} /> },
+        { id: "pre-workout", label: t("le pré-workout"), node: <SlideAffiche first {...pre} /> },
+        ...(tirage ? [{ id: "tirage", label: t("le tirage au sort"), node: <SlideAffiche {...tirage} /> }] : []),
       ]}
     />
   );
@@ -104,7 +114,7 @@ function SlideAffiche({ first = false, images, alt, eyebrow, badge, title, text,
         {badge && <p className="label hidden rounded-full bg-rose px-4 py-1.5 !text-[0.82rem] font-bold text-noir lg:mt-4 lg:inline-block">{badge}</p>}
         {/* `data-texte` : le double rose du titre, qui saute pendant le glitch (intro.css) */}
         <Title {...(first ? { "data-texte": `${title.main}\n${title.accent}` } : {})} className={`${first ? "hero-titre " : ""}affiche lg:mt-5 ${size}`}>
-          {first && <span className="sr-only">FOOLS Pre-Workout, le pre workout fortement dosé. </span>}
+          {first && <span className="sr-only">{t("FOOLS Pre-Workout, le pre workout fortement dosé. ")}</span>}
           {title.main}<br /><span className="text-rose [text-shadow:none]">{title.accent}</span>
         </Title>
       </div>

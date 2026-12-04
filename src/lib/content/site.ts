@@ -63,6 +63,28 @@ export const HERO = {
 };
 
 /**
+ * La deuxième affiche du hero : le tirage au sort « 1 an de salle » (demandée le 2026-12-04). Le bouffon y tend les
+ * clés de la salle. Elle disparaît quand le jeu est fini (voir Hero). Les chiffres du jeu sont dans tirage.ts.
+ */
+export const HERO_TIRAGE = {
+  badge: "Tirage au sort",
+  title: { main: "1 an de salle", accent: "offert." },
+  text: "Chaque pot acheté = 1 participation. Un an d'abonnement dans la salle de ton choix.",
+  cta: { label: "Je participe", href: "/produits/pre-workout#tirage" },
+  secondary: { label: "Voir le règlement", href: "/jeu#salle" },
+  alt: "Le bouffon tend vers l'objectif un trousseau de clés à l'étiquette rose, dans la salle de sport en sous-sol",
+};
+
+/** La section du tirage au sort sur l'accueil : le bouffon sur son banc, les clés à la main, à côté de l'encart du jeu. */
+export const TIRAGE_SECTION = {
+  eyebrow: "Tirage au sort",
+  heading: "Les clés de la salle.",
+  text: "Un an d'abonnement dans la salle de ton choix, pour un gagnant tiré au sort. Chaque pot acheté pendant le jeu compte pour une participation ; le pack de 2 en compte deux.",
+  cta: { label: "Voir le produit", href: "/produits/pre-workout" },
+  alt: "Le bouffon assis sur un banc de musculation, sous une lampe, un trousseau de clés à l'étiquette rose dans la main",
+};
+
+/**
  * La section « Complexe Focus », en bas de la fiche produit. Le nom du
  * complexe, son poids et ses ingrédients viennent de cri-formule.json ; ici,
  * seulement les textes autour.

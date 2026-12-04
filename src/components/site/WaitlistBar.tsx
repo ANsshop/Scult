@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { ButtonLink } from "@/components/ui/Button";
+import { useI18n } from "@/lib/i18n/client";
 
 /**
  * Avant la sortie, la barre collée en bas de la fiche produit : la date, et un
@@ -12,6 +13,7 @@ import { ButtonLink } from "@/components/ui/Button";
  */
 export function WaitlistBar({ title, when }: { title: string; when: string }) {
   const [away, setAway] = useState<boolean | null>(null);
+  const { t } = useI18n();
 
   useEffect(() => {
     const el = document.getElementById("liste");
@@ -27,9 +29,9 @@ export function WaitlistBar({ title, when }: { title: string; when: string }) {
       <div className="mx-auto flex max-w-[1360px] items-center gap-3 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 md:gap-5 md:px-10">
         <p className="min-w-0 flex-1">
           <span className="display block truncate text-[1.2rem] leading-none md:text-[1.4rem]">{title}</span>
-          <span className="label mt-1.5 block truncate !text-[0.65rem] text-doux">Sortie · {when}</span>
+          <span className="label mt-1.5 block truncate !text-[0.65rem] text-doux">{t(`Sortie · ${when}`)}</span>
         </p>
-        <ButtonLink href="#liste" className="shrink-0 !px-5 md:w-80">Préviens-moi</ButtonLink>
+        <ButtonLink href="#liste" className="shrink-0 !px-5 md:w-80">{t("Préviens-moi")}</ButtonLink>
       </div>
     </div>,
     document.body,

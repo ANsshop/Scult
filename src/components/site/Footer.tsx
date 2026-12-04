@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ButtonLink } from "@/components/ui/Button";
 import { FOOTER } from "@/lib/content/site";
+import { getLang, lp, t } from "@/lib/i18n/server";
 import { getLaunch } from "@/lib/launch";
 import { PaymentMarks } from "./PaymentMarks";
 import { Wordmark } from "./Wordmark";
@@ -20,12 +21,15 @@ const COLS = [
  */
 export async function Footer() {
   const launch = await getLaunch();
+  const en = getLang() === "en";
+  // En anglais, une page qui n'existe qu'en français le dit : « (FR) » après son nom.
+  const frOnly = (href: string) => en && href.startsWith("/") && lp(href) === href;
   return (
     <footer className="sombre relative mt-auto border-t-[6px] border-rose bg-fond text-texte">
       <div className="mx-auto max-w-[1360px] px-5 pb-8 pt-14 md:px-10 md:pb-10 md:pt-24">
         <div className="grid gap-12 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-16">
           <div>
-            <Link href="/" aria-label="FOOLS — accueil" className="group inline-block">
+            <Link href={lp("/")} aria-label={t("FOOLS — accueil")} className="group inline-block">
               {/* Le sourire chromé du couvercle, emblème de la marque : la photo du couvercle, détourée (public/brand/) */}
               <span className="sourire mb-7 w-[clamp(9rem,17vw,15rem)] origin-left transition-transform duration-500 ease-(--ease-scult) group-hover:scale-[1.04] md:mb-9">
                 {/* eslint-disable-next-line @next/next/no-img-element -- deux fichiers fixes, rien à optimiser */}
@@ -33,19 +37,19 @@ export async function Footer() {
               </span>
               <Wordmark className="h-[clamp(2rem,4.8vw,4.25rem)] w-auto" />
             </Link>
-            <p className="display mt-6 text-[clamp(1.5rem,2.6vw,2.4rem)] md:mt-8">{FOOTER.signature}</p>
+            <p className="display mt-6 text-[clamp(1.5rem,2.6vw,2.4rem)] md:mt-8">{t(FOOTER.signature)}</p>
             {launch.open
-              ? <ButtonLink href="/produits/pre-workout" className="mt-7">Commander · 49 €</ButtonLink>
-              : <ButtonLink href="/produits/pre-workout#liste" className="mt-7">{launch.waitlist ? `Être prévenu · ${launch.when}` : `Sortie · ${launch.when}`}</ButtonLink>}
+              ? <ButtonLink href={lp("/produits/pre-workout")} className="mt-7">{t("Commander · 49 €")}</ButtonLink>
+              : <ButtonLink href={lp("/produits/pre-workout#liste")} className="mt-7">{t(launch.waitlist ? `Être prévenu · ${launch.when}` : `Sortie · ${launch.when}`)}</ButtonLink>}
           </div>
 
-          <nav aria-label="Pied de page" className="grid grid-cols-2 gap-x-8 gap-y-8 sm:grid-cols-4">
+          <nav aria-label={t("Pied de page")} className="grid grid-cols-2 gap-x-8 gap-y-8 sm:grid-cols-4">
             {COLS.map((c) => (
               <div key={c.title}>
-                <p className="label text-discret">{c.title}</p>
+                <p className="label text-discret">{t(c.title)}</p>
                 <ul className="mt-3 space-y-3 md:mt-4 md:space-y-2.5">
                   {c.links.map(([label, href]) => (
-                    <li key={href}><Link href={href} className="text-[0.9rem] text-doux underline-offset-4 hover:text-rose hover:underline">{label}</Link></li>
+                    <li key={href}><Link href={lp(href)} className="text-[0.9rem] text-doux underline-offset-4 hover:text-rose hover:underline">{t(label)}{frOnly(href) && <span className="text-discret"> (FR)</span>}</Link></li>
                   ))}
                 </ul>
               </div>
@@ -55,16 +59,16 @@ export async function Footer() {
 
         <div className="mt-12 border-t pt-6 md:mt-20">
           <p className="max-w-2xl text-[0.8rem] leading-relaxed text-doux">
-            Complément alimentaire. Ne remplace pas une alimentation variée et équilibrée ni un mode de vie sain. Ne pas dépasser la dose journalière recommandée. Tenir hors de portée des jeunes enfants.
+            {t("Complément alimentaire. Ne remplace pas une alimentation variée et équilibrée ni un mode de vie sain. Ne pas dépasser la dose journalière recommandée. Tenir hors de portée des jeunes enfants.")}
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3">
-            <p className="label text-discret">Paiement sécurisé</p>
+            <p className="label text-discret">{t("Paiement sécurisé")}</p>
             <PaymentMarks />
           </div>
           <div className="mt-6 flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
-            <p className="label text-discret">© {new Date().getFullYear()} FOOLS · Fabriqué dans l&apos;UE<span className="hidden md:inline"> · Lot 001</span></p>
+            <p className="label text-discret">© {new Date().getFullYear()} FOOLS · {t("Fabriqué dans l'UE")}<span className="hidden md:inline"> · {t("Lot 001")}</span></p>
             {/* Une balise <a>, pas <Link> : il faut un vrai chargement de page pour que l'intro joue */}
-            <a href="/?intro=1" className="label text-discret underline underline-offset-4 hover:text-rose">{FOOTER.replay}</a>
+            <a href={en ? "/en?intro=1" : "/?intro=1"} className="label text-discret underline underline-offset-4 hover:text-rose">{t(FOOTER.replay)}</a>
           </div>
         </div>
       </div>

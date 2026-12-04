@@ -5,6 +5,7 @@ import { SectionHead } from "./Offre";
 import FORMULE from "@/lib/content/cri-formule.json";
 import { shortAmount } from "@/lib/content/formula";
 import { FOCUS, KEY_FACTS } from "@/lib/content/site";
+import { getLang, lp, t, tr } from "@/lib/i18n/server";
 
 /**
  * L'essentiel du produit, à la façon des fiches de BioTechUSA (demandé le 2026-11-29) : une carte claire, une
@@ -12,6 +13,9 @@ import { FOCUS, KEY_FACTS } from "@/lib/content/site";
  * Sobre, lisible d'un coup d'œil ; elle remplace la grande section noire du complexe.
  *
  * Tout vient de cri-formule.json. Des quantités et des noms, aucune promesse d'effet (scripts/gate.sh).
+ *
+ * Langue (lib/i18n) : les listes ci-dessous restent en français ; chaque texte est traduit au moment de
+ * l'afficher, et les recherches (clé de liste, glose d'un ingrédient) se font toujours sur le nom français.
  */
 const amount = (nom: string) => shortAmount(FORMULE.actifs.find((a) => a.nom === nom)?.quantite ?? "TODO");
 const COUNT = FORMULE.complexe.ingredients.length;
@@ -34,19 +38,19 @@ function split(nom: string): { name: string; detail: string | null } {
 export function KeyFacts({ className = "", link = false }: { className?: string; link?: boolean }) {
   return (
     <div className={`rounded-card bg-surface p-5 md:p-6 ${className}`}>
-      <p className="text-[1.05rem] font-semibold">{KEY_FACTS.title}</p>
+      <p className="text-[1.05rem] font-semibold">{t(KEY_FACTS.title)}</p>
       <ul className="mt-4 space-y-2.5">
         {FACTS.map((f) => (
           <li key={f.label} className="flex items-baseline gap-3 text-[0.95rem] leading-snug">
             <span aria-hidden className="relative top-[-0.1em] h-1.5 w-1.5 shrink-0 rounded-full bg-rose" />
             <span>
-              <strong className="font-semibold tabular-nums">{f.value}</strong> <span className={f.focus ? "font-semibold" : "text-doux"}>{f.label}</span>
-              {f.focus && <span className="ml-2 inline-block rounded-full bg-rose px-2 py-0.5 text-[0.72rem] font-semibold text-noir">{COUNT} ingrédients</span>}
+              <strong className="font-semibold tabular-nums">{t(f.value)}</strong> <span className={f.focus ? "font-semibold" : "text-doux"}>{t(f.label)}</span>
+              {f.focus && <span className="ml-2 inline-block rounded-full bg-rose px-2 py-0.5 text-[0.72rem] font-semibold text-noir">{t(`${COUNT} ingrédients`)}</span>}
             </span>
           </li>
         ))}
       </ul>
-      {link && <Link href="#focus" className="mt-4 inline-block text-[0.9rem] font-medium underline decoration-rose decoration-2 underline-offset-[5px] hover:text-rose">{KEY_FACTS.link}</Link>}
+      {link && <Link href="#focus" className="mt-4 inline-block text-[0.9rem] font-medium underline decoration-rose decoration-2 underline-offset-[5px] hover:text-rose">{t(KEY_FACTS.link)}</Link>}
     </div>
   );
 }
@@ -56,18 +60,18 @@ export function FocusContents() {
   const { quantite, ingredients } = FORMULE.complexe;
   return (
     <div>
-      <p><strong className="font-semibold text-texte tabular-nums">{quantite}</strong> par dose, en {COUNT} ingrédients. {FOCUS.note}</p>
+      <p><strong className="font-semibold text-texte tabular-nums">{t(quantite)}</strong> {t(`par dose, en ${COUNT} ingrédients.`)} {t(FOCUS.note)}</p>
       <ul className="mt-3 divide-y border-y">
         {ingredients.map((ing) => {
-          const { name, detail } = split(ing.nom);
+          const { name, detail } = split(t(ing.nom));
           const gloss = FOCUS.glosses[ing.nom as keyof typeof FOCUS.glosses];
           return (
             <li key={ing.nom} className="py-2.5">
               <span className="flex items-baseline justify-between gap-4">
                 <span><span className="font-medium text-texte">{name}</span>{detail && <span className="text-doux"> · {detail}</span>}</span>
-                {ing.quantite && <span className="shrink-0 font-medium text-texte tabular-nums">{ing.quantite}</span>}
+                {ing.quantite && <span className="shrink-0 font-medium text-texte tabular-nums">{t(ing.quantite)}</span>}
               </span>
-              {gloss && <span className="mt-0.5 block text-[0.88rem] text-doux">{gloss}</span>}
+              {gloss && <span className="mt-0.5 block text-[0.88rem] text-doux">{t(gloss)}</span>}
             </li>
           );
         })}
@@ -78,30 +82,33 @@ export function FocusContents() {
 
 /** Sur l'accueil : l'essentiel à gauche, le complexe Focus à droite, et le lien vers la fiche. */
 export function DoseSection() {
+  const facts = tr(KEY_FACTS);
+  const detail = t(FORMULE.cafeineDetail);
   return (
     <section id="dose" aria-labelledby="dose-titre" className="scroll-mt-(--entete) border-b bg-fond">
       <Container className="py-16 md:py-24">
-        <SectionHead eyebrow={KEY_FACTS.eyebrow} heading={KEY_FACTS.heading} id="dose-titre" />
+        <SectionHead eyebrow={facts.eyebrow} heading={facts.heading} id="dose-titre" />
         {/* Le total de caféine, en très grand (demandé le 2026-12-04) : un chiffre, d'où il vient, et l'avertissement du pot */}
         <div className="sombre mt-8 grid items-center gap-x-10 gap-y-4 rounded-card bg-fond p-6 text-texte md:mt-10 md:grid-cols-[auto_minmax(0,1fr)] md:p-9">
           <p>
-            <span className="label block text-discret">{KEY_FACTS.cafeine.eyebrow}</span>
-            <strong className="display mt-2 block text-[clamp(4rem,13vw,8.5rem)] !leading-[0.82] text-rose tabular-nums">{FORMULE.cafeineTotale}</strong>
-            <span className="display mt-2 block text-[clamp(1.2rem,2.6vw,1.9rem)]">{KEY_FACTS.cafeine.label}</span>
+            <span className="label block text-discret">{facts.cafeine.eyebrow}</span>
+            <strong className="display mt-2 block text-[clamp(4rem,13vw,8.5rem)] !leading-[0.82] text-rose tabular-nums">{t(FORMULE.cafeineTotale)}</strong>
+            <span className="display mt-2 block text-[clamp(1.2rem,2.6vw,1.9rem)]">{facts.cafeine.label}</span>
           </p>
           <div className="text-[0.98rem] leading-relaxed text-doux md:border-l md:pl-10">
-            <p className="text-texte">{FORMULE.cafeineDetail.charAt(0).toUpperCase() + FORMULE.cafeineDetail.slice(1)}.</p>
-            <p className="mt-2">{FORMULE.avertissementCafeine} {FORMULE.usageFort}</p>
-            <Link href="/ingredients/cafeine" className="mt-3 inline-block font-medium text-texte underline decoration-rose decoration-2 underline-offset-[5px] hover:text-rose">Les repères pour la caféine</Link>
+            <p className="text-texte">{detail.charAt(0).toUpperCase() + detail.slice(1)}.</p>
+            <p className="mt-2">{t(FORMULE.avertissementCafeine)} {t(FORMULE.usageFort)}</p>
+            {/* La fiche de la caféine n'existe qu'en français : en anglais, le lien le dit (« (FR) », comme dans le pied de page) */}
+            <Link href={lp("/ingredients/cafeine")} className="mt-3 inline-block font-medium text-texte underline decoration-rose decoration-2 underline-offset-[5px] hover:text-rose">{t("Les repères pour la caféine")}{getLang() === "en" && " (FR)"}</Link>
           </div>
         </div>
         <div className="mt-4 grid items-start gap-4 md:mt-6 md:grid-cols-2 md:gap-6">
           <div>
             <KeyFacts />
-            <ButtonLink href={KEY_FACTS.cta.href} className="mt-6 md:h-14 md:px-10">{KEY_FACTS.cta.label}</ButtonLink>
+            <ButtonLink href={facts.cta.href} className="mt-6 md:h-14 md:px-10">{facts.cta.label}</ButtonLink>
           </div>
           <div className="rounded-card border bg-white p-5 text-[0.95rem] leading-relaxed text-doux md:p-6">
-            <p className="text-[1.05rem] font-semibold text-texte">{FOCUS.question}</p>
+            <p className="text-[1.05rem] font-semibold text-texte">{t(FOCUS.question)}</p>
             <div className="mt-3"><FocusContents /></div>
           </div>
         </div>

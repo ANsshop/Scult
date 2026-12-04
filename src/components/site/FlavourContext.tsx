@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { DEFAULT_FLAVOUR, getFlavour, isFlavourId, type FlavourId } from "@/lib/content/flavours";
+import { useI18n } from "@/lib/i18n/client";
 import type { PpImage } from "@/lib/pp/client";
 import { ProductGallery } from "./ProductGallery";
 
@@ -51,7 +52,8 @@ export function FlavourGallery({ fallback }: { fallback: PpImage[] }) {
 /** La liste d'ingrédients du goût choisi. */
 export function FlavourIngredients() {
   const { flavour } = useFlavour();
-  return <p>{getFlavour(flavour).ingredients}</p>;
+  const { t } = useI18n();
+  return <p>{t(getFlavour(flavour).ingredients)}</p>;
 }
 
 /** La référence du pot du goût choisi (« FOOLS-PW-400-CF »). */

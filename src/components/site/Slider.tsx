@@ -7,6 +7,7 @@ import { AddToCart } from "@/components/cart/AddToCart";
 import type { CartLine } from "@/lib/types";
 import { imageSize } from "@/lib/content/images";
 import { SLIDES } from "@/lib/content/site";
+import { useI18n } from "@/lib/i18n/client";
 import { Picture } from "./Picture";
 import { useLaunch } from "./LaunchContext";
 import { Pot3D } from "./Pot3D";
@@ -35,15 +36,18 @@ const pad = (n: number) => String(n).padStart(2, "0");
  * partir de deux slides.
  */
 export function Slider({ buy = null }: { buy?: { item: CartLine; inStock: boolean; preorderEta: string | null } | null }) {
-  const count = SLIDES.length;
+  const { t, tr, lp } = useI18n();
+  // Les slides dans la langue de la page : textes traduits, liens à l'adresse de la langue.
+  const slides = tr(SLIDES);
+  const count = slides.length;
   const [index, setIndex] = useState(0);
   const go = (i: number) => setIndex(((i % count) + count) % count);
   const launch = useLaunch();
 
   return (
-    <section id="bouffon" aria-roledescription="carrousel" aria-label="À la une" className="relative scroll-mt-(--entete) overflow-hidden border-b bg-surface">
+    <section id="bouffon" aria-roledescription={t("carrousel")} aria-label={t("À la une")} className="relative scroll-mt-(--entete) overflow-hidden border-b bg-surface">
       <div className="relative grid">
-        {SLIDES.map((s, i) => {
+        {slides.map((s, i) => {
           const active = i === index;
           const { width, height } = imageSize(s.image);
           // La scène : aux proportions du visuel ; sur mobile, glissée pour centrer le pot dans le cadre.
@@ -52,8 +56,8 @@ export function Slider({ buy = null }: { buy?: { item: CartLine; inStock: boolea
             <div
               key={s.id}
               role="group"
-              aria-roledescription="slide"
-              aria-label={`${i + 1} sur ${count}`}
+              aria-roledescription={t("slide")}
+              aria-label={t(`${i + 1} sur ${count}`)}
               aria-hidden={!active}
               inert={!active}
               className={`relative col-start-1 row-start-1 aspect-[4/5] overflow-hidden transition-opacity duration-700 ease-(--ease-scult) md:aspect-auto ${active ? "opacity-100" : "pointer-events-none opacity-0"}`}
@@ -69,7 +73,7 @@ export function Slider({ buy = null }: { buy?: { item: CartLine; inStock: boolea
                 {/* Avant la sortie : pas d'achat, un lien vers la liste d'attente */}
                 {launch.open
                   ? buy && <AddToCart key={buy.item.sku} item={buy.item} inStock={buy.inStock} preorderEta={buy.preorderEta} className="btn-sticker flex-1 md:flex-none" />
-                  : launch.waitlist && <ButtonLink href="/produits/pre-workout#liste" className="btn-sticker flex-1 md:flex-none">Préviens-moi</ButtonLink>}
+                  : launch.waitlist && <ButtonLink href={lp("/produits/pre-workout#liste")} className="btn-sticker flex-1 md:flex-none">{t("Préviens-moi")}</ButtonLink>}
                 <ButtonLink href={s.cta.href} className="btn-sticker btn-sticker--noir flex-1 md:flex-none">{s.cta.label}<span aria-hidden className="btn-sticker-fleche">→</span></ButtonLink>
               </div>
             </div>
@@ -79,8 +83,8 @@ export function Slider({ buy = null }: { buy?: { item: CartLine; inStock: boolea
         {count > 1 && (
           <div className="absolute bottom-5 right-5 z-10 flex items-center gap-2 md:bottom-10 md:right-10">
             <span className="label rounded-full bg-fond/80 px-3 py-2 tabular-nums" aria-live="polite">{pad(index + 1)} / {pad(count)}</span>
-            <button type="button" onClick={() => go(index - 1)} aria-label="Slide précédente" className="label flex h-10 w-10 items-center justify-center rounded-full bg-fond/80 hover:bg-rose hover:text-noir">←</button>
-            <button type="button" onClick={() => go(index + 1)} aria-label="Slide suivante" className="label flex h-10 w-10 items-center justify-center rounded-full bg-fond/80 hover:bg-rose hover:text-noir">→</button>
+            <button type="button" onClick={() => go(index - 1)} aria-label={t("Slide précédente")} className="label flex h-10 w-10 items-center justify-center rounded-full bg-fond/80 hover:bg-rose hover:text-noir">←</button>
+            <button type="button" onClick={() => go(index + 1)} aria-label={t("Slide suivante")} className="label flex h-10 w-10 items-center justify-center rounded-full bg-fond/80 hover:bg-rose hover:text-noir">→</button>
           </div>
         )}
       </div>
@@ -111,6 +115,7 @@ function SlidePot({ pot }: { pot: { x: number; y: number; width: number; tilt: n
   const [touched, setTouched] = useState(false);
   const onReady = useCallback((el: HTMLElement) => setViewer(el as Turntable), []);
   const onTouch = useCallback(() => setTouched(true), []);
+  const { t } = useI18n();
 
   useEffect(() => {
     const host = box.current;
@@ -166,7 +171,7 @@ function SlidePot({ pot }: { pot: { x: number; y: number; width: number; tilt: n
         <Pot3D alt="" orbit={pot.orbit} spin onReady={onReady} onTouch={onTouch} />
       </div>
       {/* L'invitation : au-dessus du couvercle, à l'horizontale (hors du bloc incliné) */}
-      <TurnHint label="Faites tourner le pot" gone={touched} className="absolute top-[2.5%] -translate-x-1/2" style={{ left: `${pot.x}%` }} />
+      <TurnHint label={t("Faites tourner le pot")} gone={touched} className="absolute top-[2.5%] -translate-x-1/2" style={{ left: `${pot.x}%` }} />
     </>
   );
 }

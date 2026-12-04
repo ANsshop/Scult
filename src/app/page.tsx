@@ -4,6 +4,7 @@ import { IntroRose } from "@/components/site/intro/IntroRose";
 import { Hero } from "@/components/site/Hero";
 import { Slider } from "@/components/site/Slider";
 import { FaqPreview } from "@/components/site/FaqPreview";
+import { GymDrawSection } from "@/components/site/GymDraw";
 import { DoseSection } from "@/components/site/KeyFacts";
 import { UgcSection } from "@/components/site/UgcSection";
 import { OfferRecap, OfferSteps } from "@/components/site/Offre";
@@ -13,7 +14,7 @@ import { organizationJsonLd } from "@/lib/seo";
 import { getFlavourOffer, getProductBySlug } from "@/lib/catalog/queries";
 
 export const revalidate = 60;
-export const metadata = { alternates: { canonical: "/" } };
+export const metadata = { alternates: { canonical: "/", languages: { fr: "/", en: "/en", "x-default": "/" } } };
 
 /**
  * Boutique mono-produit : toute la page d'accueil mène à la fiche de FOOLS
@@ -49,6 +50,8 @@ export default async function Home() {
         <UgcSection />
         {/* Ce qu'il y a dans une dose, en liste claire, et le complexe Focus à côté (façon BioTechUSA, 2026-11-29) */}
         <DoseSection />
+        {/* Le tirage au sort « 1 an de salle » : la créa du bouffon aux clés et l'encart du jeu (2026-12-04) */}
+        <GymDrawSection launch={launch} />
         <FaqPreview />
         {/* L'offre rappelée avant le pied de page : le bouton mène au bloc d'achat de la fiche */}
         {offer && <OfferRecap offer={offer} launch={launch} base="/produits/pre-workout" />}

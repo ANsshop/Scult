@@ -105,9 +105,10 @@ export const pricePerKg = (priceCents: number, netGrams: number) => (priceCents 
  * `netGrams` : le poids net, pour le prix au kilo — affiché aussi sur la page.
  * Pas de GTIN (le produit n'en a pas : on n'en invente pas) ; la référence sert de `sku` et de `mpn`.
  */
-export function productJsonLd(p: Product, extra: { label?: string; netGrams?: number; sold?: boolean; properties?: [string, string][] } = {}) {
+export function productJsonLd(p: Product, extra: { label?: string; netGrams?: number; sold?: boolean; properties?: [string, string][]; path?: string; lang?: "fr" | "en" } = {}) {
   const origin = siteOrigin();
-  const url = `${origin}${productPath(p.slug)}`;
+  // `path`, `lang` : la fiche dans une autre langue a sa propre adresse (app/en) et le dit (`inLanguage`).
+  const url = `${origin}${extra.path ?? productPath(p.slug)}`;
   const price = money(p.priceCents);
   const onSale = p.compareAtCents !== null && p.compareAtCents > p.priceCents;
   const specs: Record<string, unknown>[] = [];
@@ -128,7 +129,8 @@ export function productJsonLd(p: Product, extra: { label?: string; netGrams?: nu
     sku: p.variant.sku,
     mpn: p.variant.sku,
     brand: { "@type": "Brand", name: SITE_NAME },
-    category: "Compléments alimentaires > Nutrition sportive > Pré-workout",
+    category: extra.lang === "en" ? "Food supplements > Sports nutrition > Pre-workout" : "Compléments alimentaires > Nutrition sportive > Pré-workout",
+    inLanguage: extra.lang ?? "fr",
     // Ce qu'il y a dans une dose, tel que la page l'affiche : un moteur de réponse y lit les chiffres sans les deviner.
     ...(extra.properties?.length ? { additionalProperty: extra.properties.map(([name, value]) => ({ "@type": "PropertyValue", name, value })) } : {}),
     ...(extra.netGrams ? { weight: { "@type": "QuantitativeValue", value: extra.netGrams, unitCode: "GRM" } } : {}),

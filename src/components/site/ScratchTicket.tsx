@@ -6,6 +6,7 @@ import { useActionState, useCallback, useEffect, useImperativeHandle, useRef, us
 import { PRIZES, TICKET, type Prize } from "@/lib/content/ticket";
 import { claimTicketAction, drawTicketAction, type ClaimState, type DrawState } from "@/lib/ticket/actions";
 import { useLaunch } from "./LaunchContext";
+import { useI18n } from "@/lib/i18n/client";
 
 /**
  * Le ticket à gratter (demandé le 2026-12-04, « comme sur les sites américains ») : il s'ouvre une fois, quelques
@@ -18,11 +19,14 @@ import { useLaunch } from "./LaunchContext";
  * Mémoire du navigateur (`fools-ticket`) : « vu » (déjà ouvert une fois : on ne le rouvre plus tout seul),
  * « fini » (gain réclamé ou plus de ticket : plus rien ne s'affiche). `fools-promo` : le code gagné, que le
  * formulaire de paiement reprend tout seul quand la boutique vend.
+ *
+ * Langue (lib/i18n) : les textes de lib/content/ticket.ts et les messages rendus par le serveur restent en
+ * français ; ils passent par `t`/`tr` à l'affichage, et le lien du règlement prend l'adresse de la langue.
  */
 const KEY = "fools-ticket";
 export const PROMO_KEY = "fools-promo";
-/** Là où le ticket n'a rien à faire : l'admin, le paiement, le règlement lui-même. */
-const NOWHERE = /^\/(admin|checkout|panier|desinscription|jeu)(\/|$)/;
+/** Là où le ticket n'a rien à faire : l'admin, le paiement, le règlement lui-même — et leurs adresses anglaises. */
+const NOWHERE = /^(\/en)?\/(admin|checkout|panier|cart|desinscription|jeu|rules)(\/|$)/;
 
 const read = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
 const write = (v: string) => { try { localStorage.setItem(KEY, v); } catch { /* navigation privée : tant pis */ } };
@@ -30,6 +34,8 @@ const write = (v: string) => { try { localStorage.setItem(KEY, v); } catch { /* 
 export function ScratchTicket() {
   const pathname = usePathname();
   const launch = useLaunch();
+  const { t, tr } = useI18n();
+  const ticket = tr(TICKET);
   const dialog = useRef<HTMLDialogElement>(null);
   const confetti = useRef<ConfettiHandle>(null);
   const [stage, setStage] = useState<"idle" | "tab" | "done">("idle");
@@ -62,7 +68,7 @@ export function ScratchTicket() {
     const state = read();
     if (state === "fini") { setStage("done"); return; }
     if (state === "vu") { setStage("tab"); return; }
-    const timer = window.setTimeout(show, pathname === "/" ? 5200 : 3200);
+    const timer = window.setTimeout(show, pathname === "/" || pathname === "/en" ? 5200 : 3200);
     return () => window.clearTimeout(timer);
   }, [hidden, pathname, show]);
 
@@ -95,7 +101,7 @@ export function ScratchTicket() {
     <>
       {stage === "tab" && !open && (
         <button type="button" onClick={show} className="ticket-onglet btn-shine label fixed right-0 top-1/2 z-40 rounded-l-xl px-2.5 py-4 !text-[0.72rem] font-bold text-noir shadow-[0_6px_28px_rgb(255_47_146/0.55)]">
-          <span className="[writing-mode:vertical-rl] rotate-180">{TICKET.tab}</span>
+          <span className="[writing-mode:vertical-rl] rotate-180">{ticket.tab}</span>
         </button>
       )}
       <dialog
@@ -113,33 +119,33 @@ export function ScratchTicket() {
         </div>
         {/* Le nom du gros lot, posé à côté du pot et non dessus : au-dessus de la fenêtre sur téléphone, sous le pot sur ordinateur */}
         <p aria-hidden className={`ticket-etiquette pointer-events-none absolute -top-[3.9rem] right-[11.4rem] grid whitespace-nowrap rounded-xl px-3 py-1.5 text-right leading-none text-noir transition-opacity duration-500 sm:left-[calc(100%+3.6rem)] sm:right-auto sm:top-[calc(50%+13.4rem)] sm:px-4 sm:py-2 sm:text-left ${revealed && draw?.ok && draw.prize !== "pot" ? "opacity-45" : ""}`}>
-          <span className="label !text-[0.58rem] font-bold sm:!text-[0.66rem]">{TICKET.jackpot}</span>
-          <span className="display mt-1 text-[1rem] sm:text-[1.3rem]">{PRIZES.pot.big}</span>
+          <span className="label !text-[0.58rem] font-bold sm:!text-[0.66rem]">{ticket.jackpot}</span>
+          <span className="display mt-1 text-[1rem] sm:text-[1.3rem]">{t(PRIZES.pot.big)}</span>
         </p>
         <div className="ticket-fond relative rounded-[1.45rem] p-5 sm:p-7">
           {/* Les paillettes et les confettis volent par-dessus tout, sans gêner les clics */}
           <Confetti ref={confetti} />
           <div className="flex items-start justify-between gap-4">
-            <p className="label rounded-full bg-black/35 px-3 py-1 !text-[0.68rem] font-bold text-[#ffe066]">{TICKET.eyebrow}</p>
-            <button type="button" onClick={() => dialog.current?.close()} aria-label={TICKET.close} className="-m-2 grid h-9 w-9 place-items-center rounded-full text-white/80 hover:text-white">
+            <p className="label rounded-full bg-black/35 px-3 py-1 !text-[0.68rem] font-bold text-[#ffe066]">{ticket.eyebrow}</p>
+            <button type="button" onClick={() => dialog.current?.close()} aria-label={ticket.close} className="-m-2 grid h-9 w-9 place-items-center rounded-full text-white/80 hover:text-white">
               <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden><path d="M3 3l10 10M13 3 3 13" /></svg>
             </button>
           </div>
           <h2 id="ticket-titre" className="display mt-3 text-[clamp(1.7rem,6.6vw,2.35rem)] !leading-[0.93] [text-shadow:0_2px_0_rgb(0_0_0/0.25)]">
-            {revealed && prize ? <>{TICKET.titleWon[0]} <span className="ticket-or">{TICKET.titleWon[1]}</span></> : <>{TICKET.title[0]} <span className="ticket-or">{TICKET.title[1]}</span></>}
+            {revealed && prize ? <>{ticket.titleWon[0]} <span className="ticket-or">{ticket.titleWon[1]}</span></> : <>{ticket.title[0]} <span className="ticket-or">{ticket.title[1]}</span></>}
           </h2>
 
           {/* Ce qu'il y a à gagner : les deux remises en vignettes. Le gros lot, lui, est le pot en grand, hors de la
               fenêtre (voir plus haut) : sa ligne n'est là que pour les lecteurs d'écran. */}
           <div className="relative mt-4">
-            <ul aria-label={TICKET.toWin} className="relative grid grid-cols-2 gap-2">
+            <ul aria-label={ticket.toWin} className="relative grid grid-cols-2 gap-2">
               {(Object.keys(PRIZES) as Prize[]).map((k) => {
                 const mine = revealed && draw?.ok && draw.prize === k;
-                if (k === "pot") return <li key={k} className="sr-only">{PRIZES[k].big} {PRIZES[k].small}</li>;
+                if (k === "pot") return <li key={k} className="sr-only">{t(PRIZES[k].big)} {t(PRIZES[k].small)}</li>;
                 return (
                   <li key={k} className={`relative grid justify-items-center gap-1 rounded-xl px-1.5 pb-2 pt-2.5 text-center transition-all duration-300 ${mine ? "ticket-jeton-gagne bg-[#ffe066] text-noir" : revealed ? "bg-black/25 opacity-45" : "bg-black/30"}`}>
                     <PrizeArt prize={k} className="h-14 w-14" />
-                    <span className="label !text-[0.62rem] font-bold leading-tight">{PRIZES[k].small}</span>
+                    <span className="label !text-[0.62rem] font-bold leading-tight">{t(PRIZES[k].small)}</span>
                   </li>
                 );
               })}
@@ -157,17 +163,17 @@ export function ScratchTicket() {
                   <div className="flex items-center justify-center gap-3 sm:gap-4">
                     <PrizeArt prize={draw.prize} big className="h-[6.2rem] w-[6.2rem] shrink-0 sm:h-[7.2rem] sm:w-[7.2rem]" />
                     <div className="text-left">
-                      <span className="label !text-[0.7rem] font-bold text-rose">{TICKET.won}</span>
-                      <strong className={`ticket-or display mt-1 block !leading-[0.9] ${draw.prize === "pot" ? "text-[clamp(1.5rem,7vw,2.1rem)]" : "text-[clamp(2.2rem,10.5vw,3.3rem)]"}`}>{prize.big}</strong>
-                      <span className="mt-1 block text-[0.95rem] font-semibold text-white">{prize.small}</span>
+                      <span className="label !text-[0.7rem] font-bold text-rose">{ticket.won}</span>
+                      <strong className={`ticket-or display mt-1 block !leading-[0.9] ${draw.prize === "pot" ? "text-[clamp(1.5rem,7vw,2.1rem)]" : "text-[clamp(2.2rem,10.5vw,3.3rem)]"}`}>{t(prize.big)}</strong>
+                      <span className="mt-1 block text-[0.95rem] font-semibold text-white">{t(prize.small)}</span>
                     </div>
                   </div>
                 ) : draw && !draw.ok ? (
-                  <span className="text-[0.95rem] text-white/80">{draw.reason === "limit" ? TICKET.played : "Le ticket n'a pas pu être chargé. Referme et réessaie."}</span>
+                  <span className="text-[0.95rem] text-white/80">{draw.reason === "limit" ? ticket.played : t("Le ticket n'a pas pu être chargé. Referme et réessaie.")}</span>
                 ) : null}
               </div>
               {!revealed && !(draw && !draw.ok) && (
-                <ScratchLayer ready={Boolean(prize)} label={TICKET.scratch} onDone={reveal} onFlake={(x, y) => confetti.current?.flake(x, y)} />
+                <ScratchLayer ready={Boolean(prize)} label={ticket.scratch} onDone={reveal} onFlake={(x, y) => confetti.current?.flake(x, y)} />
               )}
             </div>
           </div>
@@ -175,31 +181,31 @@ export function ScratchTicket() {
           </div>
 
           {!revealed && prize && (
-            <button type="button" onClick={reveal} className="mt-3 text-[0.8rem] text-white/80 underline underline-offset-4 hover:text-white">{TICKET.skip}</button>
+            <button type="button" onClick={reveal} className="mt-3 text-[0.8rem] text-white/80 underline underline-offset-4 hover:text-white">{ticket.skip}</button>
           )}
 
           {revealed && prize && (
             won ? (
               <div role="status" className="mt-5 rounded-xl bg-black/35 p-4 text-[0.95rem] leading-relaxed">
                 {code && <p className="ticket-or display mb-2 text-[1.5rem] tracking-wide">{code}</p>}
-                <p>{claim?.ok ? claim.message : code ? "C'est ton code. Il sera déjà saisi au moment de payer." : `Ton gain est réservé : le code arrive par e-mail${launch.open ? "." : ` le jour de la sortie (${launch.when}).`}`}</p>
+                <p>{t(claim?.ok ? claim.message : code ? "C'est ton code. Il sera déjà saisi au moment de payer." : `Ton gain est réservé : le code arrive par e-mail${launch.open ? "." : ` le jour de la sortie (${launch.when}).`}`)}</p>
               </div>
             ) : (
               <form action={submit} className="mt-5">
-                <label htmlFor="ticket-email" className="text-[0.95rem] font-semibold">{TICKET.emailLabel}</label>
+                <label htmlFor="ticket-email" className="text-[0.95rem] font-semibold">{ticket.emailLabel}</label>
                 {/* Un champ que seul un robot remplit */}
                 <input type="text" name="site" tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px] h-0 w-0 opacity-0" />
                 <div className="mt-2 flex flex-col gap-2.5 sm:flex-row">
-                  <input id="ticket-email" name="email" type="email" required autoComplete="email" inputMode="email" placeholder="toi@exemple.fr" aria-describedby="ticket-etat" className="h-12 w-full min-w-0 shrink-0 rounded-btn border-2 sm:w-auto sm:flex-1 sm:shrink border-white/70 bg-white px-4 text-[1rem] text-noir placeholder:text-noir/45 focus:border-[#ffe066] focus:outline-none" />
-                  <button type="submit" disabled={pending} className="ticket-bouton btn-shine label h-12 shrink-0 rounded-btn px-6 !text-[0.78rem] font-bold text-noir disabled:opacity-60">{pending ? "…" : TICKET.submit}</button>
+                  <input id="ticket-email" name="email" type="email" required autoComplete="email" inputMode="email" placeholder={t("toi@exemple.fr")} aria-describedby="ticket-etat" className="h-12 w-full min-w-0 shrink-0 rounded-btn border-2 sm:w-auto sm:flex-1 sm:shrink border-white/70 bg-white px-4 text-[1rem] text-noir placeholder:text-noir/45 focus:border-[#ffe066] focus:outline-none" />
+                  <button type="submit" disabled={pending} className="ticket-bouton btn-shine label h-12 shrink-0 rounded-btn px-6 !text-[0.78rem] font-bold text-noir disabled:opacity-60">{pending ? "…" : ticket.submit}</button>
                 </div>
-                <p id="ticket-etat" aria-live="polite" className="mt-2 min-h-5 text-[0.85rem] font-semibold text-[#ffe066]">{claim && !claim.ok ? claim.message : ""}</p>
+                <p id="ticket-etat" aria-live="polite" className="mt-2 min-h-5 text-[0.85rem] font-semibold text-[#ffe066]">{claim && !claim.ok ? t(claim.message) : ""}</p>
               </form>
             )
           )}
 
           <p className="mt-3 text-[0.78rem] leading-relaxed text-white/75">
-            {TICKET.consent} <Link href={TICKET.path} onClick={() => dialog.current?.close()} className="underline underline-offset-2 hover:text-white">{TICKET.rules}</Link>
+            {ticket.consent} <Link href={ticket.path} onClick={() => dialog.current?.close()} className="underline underline-offset-2 hover:text-white">{ticket.rules}</Link>
           </p>
         </div>
       </dialog>
@@ -218,12 +224,13 @@ const POT_BIG = "/bouffon/pre-workout-fools-detoure-800.webp";
  * « offert » pour le gros lot. `big` : la version du gain, qui tourne doucement.
  */
 function PrizeArt({ prize, big = false, className = "" }: { prize: Prize; big?: boolean; className?: string }) {
+  const { t } = useI18n();
   if (prize === "pot") {
     return (
       <span aria-hidden className={`relative block ${className}`}>
         {/* eslint-disable-next-line @next/next/no-img-element -- petit fichier fixe, déjà à la bonne taille */}
         <img src={POT} alt="" className="absolute inset-0 h-full w-full object-contain drop-shadow-[0_6px_10px_rgb(0_0_0/0.5)]" />
-        <span className={`ticket-ruban absolute left-1/2 top-[58%] -translate-x-1/2 -rotate-12 whitespace-nowrap rounded-[3px] font-black uppercase text-noir ${big ? "px-2.5 py-0.5 text-[0.72rem]" : "px-1.5 py-px text-[0.5rem]"}`}>Offert</span>
+        <span className={`ticket-ruban absolute left-1/2 top-[58%] -translate-x-1/2 -rotate-12 whitespace-nowrap rounded-[3px] font-black uppercase text-noir ${big ? "px-2.5 py-0.5 text-[0.72rem]" : "px-1.5 py-px text-[0.5rem]"}`}>{t("Offert")}</span>
       </span>
     );
   }
@@ -239,7 +246,7 @@ function PrizeArt({ prize, big = false, className = "" }: { prize: Prize; big?: 
         <polygon points={BURST} fill={`url(#cocarde-${prize})`} stroke="#fff" strokeWidth="2" strokeLinejoin="round" />
         <circle cx="50" cy="50" r="33" fill="none" stroke={gold ? "#b97a00" : "#fff"} strokeOpacity="0.55" strokeWidth="1.2" strokeDasharray="2.5 2.5" />
       </svg>
-      <span className={`display relative !leading-none ${gold ? "text-noir" : "text-white"} ${big ? "text-[1.55rem]" : "text-[0.82rem]"}`}>{PRIZES[prize].big.replace(" ", "")}</span>
+      <span className={`display relative !leading-none ${gold ? "text-noir" : "text-white"} ${big ? "text-[1.55rem]" : "text-[0.82rem]"}`}>{t(PRIZES[prize].big).replace(" ", "")}</span>
     </span>
   );
 }

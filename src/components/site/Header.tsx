@@ -1,9 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { CartCount } from "@/components/cart/CartCount";
 import { ANNONCE, NAV } from "@/lib/content/site";
+import { LANGS, LANG_LABEL, alternatePath } from "@/lib/i18n/core";
+import { useI18n } from "@/lib/i18n/client";
 import { useLaunch } from "./LaunchContext";
 import { Wordmark } from "./Wordmark";
 
@@ -22,9 +25,25 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const launch = useLaunch();
+  const { t, tr, lp, lang } = useI18n();
+  const pathname = usePathname() ?? "/";
+  const nav = tr(NAV);
   // Avant la sortie, la bande annonce la date et mène à la liste d'attente ; ensuite, l'offre.
   // « Inscris-toi » seulement si la liste d'attente peut vraiment inscrire (il lui faut la base).
-  const annonce = launch.open ? ANNONCE : { text: launch.waitlist ? `Sortie en ${launch.when} · Inscris-toi` : `Sortie en ${launch.when}`, href: "/produits/pre-workout#liste" };
+  const annonce = launch.open ? tr(ANNONCE) : { text: t(launch.waitlist ? `Sortie en ${launch.when} · Inscris-toi` : `Sortie en ${launch.when}`), href: lp("/produits/pre-workout#liste") };
+  // Le sélecteur de langue (2026-12-04) : la même page dans l'autre langue ; français par défaut.
+  const langs = (
+    <span className="label flex items-center gap-1 !text-[0.7rem]" role="group" aria-label={t("Langue")}>
+      {LANGS.map((l, i) => (
+        <span key={l} className="flex items-center gap-1">
+          {i > 0 && <span aria-hidden className="text-texte/35">/</span>}
+          {l === lang
+            ? <span aria-current="true" className="font-bold text-rose">{LANG_LABEL[l]}</span>
+            : <Link href={alternatePath(pathname, l)} hrefLang={l} lang={l} aria-label={l === "en" ? "English" : "Français"} onClick={() => setOpen(false)} className="text-texte/70 hover:text-rose">{LANG_LABEL[l]}</Link>}
+        </span>
+      ))}
+    </span>
+  );
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -54,11 +73,12 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
         </span>
       </Link>
       <div className="mx-auto flex h-14 max-w-[1360px] items-center justify-between gap-4 px-5 md:px-10">
-        <Link href="/" aria-label="FOOLS — accueil" className="flex items-center" onClick={() => setOpen(false)}><Wordmark className="h-[1.15rem] w-auto" /></Link>
-        <nav aria-label="Navigation principale" className="hidden items-center gap-8 md:flex">
-          {NAV.map((n) => <Link key={n.href} href={n.href} className="label hover:text-rose">{n.label}</Link>)}
+        <Link href={lp("/")} aria-label={t("FOOLS — accueil")} className="flex items-center" onClick={() => setOpen(false)}><Wordmark className="h-[1.15rem] w-auto" /></Link>
+        <nav aria-label={t("Navigation principale")} className="hidden items-center gap-8 md:flex">
+          {nav.map((n) => <Link key={n.href} href={n.href} className="label hover:text-rose">{n.label}</Link>)}
         </nav>
         <div className="flex items-center gap-2">
+          <span className="mr-1.5 hidden md:block">{langs}</span>
           <CartCount />
           <button
             type="button"
@@ -72,13 +92,13 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
               <span className={`h-px bg-current ${open ? "opacity-0" : ""}`} />
               <span className={`h-px bg-current transition-transform ${open ? "-translate-y-[4px] -rotate-45" : ""}`} />
             </span>
-            {open ? "Fermer" : "Menu"}
+            {open ? t("Fermer") : t("Menu")}
           </button>
         </div>
       </div>
       <nav id="menu-mobile" aria-label="Menu" hidden={!open} className="border-t bg-fond px-5 pb-6 pt-2 md:hidden">
         <ul className="divide-y">
-          {NAV.map((n) => (
+          {nav.map((n) => (
             <li key={n.href}>
               <Link href={n.href} onClick={() => setOpen(false)} className="display flex items-center justify-between py-4 text-[1.75rem] hover:text-rose">
                 {n.label}<span aria-hidden className="text-rose">→</span>
@@ -86,6 +106,7 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
             </li>
           ))}
         </ul>
+        <div className="mt-5 flex items-center justify-between"><span className="label text-discret">{t("Langue")}</span>{langs}</div>
       </nav>
     </header>
   );

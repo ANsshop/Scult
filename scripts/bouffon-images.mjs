@@ -33,6 +33,11 @@ const IMAGES = {
   // Refaite le 2026-11-25 sur Higgsfield à partir de l'affiche d'origine (hf_20261125_110717_0e6ecaeb-…) : le pot
   // poussé vers l'objectif, et un cadrage fait pour le téléphone — du noir en haut pour le titre, en bas pour le bouton.
   "hero-dark-mobile": { file: "hf_20261204_013220_a61fa35a-b1eb-4e63-af28-ad5b1d0e4372.png", widths: [480, 780, 1170] },
+  // Le tirage au sort « 1 an de salle » (2026-12-04) : le bouffon tend les clés de la salle (bannière du hero, deux
+  // formats), et trône sur son banc, les clés à la main (section de l'accueil). GPT Image, d'après le hero.
+  "hero-tirage-desktop": { file: "hf_20261204_101402_479d9b2a-47b3-433d-9e7e-0aa26b9697d7.png", widths: [960, 1440, 1920, 2688] },
+  "hero-tirage-mobile": { file: "hf_20261204_101403_58a5c81a-ba59-432c-b8a5-46003f23450e.png", widths: [480, 780, 1170] },
+  "bouffon-cles": { file: "hf_20261204_101403_9bb7c593-e5f7-40f4-9d15-063cf1258228.png", widths: [480, 800, 1200, 1792] },
   "bouffon-face": { file: "hf_20261124_211831_7a9d9a94-9fbc-4c83-877d-2edd84efc413.png", widths: [480, 800, 1200, 1792] },
   "bouffon-applaudit": { file: "hf_20261124_211828_c2cae7e6-464b-4dbd-ad49-57ebb026a115.png", widths: [480, 800, 1200, 1792] },
   // Fournie en fichier le 2026-11-25 (pas de lien) : la source est versionnée.

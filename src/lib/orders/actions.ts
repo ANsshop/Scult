@@ -7,19 +7,22 @@ import { priceCart } from "@/lib/orders/pricing";
 import { SHIPPABLE_COUNTRY_CODES } from "@/lib/shipping";
 import { stripe, siteUrl } from "@/lib/stripe";
 import { flavoursLabel, flavoursOfSku } from "@/lib/content/flavours";
+import { localizePath, translate, type Lang } from "@/lib/i18n/core";
 
 const schema = z.object({
   countryCode: z.string().refine((c) => SHIPPABLE_COUNTRY_CODES.includes(c), "Pays non livré."),
   items: z.array(z.object({ sku: z.string().min(1).max(64), quantity: z.number().int().min(1).max(20) })).min(1).max(20),
   promoCode: z.string().max(40).optional(),
+  // La langue de la page d'où part le paiement : celle de la page Stripe et de la page de retour.
+  lang: z.enum(["fr", "en"]).optional(),
 });
 
 export type StartCheckoutResult = { ok: true; url: string } | { ok: false; error: string };
 
 /** Le nom de la ligne sur la page de paiement : le produit et, s'il y en a, le ou les goûts lus dans le SKU. */
-function lineName(name: string, sku: string): string {
+function lineName(name: string, sku: string, lang: Lang): string {
   const flavours = flavoursOfSku(sku);
-  return flavours ? `${name} · ${flavoursLabel(flavours)}` : name;
+  return flavours ? `${translate(lang, name)} · ${translate(lang, flavoursLabel(flavours))}` : translate(lang, name);
 }
 
 /**
@@ -31,6 +34,7 @@ export async function startCheckoutAction(input: unknown): Promise<StartCheckout
   const parsed = schema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "Panier invalide. Rechargez la page." };
   const { countryCode, items, promoCode } = parsed.data;
+  const lang: Lang = parsed.data.lang ?? "fr";
   // Avant la sortie, rien ne se vend, même avec un panier resté dans le navigateur.
   if (!(await (await import("@/lib/launch")).getLaunch()).open) return { ok: false, error: "La boutique n'est pas encore ouverte. Inscrivez-vous sur la fiche du produit pour être prévenu à la sortie." };
 
@@ -42,10 +46,10 @@ export async function startCheckoutAction(input: unknown): Promise<StartCheckout
   try {
     const session = await stripe().checkout.sessions.create({
       mode: "payment",
-      locale: "fr",
+      locale: lang,
       line_items: priced.lines.map((l) => ({
         quantity: l.quantity,
-        price_data: { currency: "eur", unit_amount: l.unitPriceCents, product_data: { name: lineName(l.name, l.sku), metadata: { sku: l.sku } } },
+        price_data: { currency: "eur", unit_amount: l.unitPriceCents, product_data: { name: lineName(l.name, l.sku, lang), metadata: { sku: l.sku } } },
       })),
       discounts: priced.discountCents > 0
         ? [{ coupon: (await stripe().coupons.create({ amount_off: priced.discountCents, currency: "eur", duration: "once", name: `Code ${promoCode}` })).id }]
@@ -54,7 +58,7 @@ export async function startCheckoutAction(input: unknown): Promise<StartCheckout
       shipping_options: [{
         shipping_rate_data: {
           type: "fixed_amount",
-          display_name: priced.shippingLabel,
+          display_name: translate(lang, priced.shippingLabel),
           fixed_amount: { amount: priced.shippingCents, currency: "eur" },
           delivery_estimate: {
             minimum: { unit: "business_day", value: priced.delayDays[0] },
@@ -68,8 +72,8 @@ export async function startCheckoutAction(input: unknown): Promise<StartCheckout
         shippingCents: String(priced.shippingCents),
         promoCode: promoCode ?? "",
       },
-      success_url: `${siteUrl()}/checkout/merci?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${siteUrl()}/checkout?annule=1`,
+      success_url: `${siteUrl()}${localizePath(lang, "/checkout/merci")}?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${siteUrl()}${localizePath(lang, "/checkout")}?annule=1`,
     });
     if (!session.url) return { ok: false, error: "Impossible d'ouvrir le paiement." };
     return { ok: true, url: session.url };

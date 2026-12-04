@@ -1,4 +1,5 @@
 import { INTRO } from "@/lib/content/site";
+import { tr } from "@/lib/i18n/server";
 import { imageUrl } from "@/lib/content/images";
 
 /**
@@ -41,7 +42,7 @@ const FONTS = ["/fonts/pacifico-latin-400-normal.woff2", "/fonts/quicksand-latin
  *    joue pas : mieux vaut pas de blague qu'une blague à chaque visite.
  * Quand elle joue, les deux polices roses et l'image rose sont préchargées.
  */
-export const INTRO_HEAD_SCRIPT = `(function(){var d=document.documentElement,m="skip";try{var u=new URL(location.href),q=u.searchParams.get("intro");if(location.pathname==="/"){if(q==="1"){m="play";u.searchParams.delete("intro");history.replaceState(history.state,"",u.pathname+u.search+u.hash)}else if(q!=="0"){var vu=localStorage.getItem(${JSON.stringify(INTRO_KEY)}),interne=false;try{interne=!!document.referrer&&new URL(document.referrer).origin===location.origin}catch(e){}if(!vu&&!interne&&!/bot|crawl|spider|slurp|facebookexternalhit/i.test(navigator.userAgent))m="play"}}}catch(e){}d.setAttribute("data-intro",m);if(m==="play"){var p=function(h,a,t){var l=document.createElement("link");l.rel="preload";l.as=a;l.href=h;l.type=t;if(a==="font")l.crossOrigin="anonymous";document.head.appendChild(l)};${FONTS.map((f) => `p(${JSON.stringify(f)},"font","font/woff2");`).join("")}p(matchMedia("(max-width: 767px)").matches?${JSON.stringify(ROSE_MOBILE)}:${JSON.stringify(ROSE_DESKTOP)},"image","image/avif")}})();`;
+export const INTRO_HEAD_SCRIPT = `(function(){var d=document.documentElement,m="skip";try{var u=new URL(location.href),q=u.searchParams.get("intro");if(location.pathname==="/"||location.pathname==="/en"){if(q==="1"){m="play";u.searchParams.delete("intro");history.replaceState(history.state,"",u.pathname+u.search+u.hash)}else if(q!=="0"){var vu=localStorage.getItem(${JSON.stringify(INTRO_KEY)}),interne=false;try{interne=!!document.referrer&&new URL(document.referrer).origin===location.origin}catch(e){}if(!vu&&!interne&&!/bot|crawl|spider|slurp|facebookexternalhit/i.test(navigator.userAgent))m="play"}}}catch(e){}d.setAttribute("data-intro",m);if(m==="play"){var p=function(h,a,t){var l=document.createElement("link");l.rel="preload";l.as=a;l.href=h;l.type=t;if(a==="font")l.crossOrigin="anonymous";document.head.appendChild(l)};${FONTS.map((f) => `p(${JSON.stringify(f)},"font","font/woff2");`).join("")}p(matchMedia("(max-width: 767px)").matches?${JSON.stringify(ROSE_MOBILE)}:${JSON.stringify(ROSE_DESKTOP)},"image","image/avif")}})();`;
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
@@ -54,7 +55,9 @@ const imageSet = (name: "hero-rose-mobile" | "hero-rose-desktop", width: number)
  * rien de cliquable. Les textes viennent de INTRO (lib/content/site.ts).
  */
 function scene(): string {
-  const [logo, ...rest] = INTRO.nav;
+  // Le faux site parle la langue de la page : sur /en, les mêmes textes par le dictionnaire (lib/i18n).
+  const intro = tr(INTRO);
+  const [logo, ...rest] = intro.nav;
   const cart = rest.pop() ?? "";
   const style = `--rose-m:${imageSet("hero-rose-mobile", 780)};--rose-d:${imageSet("hero-rose-desktop", 1920)};--rose-m-webp:url(${imageUrl("hero-rose-mobile", 780)});--rose-d-webp:url(${imageUrl("hero-rose-desktop", 1920)})`;
   return [
@@ -62,11 +65,11 @@ function scene(): string {
     `<div class="intro-photo"></div>`,
     `<div class="intro-nav"><span class="intro-logo">${esc(logo)}</span><span class="intro-liens">${rest.map((l) => `<span>${esc(l)}</span>`).join("")}</span><span class="intro-panier">${esc(cart)}</span></div>`,
     `<div class="intro-bloc">`,
-    `<span class="intro-pastille">${esc(INTRO.badge)}</span>`,
-    `<div class="intro-titre">${esc(INTRO.title)}</div>`,
-    `<div class="intro-texte">${esc(INTRO.text)}</div>`,
-    `<span class="intro-bouton">${esc(INTRO.button)}</span>`,
-    `<div class="intro-ligne">${esc(INTRO.line)}</div>`,
+    `<span class="intro-pastille">${esc(intro.badge)}</span>`,
+    `<div class="intro-titre">${esc(intro.title)}</div>`,
+    `<div class="intro-texte">${esc(intro.text)}</div>`,
+    `<span class="intro-bouton">${esc(intro.button)}</span>`,
+    `<div class="intro-ligne">${esc(intro.line)}</div>`,
     `</div></div>`,
   ].join("");
 }

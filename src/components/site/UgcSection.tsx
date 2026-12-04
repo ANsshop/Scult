@@ -1,5 +1,6 @@
 import { Container } from "@/components/ui/Container";
 import { UGC } from "@/lib/content/ugc";
+import { tr } from "@/lib/i18n/server";
 import { SectionHead } from "./Offre";
 import { UgcClips } from "./UgcClips";
 
@@ -10,12 +11,14 @@ import { UgcClips } from "./UgcClips";
  */
 export function UgcSection({ className = "" }: { className?: string }) {
   if (UGC.clips.length === 0) return null;
+  // Titres, légendes et textes alternatifs dans la langue de la page ; les noms de fichiers ne changent pas.
+  const ugc = tr(UGC);
   return (
     <section id="videos" aria-labelledby="videos-titre" className={`scroll-mt-(--entete) border-b bg-fond ${className}`}>
       <Container className="py-16 md:py-24">
-        <SectionHead eyebrow={UGC.eyebrow} heading={UGC.heading} id="videos-titre" />
+        <SectionHead eyebrow={ugc.eyebrow} heading={ugc.heading} id="videos-titre" />
         <div className="mt-8 md:mt-10">
-          <UgcClips clips={UGC.clips} />
+          <UgcClips clips={ugc.clips} />
         </div>
       </Container>
     </section>
