@@ -24,10 +24,16 @@
 //   * Au-delà (74° → 82° en fondu ; 62° → 72° pour la bande du bas, qui ne
 //     porte plus rien après « 400 G »), le dos est fabriqué : noir, la même
 //     bande rose prolongée tout autour, des tirets roses comme sur la vue de dos.
+//   * Les trois cartouches de dosage de la photo (« CITRULLINE 8 G », « BÊTA-ALANINE 4 G »,
+//     « CAFÉINE 150 MG ») sont ceux de la maquette d'origine. Quand la formule
+//     (src/lib/content/cri-formule.json) dit autre chose, le cartouche est redessiné par-dessus, à la même
+//     place : même cadre, même trait de rappel, le texte recomposé en Barlow Condensed (2026-12-04).
 import { mkdir } from "node:fs/promises";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
+import opentype from "opentype.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const SRC = path.join(ROOT, ".bouffon-src");
@@ -107,6 +113,64 @@ function grain(w, h, seed, blur) {
   const k = 1 / Math.sqrt(s / a.length);
   for (let i = 0; i < a.length; i++) a[i] *= k; // écart-type 1
   return a;
+}
+
+// ---------------------------------------------------------------------------
+// 0. Les cartouches de dosage, remis à la formule
+// ---------------------------------------------------------------------------
+const FORMULE = JSON.parse(readFileSync(path.join(ROOT, "src/lib/content/cri-formule.json"), "utf8"));
+const FONT = (() => { const b = readFileSync(path.join(ROOT, "scripts/3d/polices/barlow-condensed-latin-500-normal.woff")); return opentype.parse(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)); })();
+/** « 3 200 mg » → « 3,2 G » ; « 520 mg » → « 520 MG ». */
+const shortDose = (q) => {
+  const m = q.replace(/\s/g, "").match(/^([\d,]+)(mg|g)$/i);
+  if (!m) return q.toUpperCase();
+  const n = Number(m[1].replace(",", "."));
+  return m[2].toLowerCase() === "mg" && n >= 1000 && n % 100 === 0 ? `${String(n / 1000).replace(".", ",")} G` : `${m[1]} ${m[2].toUpperCase()}`;
+};
+const actif = (nom) => FORMULE.actifs.find((a) => a.nom === nom)?.quantite ?? "";
+// Chaque cartouche relevé sur wrap.jpg (4096 px de large) : ce que dit la photo, ce que dit la formule, son
+// cadre (bord gauche, bord droit, haut au milieu, hauteur) et sa pente (le bord haut monte ou descend, les
+// bords latéraux restent verticaux : c'est un rectangle déroulé d'un cylindre).
+const CALLOUTS = [
+  { photo: "CITRULLINE 8 G", texte: `CITRULLINE ${shortDose(actif("L-citrulline"))}`, x0: 1242, x1: 1679, top: 647, h: 79, pente: -0.057 },
+  { photo: "BÊTA-ALANINE 4 G", texte: `BÊTA-ALANINE ${shortDose(actif("Bêta-alanine"))}`, x0: 2351, x1: 2873, top: 637, h: 80, pente: 0.0466 },
+  { photo: "CAFÉINE 150 MG", texte: `CAFÉINE ${shortDose(FORMULE.cafeineTotale)}`, x0: 2398, x1: 2874, top: 1055, h: 81, pente: 0.0587 },
+];
+/** Le texte en tracés (pas de police à installer), centré en (0, 0), à la taille qui tient dans `max`. */
+function textPath(text, size, max, tracking = 0.055) {
+  const width = (sz) => [...text].reduce((w, ch) => w + (FONT.charToGlyph(ch).advanceWidth / FONT.unitsPerEm) * sz + tracking * sz, -tracking * sz);
+  const sz = Math.min(size, (size * max) / width(size));
+  let x = -width(sz) / 2, d = "";
+  for (const ch of text) {
+    const g = FONT.charToGlyph(ch);
+    // Tracé écrit à la main : `toPathData()` d'opentype.js rend parfois « NaN » (vu sur le trait d'union), ce qui coupe le texte
+    const n = (v) => v.toFixed(2);
+    for (const c of g.getPath(x, sz * 0.35, sz).commands) {
+      if (c.type === "M" || c.type === "L") d += `${c.type}${n(c.x)} ${n(c.y)}`;
+      else if (c.type === "Q") d += `Q${n(c.x1)} ${n(c.y1)} ${n(c.x)} ${n(c.y)}`;
+      else if (c.type === "C") d += `C${n(c.x1)} ${n(c.y1)} ${n(c.x2)} ${n(c.y2)} ${n(c.x)} ${n(c.y)}`;
+      else if (c.type === "Z") d += "Z";
+    }
+    x += (g.advanceWidth / FONT.unitsPerEm) * sz + tracking * sz;
+  }
+  return d;
+}
+/** Le calque des cartouches à redessiner (PNG transparent de la taille de la texture), ou null si la photo dit vrai. */
+async function calloutLayer() {
+  const todo = CALLOUTS.filter((c) => c.texte !== c.photo);
+  if (todo.length === 0) return null;
+  const shapes = todo.map((c) => {
+    const w = c.x1 - c.x0, cx = (c.x0 + c.x1) / 2, cy = c.top + c.h / 2, deg = (Math.atan(c.pente) * 180) / Math.PI;
+    console.log(`  cartouche : « ${c.photo} » → « ${c.texte} »`);
+    return `<g transform="translate(${cx} ${cy}) skewY(${deg.toFixed(3)})">
+      <rect x="${-w / 2 - 3}" y="${-c.h / 2 - 3}" width="${w + 6}" height="${c.h + 6}" rx="13" fill="rgb(${BLACK},${BLACK},${BLACK})"/>
+      <rect x="${-w / 2 + 2.5}" y="${-c.h / 2 + 2.5}" width="${w - 5}" height="${c.h - 5}" rx="11" fill="rgb(${BLACK + 3},${BLACK + 3},${BLACK + 3})" stroke="rgb(206,206,206)" stroke-width="4.5"/>
+      <path d="${textPath(c.texte, 57, w - 50)}" fill="rgb(222,222,222)"/>
+    </g>`;
+  });
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${TW}" height="${TH}">${shapes.join("")}</svg>`;
+  // Un rien de flou : le reste de la face est une photo, pas un tracé
+  return sharp(Buffer.from(svg)).blur(0.8).png().toBuffer();
 }
 
 // ---------------------------------------------------------------------------
@@ -261,7 +325,8 @@ async function wrap() {
     }
   }
   const file = path.join(OUT, "wrap.jpg");
-  await sharp(out, { raw: { width: TW, height: TH, channels: 3 } }).jpeg({ quality: 90, chromaSubsampling: "4:4:4" }).toFile(file);
+  const layer = await calloutLayer();
+  await sharp(out, { raw: { width: TW, height: TH, channels: 3 } }).composite(layer ? [{ input: layer, left: 0, top: 0 }] : []).jpeg({ quality: 90, chromaSubsampling: "4:4:4" }).toFile(file);
   console.log(`  ${path.relative(ROOT, file)}  ${TW} × ${TH}`);
 }
 

@@ -12,8 +12,10 @@ export type Modele3D = { src: string; metal: Record<string, string>; width: numb
 
 /** Le pot de pré-workout (scripts/3d/build-bouffon.sh). */
 export const POT: Modele3D = {
-  src: "/models/pot-scult.glb",
-  metal: { POT_etiquette: "/models/pot-scult-metal-etiquette.jpg", POT_dessus: "/models/pot-scult-metal-dessus.jpg" },
+  // `?v=` : la version de la formule portée par l'étiquette (cri-formule.json). À changer quand le modèle est
+  // reconstruit, pour qu'aucun navigateur ne garde l'ancien pot.
+  src: "/models/pot-scult.glb?v=f4",
+  metal: { POT_etiquette: "/models/pot-scult-metal-etiquette.jpg?v=f4", POT_dessus: "/models/pot-scult-metal-dessus.jpg?v=f4" },
   width: 900,
   height: 1096,
 };

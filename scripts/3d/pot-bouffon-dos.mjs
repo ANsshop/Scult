@@ -59,7 +59,7 @@ for (const a of F.actifs) {
 }
 const c = await put(span(F.complexe.nom, { size: 31, color: ROSE, bold: true }), x, y + 4, COL - 290);
 await put(span(F.complexe.quantite, { size: 31, color: ROSE, bold: true }), x + COL - 290, y + 4, 290, "right");
-y = await put(span(F.complexe.ingredients.map((i) => i.nom).join(", ") + ".", { size: 25, color: GRIS }), x, c + 8, COL);
+y = await put(span(F.complexe.ingredients.map((i) => (i.quantite ? `${i.nom} ${i.quantite}` : i.nom)).join(", ") + ".", { size: 25, color: GRIS }), x, c + 8, COL);
 y = await put(span(`Poids net : ${F.poids} · ${F.doses} doses · Saveur ${GOUT.nom.toLowerCase()}`, { size: 28, bold: true }), x, y + 30, COL);
 const bottomLeft = y;
 
