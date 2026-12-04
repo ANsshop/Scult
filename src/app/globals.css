@@ -442,3 +442,23 @@ body:has(.admin) { background: #f4f3f0; }
 .tirage-bande { background: radial-gradient(80% 120% at 100% 0%, #ff7ac1 0%, transparent 55%), linear-gradient(135deg, #ff2f92 0%, #ff2f92 55%, #e0127a 100%); }
 /* « offert. » : en blanc cerné de noir, pour qu'il saute hors du rose */
 .tirage-offert { color: #fff; text-shadow: 0.045em 0.045em 0 #0b0b0b; }
+/* La créa de la bande. Le bouffon : la photo noir et blanc fondue dans le rose (les blancs prennent la couleur de la
+   bande, les noirs restent noirs), bords estompés pour qu'on ne voie pas le cadre de la photo. */
+.tirage-bouffon {
+  mix-blend-mode: multiply; filter: grayscale(1) contrast(1.35) brightness(1.2);
+  -webkit-mask-image: radial-gradient(ellipse 52% 52% at 50% 40%, #000 44%, transparent 76%);
+  mask-image: radial-gradient(ellipse 52% 52% at 50% 40%, #000 44%, transparent 76%);
+}
+/* La carte de membre : noire, liseré or et rose, un reflet qui la traverse, et elle flotte */
+@keyframes tirage-carte { 0%, 100% { transform: rotate(-9deg) translateY(0); } 50% { transform: rotate(-7deg) translateY(-9px); } }
+.tirage-carte { background: linear-gradient(135deg, #ffe066, #ff7ac1 40%, #ffe066 70%, #ffb300); transform: rotate(-9deg); box-shadow: 0 26px 46px rgb(0 0 0 / 0.5), 0 0 0 1px rgb(0 0 0 / 0.25); animation: tirage-carte 4.2s ease-in-out infinite; }
+.tirage-carte-fond { background: radial-gradient(120% 90% at 100% 0%, #4a0f2e 0%, transparent 55%), linear-gradient(140deg, #171717 0%, #0b0b0b 60%, #2a0a1c 100%); }
+@keyframes tirage-reflet { 0% { transform: translateX(-160%) skewX(-22deg); } 45%, 100% { transform: translateX(360%) skewX(-22deg); } }
+.tirage-carte-fond::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 34%; background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.28), transparent); animation: tirage-reflet 3.4s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+/* Le code-barres de la carte */
+.tirage-code { background: repeating-linear-gradient(90deg, #fff 0 2px, transparent 2px 4px, #fff 4px 5px, transparent 5px 9px, #fff 9px 12px, transparent 12px 14px); opacity: 0.85; }
+@keyframes tirage-pot { 0%, 100% { transform: rotate(8deg) translateY(0); } 50% { transform: rotate(10deg) translateY(-6px); } }
+.tirage-pot { transform: rotate(8deg); animation: tirage-pot 3.6s ease-in-out 0.4s infinite; }
+/* Les tickets : deux coupons dorés */
+.tirage-ticket { background: linear-gradient(180deg, #fff3b0, #ffd23f 60%, #ffb300); box-shadow: 0 3px 0 #b97a00, 0 8px 16px rgb(0 0 0 / 0.35); }
+@media (prefers-reduced-motion: reduce) { .tirage-carte, .tirage-pot, .tirage-carte-fond::after { animation: none; } }
