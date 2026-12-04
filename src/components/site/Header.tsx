@@ -33,17 +33,15 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
   const annonce = launch.open ? tr(ANNONCE) : { text: t(launch.waitlist ? `Sortie en ${launch.when} · Inscris-toi` : `Sortie en ${launch.when}`), href: lp("/produits/pre-workout#liste") };
   // Le sélecteur de langue (2026-12-04) : la même page dans l'autre langue ; français par défaut.
   const langs = (
-    <span className="label flex items-center gap-1 !text-[0.7rem]" role="group" aria-label={t("Langue")}>
-      {LANGS.map((l, i) => (
-        <span key={l} className="flex items-center gap-1">
-          {i > 0 && <span aria-hidden className="text-texte/35">/</span>}
-          {l === lang
-            ? <span aria-current="true" className="font-bold text-rose">{LANG_LABEL[l]}</span>
-            : <Link href={alternatePath(pathname, l)} hrefLang={l} lang={l} aria-label={l === "en" ? "English" : "Français"} onClick={() => setOpen(false)} className="text-texte/70 hover:text-rose">{LANG_LABEL[l]}</Link>}
-        </span>
+    <span className="flex h-10 items-center rounded-full border border-texte/30 p-[3px]" role="group" aria-label={t("Langue")}>
+      {LANGS.map((l) => (
+        l === lang
+          ? <span key={l} aria-current="true" className="label grid h-full min-w-[2.1rem] place-items-center rounded-full bg-rose px-2 !text-[0.7rem] font-bold text-noir">{LANG_LABEL[l]}</span>
+          : <Link key={l} href={alternatePath(pathname, l)} hrefLang={l} lang={l} aria-label={l === "en" ? "English" : "Français"} onClick={() => setOpen(false)} className="label grid h-full min-w-[2.1rem] place-items-center rounded-full px-2 !text-[0.7rem] text-texte/75 transition-colors hover:text-rose">{LANG_LABEL[l]}</Link>
       ))}
     </span>
   );
+
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -78,21 +76,22 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
           {nav.map((n) => <Link key={n.href} href={n.href} className="label hover:text-rose">{n.label}</Link>)}
         </nav>
         <div className="flex items-center gap-2">
-          <span className="mr-1.5 hidden md:block">{langs}</span>
+          {/* Le sélecteur de langue, toujours visible dans la barre : sur téléphone comme sur ordinateur */}
+          {langs}
           <CartCount />
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
             aria-controls="menu-mobile"
-            className="label flex h-10 items-center gap-2 rounded-full border border-texte/30 px-3.5 md:hidden"
+            className="label flex h-10 items-center gap-2 rounded-full border border-texte/30 px-3 md:hidden"
           >
             <span aria-hidden className="flex w-4 flex-col gap-[3px]">
               <span className={`h-px bg-current transition-transform ${open ? "translate-y-[4px] rotate-45" : ""}`} />
               <span className={`h-px bg-current ${open ? "opacity-0" : ""}`} />
               <span className={`h-px bg-current transition-transform ${open ? "-translate-y-[4px] -rotate-45" : ""}`} />
             </span>
-            {open ? t("Fermer") : t("Menu")}
+            <span className="max-[400px]:sr-only">{open ? t("Fermer") : t("Menu")}</span>
           </button>
         </div>
       </div>
@@ -106,7 +105,6 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
             </li>
           ))}
         </ul>
-        <div className="mt-5 flex items-center justify-between"><span className="label text-discret">{t("Langue")}</span>{langs}</div>
       </nav>
     </header>
   );

@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { ButtonLink } from "@/components/ui/Button";
-import { Container } from "@/components/ui/Container";
 import { imageSize, imageSrcSet, imageUrl } from "@/lib/content/images";
 import { TIRAGE_SECTION } from "@/lib/content/site";
 import { GYM_DRAW, gymDrawEnd } from "@/lib/content/tirage";
@@ -71,20 +70,21 @@ export async function GymDrawSection({ launch }: { launch: Launch }) {
   if (launch.open && end && end.getTime() < Date.now()) return null;
   const c = tr(TIRAGE_SECTION);
   return (
-    <section aria-labelledby="tirage-accueil" className="sombre border-b bg-fond text-texte">
-      <Container className="grid items-center gap-8 py-16 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-14 md:py-24">
-        <picture className="block overflow-hidden rounded-card">
-          <source type="image/avif" srcSet={imageSrcSet("bouffon-cles", "avif")} sizes="(min-width: 768px) 44vw, 92vw" />
-          <img src={imageUrl("bouffon-cles", 1200)} srcSet={imageSrcSet("bouffon-cles", "webp")} sizes="(min-width: 768px) 44vw, 92vw" width={imageSize("bouffon-cles").width} height={imageSize("bouffon-cles").height} loading="lazy" alt={c.alt} className="block aspect-[4/5] w-full object-cover" />
-        </picture>
-        <div>
+    <section aria-labelledby="tirage-accueil" className="sombre grid border-b bg-fond text-texte md:grid-cols-2">
+      {/* La photo va d'un bord à l'autre de sa moitié, sans marge ni arrondi (demandé le 2026-12-04) */}
+      <picture className="relative block min-h-[26rem] md:min-h-0">
+        <source type="image/avif" srcSet={imageSrcSet("bouffon-cles", "avif")} sizes="(min-width: 768px) 50vw, 100vw" />
+        <img src={imageUrl("bouffon-cles", 1200)} srcSet={imageSrcSet("bouffon-cles", "webp")} sizes="(min-width: 768px) 50vw, 100vw" width={imageSize("bouffon-cles").width} height={imageSize("bouffon-cles").height} loading="lazy" alt={c.alt} className="block h-full w-full object-cover md:absolute md:inset-0" />
+      </picture>
+      <div className="px-5 py-14 md:px-12 md:py-20 lg:px-16">
+        <div className="max-w-[36rem]">
           <p className="label text-rose">{c.eyebrow}</p>
           <h2 id="tirage-accueil" className="display mt-3 text-[clamp(2.2rem,5.4vw,4.4rem)] !leading-[0.9]">{c.heading}</h2>
-          <p className="mt-5 max-w-xl text-[1.05rem] leading-relaxed text-doux">{c.text}</p>
+          <p className="mt-5 text-[1.05rem] leading-relaxed text-doux">{c.text}</p>
           <GymDraw launch={launch} className="mt-7" />
           <ButtonLink href={c.cta.href} className="mt-6 w-full sm:w-auto md:h-14 md:px-10">{c.cta.label}</ButtonLink>
         </div>
-      </Container>
+      </div>
     </section>
   );
 }
