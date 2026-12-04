@@ -437,17 +437,3 @@ body:has(.admin) { background: #f4f3f0; }
 @media (prefers-reduced-motion: reduce) {
   .ticket-gros-lot, .ticket-gros-lot-gagne, .ticket-cocarde, .ticket-fenetre, .ticket-fenetre[open], .ticket-lot, .ticket-onglet, .ticket-carte-gagnee, .ticket-jeton-gagne, .ticket-brillance::after { animation: none; }
 }
-
-/* — Tirage « un an de salle » (components/site/GymDraw.tsx) : le seul encart noir de la colonne d'achat — */
-.tirage-encart { background: radial-gradient(120% 80% at 50% 0%, #3a0a22 0%, transparent 60%), #0b0b0b; border: 1.5px solid #ff2f92; box-shadow: 0 0 0 4px rgb(255 47 146 / 0.14), 0 18px 40px rgb(0 0 0 / 0.28); }
-/* La case du lot : un halo rose derrière le chiffre, un liseré fin */
-.tirage-lot { background: radial-gradient(70% 90% at 50% 45%, rgb(255 47 146 / 0.34) 0%, transparent 68%), #000; border: 1px solid rgb(255 255 255 / 0.14); }
-/* « 1 AN » : rose, avec un reflet clair qui le traverse en boucle (le dégradé glisse derrière les lettres) */
-@keyframes tirage-chiffre { 0% { background-position: 130% 0; } 55%, 100% { background-position: -130% 0; } }
-.tirage-chiffre {
-  background: linear-gradient(105deg, #ff2f92 0%, #ff2f92 40%, #ffd3ea 50%, #ff2f92 60%, #ff2f92 100%) 130% 0 / 260% 100%;
-  -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none;
-  filter: drop-shadow(0 6px 22px rgb(255 47 146 / 0.55));
-  animation: tirage-chiffre 2.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
-}
-@media (prefers-reduced-motion: reduce) { .tirage-chiffre { animation: none; } }

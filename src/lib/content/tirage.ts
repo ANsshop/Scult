@@ -17,11 +17,19 @@ export const GYM_DRAW = {
   eyebrow: "Tirage au sort",
   /** La règle, en une phrase (en gras), puis ce qu'on gagne. */
   rule: "Chaque pot acheté = 1 participation",
-  prize: "pour gagner 1 an de salle de sport.",
-  /** Le lot : le chiffre en très grand, ce que c'est, et ce qu'il couvre. */
-  big: "1 AN",
-  name: "de salle offert",
-  detail: "La salle de ton choix",
+  prize: "pour gagner 1 an dans la salle de ton choix.",
+  /**
+   * Trois enseignes, en exemple de « la salle de ton choix » (demandé par le fondateur). Elles ne sont pas
+   * partenaires : `disclaimer` le dit dans l'encart, et le règlement aussi. `dark` : logo clair, case sombre.
+   */
+  gyms: [
+    { name: "Basic-Fit", logo: "/marques/basic-fit.svg", dark: false },
+    { name: "Fitness Park", logo: "/marques/fitness-park.svg", dark: true },
+    { name: "On Air", logo: "/marques/on-air.svg", dark: false },
+  ],
+  tile: "1 an offert",
+  other: "Ou n'importe quelle autre salle",
+  disclaimer: "Enseignes citées à titre d'exemple : elles ne sont pas partenaires du jeu.",
   rules: "Voir le règlement du jeu.",
   rulesPath: "/jeu#salle",
 };
