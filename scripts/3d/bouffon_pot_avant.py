@@ -204,4 +204,5 @@ shot("tirage-mobile", 1520, 2688, 24, pot_at=(-0.08, -0.52, 0.58), tilt=(-9, 4, 
 # vers l'objectif à deux mains, vu un peu de dessus (on voit le couvercle), le masque juste au-dessus. Même place
 # dans le cadre que l'affiche d'avant, pour que le titre et le bouton tombent au même endroit.
 shot("hero-desktop", 2688, 1520, 24, pot_at=(0.13, -0.50, 0.78), tilt=(6, -4, 0), cam_off=(0.0, -0.38, 0.10), aim_off=(0.0, 0.0, 0.023), shift_x=-0.22)
-shot("hero-mobile", 1520, 2688, 24, pot_at=(0.0, -0.50, 0.75), tilt=(6, 3, 0), cam_off=(0.0, -0.36, 0.06), aim_off=(0.0, 0.0, 0.04))
+# Téléphone : le bas du pot s'arrête à 70 % de l'image — plus bas, le titre posé en bas de l'écran recouvre « Pre-Workout 400 g ».
+shot("hero-mobile", 1520, 2688, 24, pot_at=(0.0, -0.50, 0.76), tilt=(6, 3, 0), cam_off=(0.0, -0.40, 0.07), aim_off=(0.0, 0.0, 0.029))
