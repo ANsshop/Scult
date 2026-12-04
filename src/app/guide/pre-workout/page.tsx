@@ -2,39 +2,39 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
-import { Article, IngredientLinks } from "@/components/site/Article";
+import { Article, IngredientLinks, ingredientCards } from "@/components/site/Article";
 import { JsonLd } from "@/components/site/JsonLd";
 import { GUIDE, GUIDES, INGREDIENTS, PUBLISHED, UPDATED } from "@/lib/content/guides";
+import { pageMeta } from "@/lib/i18n/meta";
+import { getLang, lp, t, tr } from "@/lib/i18n/server";
 import { articleJsonLd, breadcrumbJsonLd, faqPageJsonLd } from "@/lib/seo";
 
-const CRUMBS = [{ name: "Accueil", path: "/" }, { name: "Guide du pré-workout", path: GUIDE.path }];
+export const metadata: Metadata = pageMeta("fr", GUIDE.path, { title: GUIDE.seoTitle, description: GUIDE.description });
 
-export const metadata: Metadata = {
-  title: GUIDE.seoTitle,
-  description: GUIDE.description,
-  alternates: { canonical: GUIDE.path },
-  openGraph: { type: "article", url: GUIDE.path, title: GUIDE.seoTitle, description: GUIDE.description, publishedTime: PUBLISHED, modifiedTime: UPDATED, images: [{ url: "/opengraph-image.jpg", width: 1200, height: 630 }] },
-};
-
-/** Le guide du pré-workout : la page de fond du site, celle qui répond aux questions qu'on pose avant d'acheter. */
+/**
+ * Le guide du pré-workout : la page de fond du site, celle qui répond aux questions qu'on pose avant d'acheter.
+ * Version anglaise (app/en/guide/pre-workout) : la même page, après `setLang("en")`.
+ */
 export default function GuidePage() {
+  const g = tr(GUIDE);
+  const crumbs = [{ name: t("Accueil"), path: lp("/") }, { name: t("Guide du pré-workout"), path: g.path }];
   return (
     <>
-      <JsonLd data={articleJsonLd({ path: GUIDE.path, title: GUIDE.title, description: GUIDE.description, published: PUBLISHED, modified: UPDATED, image: "/opengraph-image.jpg" })} />
-      <JsonLd data={faqPageJsonLd(GUIDE.questions)} />
-      <JsonLd data={breadcrumbJsonLd(CRUMBS)} />
+      <JsonLd data={articleJsonLd({ path: g.path, title: g.title, description: g.description, published: PUBLISHED, modified: UPDATED, image: "/opengraph-image.jpg", lang: getLang() })} />
+      <JsonLd data={faqPageJsonLd(g.questions)} />
+      <JsonLd data={breadcrumbJsonLd(crumbs)} />
       <Header />
       <main>
-        <Article crumbs={CRUMBS} eyebrow={GUIDE.eyebrow} title={GUIDE.title} intro={GUIDE.intro} summaryTitle="L'essentiel" summary={GUIDE.summary} sections={GUIDE.sections} questions={GUIDE.questions} sources={GUIDE.sources} updated={UPDATED}>
-          <nav aria-label="À lire aussi" className="mt-12">
-            <h2 className="display text-[clamp(1.5rem,3.2vw,2.2rem)] !leading-[0.95]">À lire aussi</h2>
+        <Article crumbs={crumbs} eyebrow={g.eyebrow} title={g.title} intro={g.intro} summaryTitle="L'essentiel" summary={g.summary} sections={g.sections} questions={g.questions} sources={g.sources} updated={UPDATED}>
+          <nav aria-label={t("À lire aussi")} className="mt-12">
+            <h2 className="display text-[clamp(1.5rem,3.2vw,2.2rem)] !leading-[0.95]">{t("À lire aussi")}</h2>
             <ul className="mt-5 space-y-2 text-[1.05rem]">
-              {GUIDES.map((g) => (
-                <li key={g.slug}><Link href={`/guide/${g.slug}`} className="font-semibold underline underline-offset-4 hover:text-rose">{g.title}</Link></li>
+              {GUIDES.map((o) => (
+                <li key={o.slug}><Link href={lp(`/guide/${o.slug}`)} className="font-semibold underline underline-offset-4 hover:text-rose">{t(o.title)}</Link></li>
               ))}
             </ul>
           </nav>
-          <IngredientLinks title="Les ingrédients, un par un" items={INGREDIENTS.map((i) => ({ slug: i.slug, name: i.name, note: i.facts.find(([k]) => k === "Dans FOOLS")?.[1] ?? "" }))} />
+          <IngredientLinks title={t("Les ingrédients, un par un")} items={ingredientCards(INGREDIENTS)} />
         </Article>
       </main>
       <Footer />

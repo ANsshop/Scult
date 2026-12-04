@@ -2,16 +2,21 @@ import Link from "next/link";
 import { Container } from "@/components/ui/Container";
 import { ButtonLink } from "@/components/ui/Button";
 import { ToggleArrow } from "@/components/ui/ToggleArrow";
-import type { Qa, Section, Source } from "@/lib/content/guides";
+import type { Ingredient, Qa, Section, Source } from "@/lib/content/guides";
 import { HERO } from "@/lib/content/site";
+import { getLang, lp, t, tr } from "@/lib/i18n/server";
 
-const dateFr = (iso: string) => new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(iso));
+const date = (iso: string, lang: "fr" | "en") => new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(iso));
 
 /**
  * Le gabarit des pages de fond (guide, fiches d'ingrédients) : un fil
  * d'Ariane, le titre, l'essentiel en tête, puis les sections, les questions,
  * les sources et la date. Tout est dans le HTML servi : rien ne se charge
  * après coup, ce que lisent aussi les moteurs qui n'exécutent pas de script.
+ *
+ * Langue (lib/i18n) : la page qui l'appelle lui donne son contenu déjà dans la langue de la page (`tr(guide)`,
+ * fil d'Ariane compris) ; le gabarit ne traduit que ses propres mots (« Sources », « Questions fréquentes »,
+ * le pied d'article) et `summaryTitle`, qu'on lui donne en français.
  */
 export function Article({ crumbs, eyebrow, title, intro, summaryTitle = "En bref", summary, facts, sections, questions, sources, updated, children }: {
   crumbs: { name: string; path: string }[];
@@ -30,10 +35,11 @@ export function Article({ crumbs, eyebrow, title, intro, summaryTitle = "En bref
   /** Ce qui se place entre les sections et les questions (liens vers d'autres pages). */
   children?: React.ReactNode;
 }) {
+  const hero = tr(HERO);
   return (
     <article>
       <Container className="max-w-3xl py-12 md:py-20">
-        <nav aria-label="Fil d'Ariane" className="label text-discret">
+        <nav aria-label={t("Fil d'Ariane")} className="label text-discret">
           <ol className="flex flex-wrap gap-x-2 gap-y-1">
             {crumbs.map((c, i) => (
               <li key={c.path} className="flex items-center gap-2">
@@ -48,7 +54,7 @@ export function Article({ crumbs, eyebrow, title, intro, summaryTitle = "En bref
         <p className="mt-7 text-[1.15rem] leading-relaxed text-doux">{intro}</p>
 
         <section aria-labelledby="en-bref" className="mt-10 rounded-card border bg-surface p-6 md:p-8">
-          <h2 id="en-bref" className="label text-discret">{summaryTitle}</h2>
+          <h2 id="en-bref" className="label text-discret">{t(summaryTitle)}</h2>
           {summary && <ul className="mt-4 space-y-2.5">{summary.map((s) => <li key={s} className="flex gap-3 leading-relaxed"><span aria-hidden className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-rose" /><span>{s}</span></li>)}</ul>}
           {facts && (
             <dl className="mt-4 divide-y">
@@ -73,7 +79,7 @@ export function Article({ crumbs, eyebrow, title, intro, summaryTitle = "En bref
 
         {questions.length > 0 && (
           <section className="mt-14">
-            <h2 className="display text-[clamp(1.5rem,3.2vw,2.2rem)] !leading-[0.95]">Questions fréquentes</h2>
+            <h2 className="display text-[clamp(1.5rem,3.2vw,2.2rem)] !leading-[0.95]">{t("Questions fréquentes")}</h2>
             <div className="mt-6 divide-y border-y">
               {questions.map((q) => (
                 <details key={q.question} className="group py-5">
@@ -86,12 +92,12 @@ export function Article({ crumbs, eyebrow, title, intro, summaryTitle = "En bref
         )}
 
         <section className="mt-14">
-          <h2 className="label text-discret">Sources</h2>
+          <h2 className="label text-discret">{t("Sources")}</h2>
           <ul className="mt-4 space-y-2.5 text-[0.95rem]">
             {sources.map((s) => <li key={s.url}><a href={s.url} rel="noopener" target="_blank" className="underline decoration-rose decoration-2 underline-offset-4 hover:text-rose">{s.label}</a></li>)}
           </ul>
           <p className="mt-8 text-[0.9rem] leading-relaxed text-discret">
-            Rédigé par l&apos;équipe FOOLS. Mis à jour le <time dateTime={updated}>{dateFr(updated)}</time>. Cette page informe, elle ne remplace pas l&apos;avis d&apos;un professionnel de santé. Une erreur ? Écrivez-nous : <a href="mailto:contact@foolslabs.com" className="underline underline-offset-4">contact@foolslabs.com</a>.
+            {t("Rédigé par l'équipe FOOLS. Mis à jour le")} <time dateTime={updated}>{date(updated, getLang())}</time>. {t("Cette page informe, elle ne remplace pas l'avis d'un professionnel de santé. Une erreur ? Écrivez-nous :")} <a href="mailto:contact@foolslabs.com" className="underline underline-offset-4">contact@foolslabs.com</a>.
           </p>
         </section>
       </Container>
@@ -99,18 +105,21 @@ export function Article({ crumbs, eyebrow, title, intro, summaryTitle = "En bref
       <section className="sombre bg-fond">
         <Container className="flex flex-col items-start gap-6 py-14 md:flex-row md:items-center md:justify-between md:py-16">
           <div>
-            <p className="label text-discret">{HERO.eyebrow}</p>
-            <p className="display mt-3 text-[clamp(1.8rem,4vw,3rem)]">FOOLS, les doses <span className="text-rose">écrites sur le pot.</span></p>
-            <p className="mt-3 text-doux">{HERO.text}</p>
+            <p className="label text-discret">{hero.eyebrow}</p>
+            <p className="display mt-3 text-[clamp(1.8rem,4vw,3rem)]">{t("FOOLS, les doses")} <span className="text-rose">{t("écrites sur le pot.")}</span></p>
+            <p className="mt-3 text-doux">{hero.text}</p>
           </div>
-          <ButtonLink href="/produits/pre-workout" className="h-14 shrink-0 px-10">Voir le pré-workout</ButtonLink>
+          <ButtonLink href={lp("/produits/pre-workout")} className="h-14 shrink-0 px-10">{t("Voir le pré-workout")}</ButtonLink>
         </Container>
       </section>
     </article>
   );
 }
 
-/** La liste des fiches d'ingrédients, en cartes. */
+/** Les cartes des fiches d'ingrédients, dans la langue de la page : le nom, et la ligne « Dans FOOLS » (la dose). */
+export const ingredientCards = (list: Ingredient[]) => list.map((i) => ({ slug: i.slug, name: t(i.name), note: t(i.facts.find(([k]) => k === "Dans FOOLS")?.[1] ?? "") }));
+
+/** La liste des fiches d'ingrédients, en cartes. `title`, `name` et `note` arrivent dans la langue de la page ; `slug` reste le slug français. */
 export function IngredientLinks({ items, title }: { items: { slug: string; name: string; note: string }[]; title: string }) {
   return (
     <section className="mt-14">
@@ -118,7 +127,7 @@ export function IngredientLinks({ items, title }: { items: { slug: string; name:
       <ul className="mt-6 grid gap-3 sm:grid-cols-2">
         {items.map((i) => (
           <li key={i.slug}>
-            <Link href={`/ingredients/${i.slug}`} className="carte-reflet flex h-full items-center justify-between gap-4 rounded-card border bg-surface p-5 transition-colors hover:border-rose">
+            <Link href={lp(`/ingredients/${i.slug}`)} className="carte-reflet flex h-full items-center justify-between gap-4 rounded-card border bg-surface p-5 transition-colors hover:border-rose">
               <span><span className="display block text-[1.15rem]">{i.name}</span><span className="mt-1.5 block text-[0.9rem] text-doux">{i.note}</span></span>
               <span aria-hidden className="text-rose">→</span>
             </Link>

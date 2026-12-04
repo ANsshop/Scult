@@ -23,14 +23,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Les pages qui existent aussi en anglais (lib/i18n) : chaque langue est une adresse du sitemap, et dit où est l'autre.
   const both = (fr: string) => { const en = localizePath("en", fr); return en === fr ? null : { languages: { fr: `${origin}${fr}`, en: `${origin}${en}` } }; };
   const english = ["/", ...products.map((p) => productPath(p.slug)), "/faq"].filter((fr) => both(fr)).map((fr) => ({ url: `${origin}${localizePath("en", fr)}`, lastModified: catalogueDate, alternates: both(fr)! }));
+  // Les pages de fond (guides, sommaire et fiches d'ingrédients) : datées du contenu, dans les deux langues.
+  const editorial = [GUIDE.path, ...GUIDES.map((g) => `/guide/${g.slug}`), "/ingredients", ...INGREDIENTS.map((i) => `/ingredients/${i.slug}`)];
+  const page = (fr: string, lang: "fr" | "en") => ({ url: `${origin}${lang === "en" ? localizePath("en", fr) : fr}`, lastModified: UPDATED, ...(both(fr) ? { alternates: both(fr)! } : {}) });
   return [
     { url: `${origin}/`, lastModified: catalogueDate, alternates: both("/")! },
     ...products.map((p) => ({ url: `${origin}${productPath(p.slug)}`, lastModified: catalogueDate, images: p.images.map((i) => abs(i.url)), ...(both(productPath(p.slug)) ? { alternates: both(productPath(p.slug))! } : {}) })),
     ...english,
-    { url: `${origin}${GUIDE.path}`, lastModified: UPDATED },
-    ...GUIDES.map((g) => ({ url: `${origin}/guide/${g.slug}`, lastModified: UPDATED })),
-    { url: `${origin}/ingredients`, lastModified: UPDATED },
-    ...INGREDIENTS.map((i) => ({ url: `${origin}/ingredients/${i.slug}`, lastModified: UPDATED })),
+    ...editorial.map((fr) => page(fr, "fr")),
+    ...editorial.filter((fr) => both(fr)).map((fr) => page(fr, "en")),
     ...["/methode", "/faq", "/livraison-retours", "/cgv", "/mentions-legales", "/confidentialite"].map((path) => ({ url: `${origin}${path}`, ...(both(path) ? { alternates: both(path)! } : {}) })),
+    // La formule en anglais : comme sa version française, sans date (on ne connaît pas celle de sa dernière modification).
+    ...(both("/methode") ? [{ url: `${origin}${localizePath("en", "/methode")}`, alternates: both("/methode")! }] : []),
   ];
 }

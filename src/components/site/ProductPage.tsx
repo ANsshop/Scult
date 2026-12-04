@@ -195,7 +195,7 @@ export function ProductPage({ product, offer, launch }: { product: Product; offe
               </div>
             </div>
             {isCri && (
-              // Les fiches d'ingrédients et les guides n'existent qu'en français : la traduction le dit, en fin de phrase.
+              // Les fiches d'ingrédients et les guides existent dans les deux langues (2026-12-04) : `lp()` donne l'adresse de la langue.
               <p className="mt-6 max-w-3xl text-sm leading-relaxed text-doux">{rich(t("Chaque ingrédient a sa fiche : [citrulline], [bêta-alanine], [caféine], [L-théanine], [tyrosine], [guarana], [lion's mane], [capsaïcine], [mucuna pruriens], [DMAE], [huperzine A]. Le [guide du pré-workout] explique comment lire l'étiquette, et celui sur les [dangers et effets secondaires] dit à qui il est déconseillé."), (label, i) => <Link href={lp(PAGES[i])} className={PAGE_LINK}>{label}</Link>)}</p>
             )}
           </Container>

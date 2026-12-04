@@ -5,7 +5,7 @@ import { SectionHead } from "./Offre";
 import FORMULE from "@/lib/content/cri-formule.json";
 import { shortAmount } from "@/lib/content/formula";
 import { FOCUS, KEY_FACTS } from "@/lib/content/site";
-import { getLang, lp, t, tr } from "@/lib/i18n/server";
+import { lp, t, tr } from "@/lib/i18n/server";
 
 /**
  * L'essentiel du produit, à la façon des fiches de BioTechUSA (demandé le 2026-11-29) : une carte claire, une
@@ -98,8 +98,8 @@ export function DoseSection() {
           <div className="text-[0.98rem] leading-relaxed text-doux md:border-l md:pl-10">
             <p className="text-texte">{detail.charAt(0).toUpperCase() + detail.slice(1)}.</p>
             <p className="mt-2">{t(FORMULE.avertissementCafeine)} {t(FORMULE.usageFort)}</p>
-            {/* La fiche de la caféine n'existe qu'en français : en anglais, le lien le dit (« (FR) », comme dans le pied de page) */}
-            <Link href={lp("/ingredients/cafeine")} className="mt-3 inline-block font-medium text-texte underline decoration-rose decoration-2 underline-offset-[5px] hover:text-rose">{t("Les repères pour la caféine")}{getLang() === "en" && " (FR)"}</Link>
+            {/* La fiche de la caféine existe dans les deux langues depuis le 2026-12-04 : `lp()` donne l'adresse de la langue */}
+            <Link href={lp("/ingredients/cafeine")} className="mt-3 inline-block font-medium text-texte underline decoration-rose decoration-2 underline-offset-[5px] hover:text-rose">{t("Les repères pour la caféine")}</Link>
           </div>
         </div>
         <div className="mt-4 grid items-start gap-4 md:mt-6 md:grid-cols-2 md:gap-6">

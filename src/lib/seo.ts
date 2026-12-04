@@ -148,8 +148,12 @@ export function productJsonLd(p: Product, extra: { label?: string; netGrams?: nu
   };
 }
 
-/** Un article du site (guide, fiche d'ingrédient). L'auteur est la marque : pas de faux expert. */
-export function articleJsonLd(a: { path: string; title: string; description: string; published: string; modified: string; image?: string }) {
+/**
+ * Un article du site (guide, fiche d'ingrédient). L'auteur est la marque : pas de faux expert.
+ * `lang` : la version anglaise (app/en) a sa propre adresse et le dit (`inLanguage`) ; titre et description lui
+ * arrivent déjà traduits.
+ */
+export function articleJsonLd(a: { path: string; title: string; description: string; published: string; modified: string; image?: string; lang?: "fr" | "en" }) {
   const origin = siteOrigin();
   const publisher = { "@type": "Organization", name: SITE_NAME, url: origin, logo: { "@type": "ImageObject", url: `${origin}/brand/logo-black.png` } };
   return {
@@ -157,7 +161,7 @@ export function articleJsonLd(a: { path: string; title: string; description: str
     "@type": "Article",
     headline: a.title,
     description: a.description,
-    inLanguage: "fr-FR",
+    inLanguage: a.lang === "en" ? "en" : "fr-FR",
     datePublished: a.published,
     dateModified: a.modified,
     mainEntityOfPage: `${origin}${a.path}`,
