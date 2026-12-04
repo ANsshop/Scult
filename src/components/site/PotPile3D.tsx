@@ -3,7 +3,7 @@
 import { Pot3D } from "./Pot3D";
 
 /** L'image fixe montrée avant la 3D, et pour toujours sans WebGL : le pot détouré, sur n'importe quel fond. */
-const STILL = "/models/pot-scult-poster.webp";
+const STILL = "/models/pre-workout-fools-3d-poster.webp";
 
 /** Le cadre d'un pot : la hauteur vient du parent, la largeur des proportions du pot (celles de Pot3D), jamais l'inverse. */
 const BOX = "block aspect-[900/1096]";

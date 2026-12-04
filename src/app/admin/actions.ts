@@ -17,7 +17,8 @@ import { adjustStock, saveProduct, saveVariant } from "@/lib/store/products";
 import { removePromo, savePromo } from "@/lib/store/promos";
 import { getSettings, saveSettings } from "@/lib/store/settings";
 import { LAUNCH_TAG } from "@/lib/launch";
-import { cancelCampaign, createCampaign, deleteDraft, getCampaign, launchCampaign, missing, retryFailed, saveCampaign, sendChunk, sendTest, type Audience } from "@/lib/store/campaigns";
+import { getCampaignTemplate } from "@/lib/content/campaign-templates";
+import { cancelCampaign, cleanFilters, createCampaign, deleteDraft, getCampaign, launchCampaign, missing, retryFailed, saveCampaign, sendChunk, sendTest, type Audience } from "@/lib/store/campaigns";
 import { siteOrigin } from "@/lib/seo";
 
 /**
@@ -313,6 +314,13 @@ export async function campaignAction(form: FormData) {
   const admin = await requireAdmin();
   const intent = str(form, "intent");
   const site = siteOrigin();
+  if (intent === "new-template") {
+    // Un brouillon parti d'un gabarit (lib/content/campaign-templates.ts) : il reste à le relire et à le compléter.
+    const tpl = getCampaignTemplate(str(form, "template"));
+    if (!tpl) back("/admin/campagnes", { erreur: "Gabarit inconnu." });
+    const id = await createCampaign({ name: tpl.name, audience: tpl.audience, filters: tpl.filters ?? {}, subject: tpl.subject, preheader: tpl.preheader, title: tpl.title, body: tpl.body, cta_label: tpl.cta_label, cta_url: tpl.cta_url.replace("{site}", site) });
+    back(`/admin/campagnes/${id}`, { ok: "Brouillon créé à partir du gabarit : relisez-le avant d'envoyer." });
+  }
   if (intent === "new" || intent === "new-launch") {
     const id = await createCampaign(intent === "new-launch"
       ? {
@@ -329,7 +337,13 @@ export async function campaignAction(form: FormData) {
   const fields = () => ({
     name: str(form, "name").slice(0, 80) || "Sans nom", subject: str(form, "subject").slice(0, 150), preheader: str(form, "preheader").slice(0, 200), title: str(form, "title").slice(0, 150),
     body: String(form.get("body") ?? "").slice(0, 8000), cta_label: str(form, "cta_label").slice(0, 60), cta_url: str(form, "cta_url").slice(0, 400),
-    audience: (["waitlist", "customers", "all"].includes(str(form, "audience")) ? str(form, "audience") : "waitlist") as Audience,
+    audience: (["waitlist", "customers", "all", "tickets"].includes(str(form, "audience")) ? str(form, "audience") : "waitlist") as Audience,
+    // Les filtres de l'audience : `cleanFilters` ne garde que des valeurs connues.
+    filters: cleanFilters({
+      orders: str(form, "f_orders") || undefined, last: str(form, "f_last") || undefined, country: str(form, "f_country") || undefined,
+      minSpentCents: str(form, "f_min") ? toCents(str(form, "f_min")) ?? undefined : undefined,
+      prize: str(form, "f_prize") || undefined, unused: form.get("f_unused") === "1",
+    }),
   });
   if (intent === "save" || intent === "test" || intent === "launch") {
     // On enregistre toujours ce qui est à l'écran avant de tester ou de lancer : ce qui part est ce qu'on vient de lire.

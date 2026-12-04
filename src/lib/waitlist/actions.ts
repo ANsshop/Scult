@@ -4,7 +4,8 @@ import { z } from "zod";
 import { hasDb } from "@/lib/db";
 import { emailReady, sendEmail } from "@/lib/notify/email";
 import { getLaunch } from "@/lib/launch";
-import { SITE_NAME, siteOrigin } from "@/lib/seo";
+import { waitlistEmail } from "@/lib/notify/templates";
+import { siteOrigin } from "@/lib/seo";
 
 export type WaitlistState = { ok: boolean; message: string } | null;
 
@@ -31,13 +32,7 @@ export async function joinWaitlistAction(_prev: WaitlistState, form: FormData): 
     const state = await joinWaitlist({ email: parsed.data.email, source: parsed.data.source || "direct", device: parsed.data.device });
     if (state === "new" && emailReady()) {
       const { when } = await getLaunch();
-      const site = siteOrigin();
-      await sendEmail({
-        to: parsed.data.email,
-        subject: `${SITE_NAME} : tu es sur la liste`,
-        text: `C'est noté.\n\nOn t'écrit une fois, le jour de la sortie (${when}). Rien d'autre d'ici là.\n\nTu ne veux plus de cet e-mail ? Réponds « stop » à ce message, ton adresse est effacée.\n\n${SITE_NAME} · ${site}`,
-        html: `<div style="font-family:Helvetica,Arial,sans-serif;font-size:16px;line-height:1.5;color:#111"><p><strong>C'est noté.</strong></p><p>On t'écrit une fois, le jour de la sortie (${when}). Rien d'autre d'ici là.</p><p style="color:#666;font-size:13px">Tu ne veux plus de cet e-mail ? Réponds « stop » à ce message, ton adresse est effacée.</p><p style="color:#666;font-size:13px">${SITE_NAME} · <a href="${site}" style="color:#666">${site.replace(/^https?:\/\//, "")}</a></p></div>`,
-      });
+      await sendEmail({ to: parsed.data.email, ...waitlistEmail({ when, site: siteOrigin() }) });
     }
     return done;
   } catch (error) {

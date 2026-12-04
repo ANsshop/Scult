@@ -232,7 +232,7 @@ create table if not exists campaigns (
   body        text not null default '',                -- paragraphes séparés par une ligne vide ; **gras**
   cta_label   text not null default '',
   cta_url     text not null default '',
-  audience    text not null default 'waitlist' check (audience in ('waitlist', 'customers', 'all')),
+  audience    text not null default 'waitlist' check (audience in ('waitlist', 'customers', 'all', 'tickets')),
   status      text not null default 'draft' check (status in ('draft', 'sending', 'sent', 'cancelled')),
   total       integer not null default 0,              -- destinataires, figés au lancement
   created_at  timestamptz not null default now(),
@@ -281,3 +281,10 @@ create table if not exists scratch_tickets (
   claimed_at   timestamptz
 );
 create index if not exists scratch_tickets_visitor_idx on scratch_tickets (visitor_hash, created_at desc);
+
+-- — Campagnes : filtres d'audience et gagnants du ticket à gratter (ajouté le 2026-12-04) —
+-- `filters` : les critères choisis dans l'admin (nombre de commandes, dernière commande, pays, montant, lot du
+-- ticket…), appliqués au moment où les destinataires sont figés. `tickets` : ceux qui ont réclamé un gain.
+alter table campaigns drop constraint if exists campaigns_audience_check;
+alter table campaigns add constraint campaigns_audience_check check (audience in ('waitlist', 'customers', 'all', 'tickets'));
+alter table campaigns add column if not exists filters jsonb not null default '{}'::jsonb;

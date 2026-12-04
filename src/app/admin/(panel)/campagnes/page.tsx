@@ -5,6 +5,7 @@ import { BTN_DARK, BTN_GHOST, Card, Empty, Flash, INPUT, PageHeader, ROW, TABLE,
 import { requireAdmin } from "@/lib/admin/auth";
 import { ago, dateTime, num } from "@/lib/admin/format";
 import { emailFrom, emailReady } from "@/lib/notify/email";
+import { CAMPAIGN_TEMPLATES } from "@/lib/content/campaign-templates";
 import { AUDIENCE_LABEL, CAMPAIGN_STATUS_LABEL, audienceCounts, listCampaigns } from "@/lib/store/campaigns";
 
 export const metadata: Metadata = { title: "Campagnes" };
@@ -24,7 +25,7 @@ export default async function CampaignsPage({ searchParams }: { searchParams: Pr
       <div className="grid items-start gap-3 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <Card title="Toutes les campagnes" flush>
           {rows.length === 0 ? (
-            <div className="px-5 pb-5"><Empty title="Aucune campagne">Commencez par le brouillon de l&apos;e-mail de sortie, ou par une campagne vide.</Empty></div>
+            <div className="px-5 pb-5"><Empty title="Aucune campagne">Commencez par un gabarit, ou par une campagne vide.</Empty></div>
           ) : (
             <TableWrap>
               <table className={TABLE}>
@@ -52,11 +53,20 @@ export default async function CampaignsPage({ searchParams }: { searchParams: Pr
               <label className="min-w-0 flex-1"><span className="mb-1.5 block text-[0.8rem] text-doux">Nom (pour vous, jamais envoyé)</span><input name="name" maxLength={80} placeholder="Relance de février" className={INPUT} /></label>
               <button type="submit" className={BTN_DARK}>Créer</button>
             </form>
-            <form action={campaignAction} className="mt-4 border-t pt-4">
-              <input type="hidden" name="intent" value="new-launch" />
-              <p className="text-[0.875rem] text-doux">L&apos;e-mail promis aux inscrits de la liste d&apos;attente : un brouillon prêt à compléter.</p>
-              <button type="submit" className={`${BTN_GHOST} mt-3`}>Brouillon de l&apos;e-mail de sortie</button>
-            </form>
+            <div className="mt-4 border-t pt-4">
+              <p className="text-[0.875rem] text-doux">Ou partir d&apos;un gabarit : un brouillon prêt à compléter. <Link href="/admin/emails" className="underline underline-offset-4">Voir tous les gabarits</Link></p>
+              <ul className="mt-3 space-y-2">
+                {CAMPAIGN_TEMPLATES.map((t) => (
+                  <li key={t.key}>
+                    <form action={campaignAction} className="flex items-center justify-between gap-3">
+                      <input type="hidden" name="intent" value="new-template" /><input type="hidden" name="template" value={t.key} />
+                      <span className="min-w-0"><span className="block text-[0.9rem] font-semibold">{t.name}</span><span className="block text-[0.78rem] text-doux">{t.when}</span></span>
+                      <button type="submit" className={`${BTN_GHOST} shrink-0`}>Utiliser</button>
+                    </form>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </Card>
           <Card title="À qui on peut écrire aujourd'hui" hint="Désinscrits exclus. La liste d'attente ne compte que ceux qui n'ont pas encore reçu leur e-mail.">
             <dl className="space-y-2 text-[0.9rem]">

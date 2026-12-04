@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// L'image fixe du pot 3D (public/models/pot-scult-poster.webp) : ce qu'on voit avant que le modèle ne soit
+// L'image fixe du pot 3D (public/models/pre-workout-fools-3d-poster.webp) : ce qu'on voit avant que le modèle ne soit
 // chargé, et à sa place sans WebGL. C'est une capture de la visionneuse elle-même, pot de face, sur fond
 // transparent — donc exactement le pot qui apparaîtra ensuite, étiquette comprise.
 //
@@ -24,6 +24,6 @@ await box.evaluate((el) => { for (const n of el.parentElement.querySelectorAll("
 await page.waitForTimeout(400);
 const shot = await box.screenshot({ omitBackground: true });
 await browser.close();
-const out = "public/models/pot-scult-poster.webp";
+const out = "public/models/pre-workout-fools-3d-poster.webp";
 const info = await sharp(shot).resize(900, 1096, { fit: "fill" }).webp({ quality: 80, alphaQuality: 85 }).toFile(out);
 console.log(`✓ ${out} (${info.width} × ${info.height}, ${Math.round(info.size / 1024)} ko)`);

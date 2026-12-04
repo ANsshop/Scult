@@ -15,18 +15,19 @@
  * Ce qui reste, et doit rester : aucun mot d'avis, aucune note, aucun prénom de « client » (un faux avis est une
  * pratique trompeuse) ; aucune promesse d'effet dans les textes (scripts/gate.sh) : des lieux, rien d'autre.
  *
- * Les fichiers sont dans `public/ugc/v4/` : `<id>.webp` (720 × 1280). Une liste vide fait disparaître la section.
+ * Les fichiers sont dans `public/ugc/v4/` : `<file>.webp` (720 × 1280). Une liste vide fait disparaître la section.
  */
-export type UgcClip = { id: string; label: string; alt: string; ai: boolean };
+/** `file` : le nom du fichier, écrit pour la recherche d'images (le produit, puis la scène). */
+export type UgcClip = { id: string; file: string; label: string; alt: string; ai: boolean };
 
 export const UGC: { eyebrow: string; heading: string; clips: UgcClip[] } = {
   eyebrow: "En photo",
   heading: "Le pot, partout.",
   clips: [
-    { id: "miroir", label: "Dans le miroir", alt: "Un homme en débardeur gris se prend en photo dans le miroir d'une salle de sport, le pot FOOLS à la main.", ai: true },
-    { id: "vestiaire", label: "Au vestiaire", alt: "Un homme très musclé assis sur le banc d'un vestiaire ; le pot FOOLS et un shaker rouge sont posés à côté de lui.", ai: true },
-    { id: "dose", label: "La dose", alt: "Une main verse une dose de poudre rouge du pot FOOLS dans un shaker, sur un banc de musculation.", ai: true },
-    { id: "seance", label: "Avant la séance", alt: "Une femme en tenue de sport se prend en photo dans une salle de musculation, le pot FOOLS à la main.", ai: true },
+    { id: "miroir", file: "fools-pre-workout-selfie-miroir-salle", label: "Dans le miroir", alt: "Un homme en débardeur gris se prend en photo dans le miroir d'une salle de sport, le pot FOOLS à la main.", ai: true },
+    { id: "vestiaire", file: "fools-pre-workout-vestiaire-salle", label: "Au vestiaire", alt: "Un homme très musclé assis sur le banc d'un vestiaire ; le pot FOOLS et un shaker rouge sont posés à côté de lui.", ai: true },
+    { id: "dose", file: "fools-pre-workout-dose-shaker", label: "La dose", alt: "Une main verse une dose de poudre rouge du pot FOOLS dans un shaker, sur un banc de musculation.", ai: true },
+    { id: "seance", file: "fools-pre-workout-avant-la-seance", label: "Avant la séance", alt: "Une femme en tenue de sport se prend en photo dans une salle de musculation, le pot FOOLS à la main.", ai: true },
   ],
 
 };

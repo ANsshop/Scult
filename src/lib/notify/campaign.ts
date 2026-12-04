@@ -10,12 +10,23 @@ import { button, esc, layout, p, type Mail } from "./templates";
  * Le texte s'écrit simplement : une ligne vide sépare deux paragraphes, **deux étoiles** mettent en gras.
  * Rien d'autre n'est interprété — tout le reste est du texte, échappé.
  */
-export type CampaignContent = { subject: string; preheader: string; title: string; body: string; cta_label: string; cta_url: string; ref: string; audience: "waitlist" | "customers" | "all" };
+export type CampaignContent = { subject: string; preheader: string; title: string; body: string; cta_label: string; cta_url: string; ref: string; audience: "waitlist" | "customers" | "all" | "tickets" };
+
+/**
+ * Les champs à remplacer, propres à chaque destinataire. Aujourd'hui ceux du ticket à gratter : `{code}` (son code
+ * promo) et `{lot}` (ce qu'il a gagné), pour l'audience « tickets ». Un champ sans valeur reste écrit tel quel :
+ * `missing()` (store/campaigns.ts) refuse l'envoi quand il n'a pas de sens pour l'audience.
+ */
+export type MergeVars = { code?: string; lot?: string };
+export const MERGE_FIELDS = ["{code}", "{lot}"] as const;
+export const SAMPLE_VARS: MergeVars = { code: "FOOLS5-K7QM2X", lot: "−5 % sur toute la commande" };
+const fill = (text: string, vars?: MergeVars) => (vars ? text.replace(/\{(code|lot)\}/g, (m, k: "code" | "lot") => vars[k] ?? m) : text);
 
 const REASON = {
   waitlist: "Tu reçois cet e-mail parce que tu as demandé à être prévenu de la sortie sur le site de FOOLS.",
   customers: "Tu reçois cet e-mail parce que tu as commandé chez FOOLS.",
   all: "Tu reçois cet e-mail parce que tu as commandé chez FOOLS ou demandé à être prévenu de la sortie.",
+  tickets: "Tu reçois cet e-mail parce que tu as gratté un ticket sur le site de FOOLS et demandé ton code.",
 };
 
 const bold = (escaped: string) => escaped.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
@@ -33,7 +44,8 @@ export function tracked(url: string, ref: string): string {
   }
 }
 
-export function campaignEmail(c: CampaignContent, site: string, unsubscribeUrl: string): Mail {
+export function campaignEmail(raw: CampaignContent, site: string, unsubscribeUrl: string, vars?: MergeVars): Mail {
+  const c = { ...raw, subject: fill(raw.subject, vars), preheader: fill(raw.preheader, vars), title: fill(raw.title, vars), body: fill(raw.body, vars) };
   const link = c.cta_url ? tracked(c.cta_url, c.ref) : "";
   const parts = paragraphs(c.body);
   const footer = `${REASON[c.audience]}<br><a href="${unsubscribeUrl}" style="color:#070707;">Ne plus recevoir d'e-mails de FOOLS</a><br>FOOLS · <a href="${site}" style="color:#070707;">${site.replace(/^https?:\/\//, "")}</a>`;

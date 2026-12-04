@@ -117,6 +117,35 @@ export function orderEmail(kind: OrderEmailKind, data: { order: OrderDetail; lin
   return { subject: `Remboursement de ${amount} · commande ${o.reference}`, html, text };
 }
 
+const STOP = "Tu ne veux plus de cet e-mail ? Réponds « stop » à ce message, ton adresse est effacée.";
+const stopFooter = (site: string) => `${STOP}<br>FOOLS · <a href="${site}" style="color:${NOIR};">${site.replace(/^https?:\/\//, "")}</a>`;
+
+/** L'accusé de réception de la liste d'attente : un seul e-mail suivra, celui de la sortie. */
+export function waitlistEmail(data: { when: string; site: string }): Mail {
+  const { when, site } = data;
+  const html = layout(site, `On t'écrit une fois, le jour de la sortie (${when}).`, "C'est noté.", [
+    p(`On t'écrit une fois, le jour de la sortie (${esc(when)}). Rien d'autre d'ici là.`),
+  ].join("\n"), stopFooter(site));
+  return { subject: "FOOLS : tu es sur la liste", html, text: `C'est noté.\n\nOn t'écrit une fois, le jour de la sortie (${when}). Rien d'autre d'ici là.\n\n${STOP}\n— FOOLS · ${site}` };
+}
+
+/**
+ * Le code du ticket à gratter. `open` : la boutique vend, le code sert tout de suite ; sinon il servira à la sortie.
+ * `days` : la durée de validité du code.
+ */
+export function ticketEmail(data: { line: string; code: string; open: boolean; when: string; days: number; site: string }): Mail {
+  const { line, code, open, when, days, site } = data;
+  const validity = open ? `Il est valable ${days} jours, une fois.` : `Il servira à la sortie (${when}), pendant ${days} jours, une fois. On t'écrit ce jour-là.`;
+  const html = layout(site, `Ton code : ${code}`, "Tu as gagné.", [
+    p(`Ton lot : <strong>${esc(line)}</strong>.`),
+    `<p style="margin:0 0 16px;padding:18px 20px;background:${NOIR};border-radius:12px;color:#ffffff;font-size:13px;letter-spacing:0.08em;text-transform:uppercase;">Ton code<br><span style="display:block;margin-top:6px;font-size:26px;font-weight:800;letter-spacing:0.06em;color:${ROSE};font-family:ui-monospace,Menlo,monospace;text-transform:none;">${esc(code)}</span></p>`,
+    p(esc(validity)),
+    p("Il se saisit au moment de payer, dans « Code promo ». Il se cumule avec le prix du pack."),
+    open ? button(`${site}/produits/pre-workout`, "Utiliser mon code") : "",
+  ].join("\n"), stopFooter(site));
+  return { subject: "FOOLS : ton code du ticket à gratter", html, text: `Tu as gagné : ${line}.\n\nTon code : ${code}\n${validity}\n\nIl se saisit au moment de payer, dans « Code promo ». Il se cumule avec le prix du pack.\n\n${site}\n\n${STOP}\n— FOOLS` };
+}
+
 /** L'alerte envoyée à la boutique à chaque nouvelle commande. */
 export function shopAlert(data: { order: OrderDetail; lines: OrderLine[]; site: string }): Mail {
   const { order: o, lines, site } = data;

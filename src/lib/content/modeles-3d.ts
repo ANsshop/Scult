@@ -14,8 +14,8 @@ export type Modele3D = { src: string; metal: Record<string, string>; width: numb
 export const POT: Modele3D = {
   // `?v=` : la version de la formule portée par l'étiquette (cri-formule.json). À changer quand le modèle est
   // reconstruit, pour qu'aucun navigateur ne garde l'ancien pot.
-  src: "/models/pot-scult.glb?v=f4",
-  metal: { POT_etiquette: "/models/pot-scult-metal-etiquette.jpg?v=f4", POT_dessus: "/models/pot-scult-metal-dessus.jpg?v=f4" },
+  src: "/models/pre-workout-fools-3d.glb?v=f4",
+  metal: { POT_etiquette: "/models/pre-workout-fools-3d-metal-etiquette.jpg?v=f4", POT_dessus: "/models/pre-workout-fools-3d-metal-dessus.jpg?v=f4" },
   width: 900,
   height: 1096,
 };

@@ -7,7 +7,8 @@ import { hasDb } from "@/lib/db";
 import { PRIZES, VALID_DAYS, prizeOf, type Prize } from "@/lib/content/ticket";
 import { getLaunch } from "@/lib/launch";
 import { emailReady, sendEmail } from "@/lib/notify/email";
-import { SITE_NAME, siteOrigin } from "@/lib/seo";
+import { ticketEmail } from "@/lib/notify/templates";
+import { siteOrigin } from "@/lib/seo";
 
 /**
  * Le ticket à gratter, vu du navigateur : deux actions.
@@ -76,16 +77,7 @@ export async function claimTicketAction(_prev: ClaimState, form: FormData): Prom
     if (result.fresh) {
       // L'adresse rejoint la liste de sortie : c'est écrit sous le formulaire.
       if (!launch.open) await (await import("@/lib/store/waitlist")).joinWaitlist({ email: parsed.data.email, source: "ticket" });
-      if (emailReady()) {
-        const site = siteOrigin();
-        const when = launch.open ? `Il est valable ${VALID_DAYS} jours, une fois.` : `Il servira à la sortie (${launch.when}), pendant ${VALID_DAYS} jours, une fois. On t'écrit ce jour-là.`;
-        await sendEmail({
-          to: parsed.data.email,
-          subject: `${SITE_NAME} : ton code du ticket à gratter`,
-          text: `Tu as gagné : ${prize.line}.\n\nTon code : ${result.code}\n${when}\n\nIl se saisit au moment de payer, dans « Code promo ». Il se cumule avec le prix du pack.\n\n${site}\n\nTu ne veux plus de nos e-mails ? Réponds « stop » à ce message, ton adresse est effacée.\n— ${SITE_NAME}`,
-          html: `<div style="font-family:Helvetica,Arial,sans-serif;font-size:16px;line-height:1.5;color:#111"><p><strong>Tu as gagné : ${prize.line}.</strong></p><p>Ton code : <strong style="font-size:20px;letter-spacing:1px">${result.code}</strong><br>${when}</p><p>Il se saisit au moment de payer, dans « Code promo ». Il se cumule avec le prix du pack.</p><p><a href="${site}" style="color:#111">${site.replace(/^https?:\/\//, "")}</a></p><p style="color:#777;font-size:13px">Tu ne veux plus de nos e-mails ? Réponds « stop » à ce message, ton adresse est effacée.</p></div>`,
-        });
-      }
+      if (emailReady()) await sendEmail({ to: parsed.data.email, ...ticketEmail({ line: prize.line, code: result.code, open: launch.open, when: launch.when, days: VALID_DAYS, site: siteOrigin() }) });
     }
     if (launch.open) return { ok: true, message: `C'est ton code${emailReady() ? ", il est aussi parti par e-mail" : ""}. Il sera déjà saisi au moment de payer.`, code: result.code };
     return { ok: true, message: `C'est réservé. Ton code arrive par e-mail le jour de la sortie (${launch.when}).`, code: null };

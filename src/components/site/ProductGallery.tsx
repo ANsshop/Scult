@@ -7,7 +7,7 @@ import { TurnHint } from "./TurnHint";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 /** L'image fixe du pot 3D : montrée avant le modèle, et dans sa vignette. */
-const POSTER = "/models/pot-scult-poster.webp";
+const POSTER = "/models/pre-workout-fools-3d-poster.webp";
 
 /**
  * La galerie de la fiche produit : une grande vue et ses vignettes, sur

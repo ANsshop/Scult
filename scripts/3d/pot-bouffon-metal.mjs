@@ -7,7 +7,7 @@
  *
  *   node scripts/3d/pot-bouffon-metal.mjs
  *
- * Écrit public/models/pot-scult-metal-etiquette.jpg et -dessus.jpg, au format
+ * Écrit public/models/pre-workout-fools-3d-metal-etiquette.jpg et -dessus.jpg, au format
  * glTF (vert = rugosité, bleu = métal). La visionneuse les pose sur le modèle
  * au chargement (src/components/site/Pot3D.tsx) : le fichier .glb ne change pas.
  */
@@ -34,5 +34,5 @@ async function metalMap(input, output, width) {
   console.log(`✓ ${OUT}/${output} (${info.width} × ${info.height})`);
 }
 
-await metalMap("wrap.jpg", "pot-scult-metal-etiquette.jpg", 2048);
-await metalMap("lid-top.jpg", "pot-scult-metal-dessus.jpg", 512);
+await metalMap("wrap.jpg", "pre-workout-fools-3d-metal-etiquette.jpg", 2048);
+await metalMap("lid-top.jpg", "pre-workout-fools-3d-metal-dessus.jpg", 512);
