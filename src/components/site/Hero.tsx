@@ -140,8 +140,9 @@ function SlideAffiche({ first = false, clair = false, images, alt, eyebrow, badg
             className="hero-affiche"
           />
         </picture>
-        {/* Voile de lisibilité : noir à gauche, transparent vers 62 % (ordinateur) ; blanc sur un visuel clair */}
-        <div aria-hidden className={`pointer-events-none absolute inset-0 hidden lg:block ${clair ? "bg-[linear-gradient(90deg,rgb(255_255_255/0.78)_0%,rgb(255_255_255/0.5)_30%,transparent_58%)]" : "bg-[linear-gradient(90deg,rgb(0_0_0/0.72)_0%,rgb(0_0_0/0.5)_30%,transparent_62%)]"}`} />
+        {/* Voile de lisibilité : noir à gauche, transparent vers 62 % (ordinateur) ; blanc sur un visuel clair, et plus
+            court (44 %) : le mur est déjà blanc, et un voile blanc sur le pot noir le délave */}
+        <div aria-hidden className={`pointer-events-none absolute inset-0 hidden lg:block ${clair ? "bg-[linear-gradient(90deg,rgb(255_255_255/0.7)_0%,rgb(255_255_255/0.4)_24%,transparent_44%)]" : "bg-[linear-gradient(90deg,rgb(0_0_0/0.72)_0%,rgb(0_0_0/0.5)_30%,transparent_62%)]"}`} />
         {/* Voile du haut, sous la navigation (visuel clair : l'en-tête prend son fond noir, pas de voile) */}
         {!clair && <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/75 to-transparent lg:h-44" />}
         {/* Mobile : le bas de l'affiche se fond dans le fond (noir, ou blanc sur un visuel clair), derrière le titre et le bouton */}
@@ -150,7 +151,8 @@ function SlideAffiche({ first = false, clair = false, images, alt, eyebrow, badg
 
       {/* Texte et boutons. Mobile : le bouton seul, en bas de l'écran. */}
       <div className={`absolute inset-x-0 bottom-10 px-5 lg:static lg:w-[min(46rem,45vw)] lg:pr-0 lg:pt-8 ${COLONNE}`}>
-        <p className="hidden text-balance text-[1.05rem] leading-relaxed text-doux lg:block">{text}</p>
+        {/* Visuel clair : la phrase s'arrête avant les doigts (un texte noir sur la main grise ne se lit pas) */}
+        <p className={`hidden text-balance text-[1.05rem] leading-relaxed text-doux lg:block ${clair ? "lg:max-w-[min(30rem,27vw)]" : ""}`}>{text}</p>
         <div className="flex flex-col items-center gap-2.5 lg:mt-9 lg:flex-row lg:gap-8">
           {/* Mobile : la pastille au-dessus du bouton (en haut, elle tomberait sur le bonnet) */}
           {badge && <p className="label rounded-full bg-rose px-3.5 py-1.5 !text-[0.8rem] font-bold text-noir lg:hidden">{badge}</p>}
