@@ -27,12 +27,14 @@ const MANIFEST = "src/lib/content/bouffon-images.json";
 const IMAGES = {
   "hero-rose-desktop": { file: "hf_20261204_013220_708cc268-1fde-4ec6-8765-938180dcdc75.png", widths: [960, 1440, 1920, 2688] },
   "hero-rose-mobile": { file: "hf_20261204_013221_d4f8feb9-4565-4e76-b55c-7533049d7347.png", widths: [480, 780, 1170] },
-  // Refaite le 2026-11-25 sur Higgsfield, comme la version mobile, à partir de l'image d'origine (hf_20261125_110717_3ae8150c-…) :
-  // le pot poussé vers l'objectif à deux mains, le bouffon à droite, la moitié gauche dans le noir pour le texte.
-  "hero-dark-desktop": { file: "hf_20261204_013221_44ac37e0-4c73-410c-a576-9c1f47d04c92.png", widths: [960, 1440, 1920, 2688] },
-  // Refaite le 2026-11-25 sur Higgsfield à partir de l'affiche d'origine (hf_20261125_110717_0e6ecaeb-…) : le pot
-  // poussé vers l'objectif, et un cadrage fait pour le téléphone — du noir en haut pour le titre, en bas pour le bouton.
-  "hero-dark-mobile": { file: "hf_20261204_013220_a61fa35a-b1eb-4e63-af28-ad5b1d0e4372.png", widths: [480, 780, 1170] },
+  // La première affiche (« T'as cru quoi ? »), refaite le 2026-12-04 (« fais pareil pour la première image de la
+  // bannière ») avec la méthode du pot en avant : le vrai pot 3D poussé vers l'objectif à deux mains, à la même
+  // place que dans l'affiche d'avant — le bouffon à droite et la gauche dans le noir sur ordinateur ; du noir en
+  // haut pour l'en-tête et en bas pour le titre sur téléphone. Assemblages versionnés (scripts/3d/bouffon_pot_avant.py
+  // puis bouffon-pot-pose.mjs, sources dans docs/3d/mascotte/pot-avant/). Les affiches d'avant, au pot redessiné
+  // (hf_20261204_013221_44ac37e0-… et hf_20261204_013220_a61fa35a-…), sont dans l'historique.
+  "hero-dark-desktop": { local: "docs/refonte-bouffon/sources/hero-dark-desktop.jpg", widths: [960, 1440, 1920, 2688] },
+  "hero-dark-mobile": { local: "docs/refonte-bouffon/sources/hero-dark-mobile.jpg", widths: [480, 780, 1170] },
   // Le tirage au sort « 1 an de salle ». Bannière du hero refaite le 2026-12-04 (« il faut faire pareil pour la
   // bannière du tirage ») avec la méthode du pot en avant : le vrai pot 3D au premier plan dans la main droite, les
   // clés de la salle dans la gauche. Ce sont des assemblages (scripts/3d/bouffon_pot_avant.py puis

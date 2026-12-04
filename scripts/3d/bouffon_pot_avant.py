@@ -200,3 +200,8 @@ shot("pot-avant-banniere", 2688, 1520, 24, pot_at=(-0.34, -0.55, 0.60), tilt=(-8
 shot("tirage-desktop", 2688, 1520, 24, pot_at=(-0.34, -0.55, 0.60), tilt=(-8, -5, 0), cam_off=(-0.06, -0.36, -0.06), aim_off=(0.0, 0.0, 0.05), shift_x=-0.11)
 # Téléphone : le bonnet sous l'en-tête, le pot au milieu, le bas laissé au titre et au bouton.
 shot("tirage-mobile", 1520, 2688, 24, pot_at=(-0.08, -0.52, 0.58), tilt=(-9, 4, 0), cam_off=(0.02, -0.29, -0.05), aim_off=(0.0, 0.0, 0.03))
+# 5 et 6. La première affiche du hero (« T'as cru quoi ? »), refaite le 2026-12-04 avec le vrai pot : le pot poussé
+# vers l'objectif à deux mains, vu un peu de dessus (on voit le couvercle), le masque juste au-dessus. Même place
+# dans le cadre que l'affiche d'avant, pour que le titre et le bouton tombent au même endroit.
+shot("hero-desktop", 2688, 1520, 24, pot_at=(0.13, -0.50, 0.78), tilt=(6, -4, 0), cam_off=(0.0, -0.38, 0.10), aim_off=(0.0, 0.0, 0.023), shift_x=-0.22)
+shot("hero-mobile", 1520, 2688, 24, pot_at=(0.0, -0.50, 0.75), tilt=(6, 3, 0), cam_off=(0.0, -0.36, 0.06), aim_off=(0.0, 0.0, 0.04))
