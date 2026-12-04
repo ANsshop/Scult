@@ -3,7 +3,7 @@
 # Caddy devant (deploy/Caddyfile.fools). À copier dans /etc/systemd/system/fools.service, puis :
 #   systemctl daemon-reload && systemctl enable --now fools
 #
-# PORT : 3010 ici — à vérifier sur le serveur avant de démarrer (3000 = SaaS, 3003 = Limitless) : `ss -ltnp`.
+# Installé le 2026-12-04 : port 3010 (3000 à 3005 étaient pris), en écoute sur 127.0.0.1 seulement — Caddy devant.
 # Mise à jour : en `deploy`, `git pull --ff-only origin main`, `npm ci`, `npm run build`, puis `systemctl restart fools`.
 # Sauvegarder `.next` avant chaque build (`/srv/apps/.fools-next-backup-<date>-<commit>`), comme pour Limitless.
 [Unit]
@@ -14,12 +14,11 @@ After=network.target
 Type=simple
 User=deploy
 WorkingDirectory=/srv/apps/fools
-# Les variables du site : voir deploy/env.exemple. Le fichier reste sur le serveur, jamais dans le dépôt.
-EnvironmentFile=/srv/apps/fools/.env.production
+# Les variables du site : /srv/apps/fools/.env.production, lues par Next au build et au démarrage (voir deploy/env.exemple).
 Environment=NODE_ENV=production
-ExecStart=/usr/bin/env npx next start -p 3010
-Restart=on-failure
-RestartSec=3
+ExecStart=/usr/bin/npx next start -p 3010 -H 127.0.0.1
+Restart=always
+RestartSec=5
 
 [Install]
 WantedBy=multi-user.target
