@@ -48,6 +48,7 @@ export const TICKET = {
   title: ["Gratte.", "Tu gagnes à tous les coups."],
   titleWon: ["Bien joué.", "C'est gagné."],
   toWin: "À gagner",
+  jackpot: "Le gros lot",
   scratch: "Gratte ici",
   skip: "Tout gratter d'un coup",
   won: "Tu as gagné",

@@ -13,8 +13,10 @@ export type Settings = {
   shopOpen: boolean;
   /** Quand sort le produit, tel qu'on l'écrit sur le site (« janvier 2027 »). */
   launchLabel: string;
+  /** Le jour où la boutique a ouvert pour la première fois (ISO) ; vide avant. Sert au tirage « un an de salle ». */
+  shopOpenedAt: string;
 };
-const DEFAULTS: Settings = { monthlyGoalCents: 0, lateAfterHours: 48, restockTargetDays: 60, shopOpen: false, launchLabel: "janvier 2027" };
+const DEFAULTS: Settings = { monthlyGoalCents: 0, lateAfterHours: 48, restockTargetDays: 60, shopOpen: false, launchLabel: "janvier 2027", shopOpenedAt: "" };
 
 export async function getSettings(): Promise<Settings> {
   const rows = await db.query<{ key: string; value: unknown }>("select key, value from settings");

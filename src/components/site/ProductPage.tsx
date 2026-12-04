@@ -11,6 +11,7 @@ import { Reassurance } from "./Reassurance";
 import { ProductFaq } from "./ProductFaq";
 import { UgcSection } from "./UgcSection";
 import { FocusContents, KeyFacts } from "./KeyFacts";
+import { GymDraw } from "./GymDraw";
 import { OfferRecap, SectionHead, Steps } from "./Offre";
 import { PaymentMarks } from "./PaymentMarks";
 import FORMULE from "@/lib/content/cri-formule.json";
@@ -142,6 +143,9 @@ export function ProductPage({ product, offer, launch }: { product: Product; offe
           )}
         </Container>
       </section>
+
+      {/* Le tirage au sort « un an de salle », juste sous le bloc d'achat et la phrase du produit (2026-12-04) */}
+      {isCri && <GymDraw launch={launch} />}
 
       {/* 2. La formule : le tableau d'une dose, et le complexe à côté */}
       {info && (

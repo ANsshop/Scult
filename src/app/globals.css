@@ -428,6 +428,8 @@ body:has(.admin) { background: #f4f3f0; }
 .ticket-gros-lot { transform: rotate(9deg); animation: ticket-gros-lot 3.2s ease-in-out infinite; }
 @keyframes ticket-gros-lot-gagne { 0%, 100% { transform: rotate(6deg) scale(1.08); } 50% { transform: rotate(12deg) scale(1.18) translateY(-8px); } }
 .ticket-gros-lot-gagne { animation: ticket-gros-lot-gagne 0.9s ease-in-out infinite; filter: drop-shadow(0 0 22px rgb(255 224 102 / 0.95)); }
+/* Le nom du gros lot : une étiquette dorée à côté du pot */
+.ticket-etiquette { background: linear-gradient(180deg, #fff3b0, #ffd23f 60%, #ffb300); box-shadow: 0 3px 0 #b97a00, 0 8px 18px rgb(0 0 0 / 0.45); }
 /* Les visuels des lots : le ruban « offert » du pot, la cocarde du gain qui tourne doucement */
 .ticket-ruban { background: linear-gradient(180deg, #fff3b0, #ffd23f 60%, #ffb300); box-shadow: 0 2px 0 #b97a00, 0 4px 10px rgb(0 0 0 / 0.4); }
 @keyframes ticket-cocarde { to { rotate: 360deg; } }
@@ -435,3 +437,8 @@ body:has(.admin) { background: #f4f3f0; }
 @media (prefers-reduced-motion: reduce) {
   .ticket-gros-lot, .ticket-gros-lot-gagne, .ticket-cocarde, .ticket-fenetre, .ticket-fenetre[open], .ticket-lot, .ticket-onglet, .ticket-carte-gagnee, .ticket-jeton-gagne, .ticket-brillance::after { animation: none; }
 }
+
+/* — Tirage « un an de salle » (components/site/GymDraw.tsx) : la seule bande rose de la fiche — */
+.tirage-bande { background: radial-gradient(80% 120% at 100% 0%, #ff7ac1 0%, transparent 55%), linear-gradient(135deg, #ff2f92 0%, #ff2f92 55%, #e0127a 100%); }
+/* « offert. » : en blanc cerné de noir, pour qu'il saute hors du rose */
+.tirage-offert { color: #fff; text-shadow: 0.045em 0.045em 0 #0b0b0b; }

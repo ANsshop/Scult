@@ -110,8 +110,12 @@ export function ScratchTicket() {
         <div aria-hidden className={`ticket-gros-lot pointer-events-none absolute -top-[7.2rem] right-1 z-[-1] h-[13.5rem] w-[10.4rem] transition-[opacity,filter] duration-500 sm:left-[calc(100%-5.5rem)] sm:right-auto sm:top-[calc(50%-13rem)] sm:h-[26rem] sm:w-[20rem] ${revealed && draw?.ok ? (draw.prize === "pot" ? "ticket-gros-lot-gagne" : "opacity-45 grayscale") : ""}`}>
           {/* eslint-disable-next-line @next/next/no-img-element -- fichier fixe, déjà détouré */}
           <img src={POT_BIG} alt="" className="h-full w-full object-contain drop-shadow-[0_18px_30px_rgb(0_0_0/0.6)]" />
-          <span className="ticket-ruban absolute left-1/2 top-[24%] -translate-x-1/2 -rotate-12 whitespace-nowrap rounded-[4px] px-2.5 py-1 text-[0.72rem] font-black uppercase text-noir sm:left-[62%] sm:top-[42%] sm:px-4 sm:py-1.5 sm:text-[1.05rem]">{PRIZES.pot.big}</span>
         </div>
+        {/* Le nom du gros lot, posé à côté du pot et non dessus : au-dessus de la fenêtre sur téléphone, sous le pot sur ordinateur */}
+        <p aria-hidden className={`ticket-etiquette pointer-events-none absolute -top-[3.9rem] right-[11.4rem] grid whitespace-nowrap rounded-xl px-3 py-1.5 text-right leading-none text-noir transition-opacity duration-500 sm:left-[calc(100%+3.6rem)] sm:right-auto sm:top-[calc(50%+13.4rem)] sm:px-4 sm:py-2 sm:text-left ${revealed && draw?.ok && draw.prize !== "pot" ? "opacity-45" : ""}`}>
+          <span className="label !text-[0.58rem] font-bold sm:!text-[0.66rem]">{TICKET.jackpot}</span>
+          <span className="display mt-1 text-[1rem] sm:text-[1.3rem]">{PRIZES.pot.big}</span>
+        </p>
         <div className="ticket-fond relative rounded-[1.45rem] p-5 sm:p-7">
           {/* Les paillettes et les confettis volent par-dessus tout, sans gêner les clics */}
           <Confetti ref={confetti} />

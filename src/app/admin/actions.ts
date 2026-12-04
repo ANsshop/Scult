@@ -15,7 +15,7 @@ import { advanceOrder, attachLabel, cancelOrder, clearLabel, getOrder, noteOrder
 import { applyTracking } from "@/lib/store/shipping";
 import { adjustStock, saveProduct, saveVariant } from "@/lib/store/products";
 import { removePromo, savePromo } from "@/lib/store/promos";
-import { saveSettings } from "@/lib/store/settings";
+import { getSettings, saveSettings } from "@/lib/store/settings";
 import { LAUNCH_TAG } from "@/lib/launch";
 import { cancelCampaign, createCampaign, deleteDraft, getCampaign, launchCampaign, missing, retryFailed, saveCampaign, sendChunk, sendTest, type Audience } from "@/lib/store/campaigns";
 import { siteOrigin } from "@/lib/seo";
@@ -295,7 +295,9 @@ export async function launchAction(form: FormData) {
   const label = str(form, "when").slice(0, 40);
   if (!label) back("/admin/reglages", { erreur: "Indiquez quand sort le produit (« janvier 2027 »)." });
   const open = form.get("open") === "1";
-  await saveSettings({ shopOpen: open, launchLabel: label });
+  // La première ouverture est datée une fois pour toutes : c'est le début des 30 jours du tirage « un an de salle ».
+  const before = await getSettings();
+  await saveSettings({ shopOpen: open, launchLabel: label, ...(open && !before.shopOpenedAt ? { shopOpenedAt: new Date().toISOString() } : {}) });
   // Les codes gagnés au ticket à gratter avant la sortie commencent leur durée de validité à l'ouverture.
   if (open) await (await import("@/lib/store/tickets")).startTicketCodes();
   updateTag(LAUNCH_TAG);
