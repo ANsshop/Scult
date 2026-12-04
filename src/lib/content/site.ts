@@ -23,7 +23,7 @@ const DOSAGES = `Citrulline ${dose("L-citrulline")}. Bêta-alanine ${dose("Bêta
 
 /** Phase rose : le faux site. Décor pur — jamais lu par un lecteur d'écran, jamais indexé. */
 export const INTRO = {
-  nav: ["Scult", "Boutique", "Nos saveurs", "Notre histoire", "Panier"],
+  nav: ["Fools", "Boutique", "Nos saveurs", "Notre histoire", "Panier"],
   badge: "Nouveau · saveur fraise bonbon",
   // TODO titre à valider : le brief disait « Ton boost tout doux », que scripts/gate.sh refuse (« boost »).
   title: "Ton pré-workout tout doux",
@@ -38,13 +38,13 @@ export const INTRO = {
  * (83,30 € au lieu de 98 €, soit 14,70 € de moins sur un deuxième pot à 49 €).
  * Si le prix du pack change dans le catalogue, changer ce texte.
  */
-export const ANNONCE = { text: "−30 % sur le deuxième pot", href: "/produits/cri" };
+export const ANNONCE = { text: "−30 % sur le deuxième pot", href: "/produits/pre-workout" };
 
 /** Navigation du vrai site. Le panier est le bouton du tiroir, à droite. */
 export const NAV = [
-  { label: "Pre-workout", href: "/produits/cri" },
+  { label: "Pre-workout", href: "/produits/pre-workout" },
   { label: "Pochons", href: "/produits/pochons" },
-  { label: "La formule", href: "/produits/cri#formule" },
+  { label: "La formule", href: "/produits/pre-workout#formule" },
   { label: "Le bouffon", href: "/#bouffon" },
 ];
 
@@ -54,10 +54,10 @@ export const HERO = {
   /** Le H1 : `accent` est la partie en rose. */
   title: { main: "T'as cru", accent: "quoi ?" },
   text: `${DOSAGES} Zéro paillettes.`,
-  cta: { label: "Prends ta dose", href: "/produits/cri" },
-  secondary: { label: "Voir la formule", href: "/produits/cri#formule" },
+  cta: { label: "Prends ta dose", href: "/produits/pre-workout" },
+  secondary: { label: "Voir la formule", href: "/produits/pre-workout#formule" },
   legal: "Complément alimentaire · Réservé aux adultes · Contient de la caféine",
-  alt: "Un bouffon musclé au masque blanc fendu d'un sourire tend un pot SCULT noir et rose vers l'objectif, dans une salle de sport en sous-sol",
+  alt: "Un bouffon musclé au masque blanc fendu d'un sourire tend un pot FOOLS noir et rose vers l'objectif, dans une salle de sport en sous-sol",
 };
 
 /**
@@ -94,8 +94,8 @@ export const SLIDES = [
   {
     id: "pots",
     image: "slide-pots" as const,
-    alt: "« T'as cru quoi ? » peint au pinceau, en noir et rose, à côté de pots SCULT qui volent devant des éclaboussures d'encre",
-    cta: { label: "Voir le produit", href: "/produits/cri" },
+    alt: "« T'as cru quoi ? » peint au pinceau, en noir et rose, à côté de pots FOOLS qui volent devant des éclaboussures d'encre",
+    cta: { label: "Voir le produit", href: "/produits/pre-workout" },
     pot: { x: 66, y: 51.9, width: 45.5, tilt: -8, orbit: "8deg 72deg 135%" },
   },
 ];
@@ -106,7 +106,7 @@ export const KEY_FACTS = {
   eyebrow: "La formule",
   heading: "Ce qu'il y a dans une dose.",
   link: "Que contient le complexe Focus ?",
-  cta: { label: "Voir le produit", href: "/produits/cri" },
+  cta: { label: "Voir le produit", href: "/produits/pre-workout" },
 };
 
 /**
@@ -148,7 +148,7 @@ export const FICHE = {
       { title: "Fabrication", question: "Où sont fabriqués les produits ?" },
     ],
   },
-  autre: { eyebrow: "Aussi chez SCULT", cta: "Voir les pochons" },
+  autre: { eyebrow: "Aussi chez FOOLS", cta: "Voir les pochons" },
 };
 
 /** La mascotte de face (page 404). */
@@ -171,6 +171,6 @@ export const MERCI = {
 
 /** Pied de page. */
 export const FOOTER = {
-  signature: "Rien ne se sculpte en silence.",
+  signature: "T'as cru quoi ?",
   replay: "Rejouer la blague",
 };

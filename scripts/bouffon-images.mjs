@@ -30,8 +30,6 @@ const IMAGES = {
   // Refaite le 2026-11-25 sur Higgsfield à partir de l'affiche d'origine (hf_20261125_110717_0e6ecaeb-…) : le pot
   // poussé vers l'objectif, et un cadrage fait pour le téléphone — du noir en haut pour le titre, en bas pour le bouton.
   "hero-dark-mobile": { file: "hf_20261125_151524_27029277-a3b2-4e39-85e2-ff62ebc457cb.png", widths: [480, 780, 1170] },
-  // La planche des sept vues du pot, sur fond gris : seul son gros plan est publié (DETAIL), le reste passe par BLANC.
-  "pot-vues": { file: "hf_20261125_110716_87ef88da-577f-4619-8d2f-c4ced792a3fe.png", widths: [] },
   "bouffon-face": { file: "hf_20261124_211831_7a9d9a94-9fbc-4c83-877d-2edd84efc413.png", widths: [480, 800, 1200, 1792] },
   "bouffon-applaudit": { file: "hf_20261124_211828_c2cae7e6-464b-4dbd-ad49-57ebb026a115.png", widths: [480, 800, 1200, 1792] },
   // Fournie en fichier le 2026-11-25 (pas de lien) : la source est versionnée.
@@ -39,33 +37,31 @@ const IMAGES = {
 };
 
 /**
- * Les photos du pot sur fond blanc (galerie de la fiche produit, catalogue).
- * Les photos d'origine sont sur fond gris — le packshot
- * (hf_20261125_110545_d4a67113-…) et les vues de la planche pot-vues. Leur fond
- * a été retiré sur Higgsfield le 2026-11-25 (`cut` : le fichier détouré) ; ici
- * on pose chaque pot sur un blanc 4:5, sans jamais le déformer : la photo est
- * réduite d'un bloc, toujours à la même échelle (`height` : la hauteur du pot
- * dans le cadre), avec une ombre de contact. Chaque fichier porte le nom de ce qu'il montre
- * (« pre-workout-scult-cri-face ») : c'est ce que lisent les moteurs de recherche d'images ; `source` désigne
- * la photo détourée en cache. Les vues viennent d'une planche
- * de 2688 px : elles sont trois fois plus petites que le packshot, d'où leur
- * cadre plus petit.
+ * Les images du pot sur fond blanc (galerie de la fiche produit, panier, catalogue).
+ * Depuis le 2026-12-04 ce sont des rendus du pot 3D (scripts/3d/render_galerie_bouffon.py → docs/3d/bouffon/galerie/,
+ * PNG sans fond) : le même pot que la visionneuse, avec le nom FOOLS, les bons dosages et un dos qui porte la
+ * composition. Les anciennes photos générées (nom « SCULT », dos vide, proportions flottantes) ne servent plus.
+ * Ici on pose chaque pot sur un blanc 4:5, sans jamais le déformer : il est réduit d'un bloc, toujours à la même
+ * échelle (`height` : sa hauteur dans le cadre), avec une ombre de contact. Chaque fichier porte le nom de ce
+ * qu'il montre (« pre-workout-fools-face ») : c'est ce que lisent les moteurs de recherche d'images.
  */
-const GRAND = [1600, 2000], PETIT = [880, 1100];
+const GRAND = [1600, 2000];
+const POT = (vue) => `docs/3d/bouffon/galerie/pot-fools-${vue}.png`;
 const BLANC = {
-  "pre-workout-scult-cri-face": { source: "detoure-face", cut: "hf_20261125_152816_fbf256d6-1686-4957-962b-9064f3f833bd.png", canvas: GRAND, height: 0.74, widths: [400, 800, 1200, 1600] },
-  "pre-workout-scult-cri-trois-quarts": { source: "detoure-trois-quarts", cut: "hf_20261125_153026_694d8c70-39a3-46d1-a2e8-2700a8f59821.png", canvas: PETIT, height: 0.74, widths: [440, 880] },
-  "pre-workout-scult-cri-profil": { source: "detoure-profil", cut: "hf_20261125_153029_58268625-9d39-4f3d-a518-e077c77a1a0b.png", canvas: PETIT, height: 0.74, widths: [440, 880] },
-  "pre-workout-scult-cri-dos": { source: "detoure-dos", cut: "hf_20261125_153032_a4ccbf71-95d3-4608-b208-e0909942c947.png", canvas: PETIT, height: 0.74, widths: [440, 880] },
+  "pre-workout-fools-face": { local: POT("face"), canvas: GRAND, height: 0.74, widths: [400, 800, 1200, 1600] },
+  "pre-workout-fools-trois-quarts": { local: POT("trois-quarts"), canvas: GRAND, height: 0.74, widths: [400, 800, 1200, 1600] },
+  "pre-workout-fools-trois-quarts-droit": { local: POT("trois-quarts-droit"), canvas: GRAND, height: 0.74, widths: [400, 800, 1200, 1600] },
+  "pre-workout-fools-dos": { local: POT("dos"), canvas: GRAND, height: 0.74, widths: [400, 800, 1200, 1600] },
   // Le couvercle vu de dessus : au milieu du cadre, à la largeur du pot debout.
-  "pre-workout-scult-cri-couvercle": { source: "detoure-couvercle", cut: "hf_20261125_153038_6adbfe08-42e7-4e69-b766-e2d41a285065.png", canvas: PETIT, height: 0.56, centre: true, widths: [440, 880] },
-  // Le pot ouvert et son couvercle posé à côté : le pot, sans couvercle, est un peu moins haut.
-  "pre-workout-scult-cri-ouvert": { source: "detoure-ouvert", cut: "hf_20261125_153041_50a833cd-3c62-4dbd-ace6-21b496f0ab74.png", canvas: PETIT, height: 0.68, widths: [440, 880] },
+  "pre-workout-fools-couvercle": { local: POT("couvercle"), canvas: GRAND, height: 0.46, centre: true, widths: [400, 800, 1200, 1600] },
+};
+/** Les gros plans, plein cadre : le nom sur la face, le texte du dos. */
+const GROS_PLANS = {
+  "pre-workout-fools-detail-nom": POT("detail-nom"),
+  "pre-workout-fools-detail-dos": POT("detail-dos"),
 };
 /** Le pot détouré, sans fond : les vignettes du panier et l'animation d'ajout au panier. */
-const DETOURE = { name: "pre-workout-scult-cri-detoure", from: "pre-workout-scult-cri-face", widths: [200, 400] };
-/** Le gros plan de la planche pot-vues, recadré en 4:5 sur le cœur N°001 et le début du nom (aucun fond gris dans ce cadre). */
-const DETAIL = { name: "pre-workout-scult-cri-etiquette", box: { left: 760, top: 775, width: 588, height: 735 }, widths: [400, 588] };
+const DETOURE = { name: "pre-workout-fools-detoure", from: "pre-workout-fools-face", widths: [200, 400] };
 
 mkdirSync(SRC, { recursive: true });
 mkdirSync(OUT, { recursive: true });
@@ -115,16 +111,15 @@ for (const [name, { file, local, widths, crop }] of Object.entries(IMAGES)) {
     await emit(name, () => sharp(path).extract(box), widths, box.width, box.height);
     continue;
   }
-  if (name === "pot-vues") {
-    await emit(DETAIL.name, () => sharp(path).extract(DETAIL.box), DETAIL.widths, DETAIL.box.width, DETAIL.box.height);
-    continue;
-  }
   await emit(name, () => sharp(path), widths, meta.width, meta.height);
 }
 
 // Les pots sur fond blanc.
-for (const [name, { source, cut, canvas: [W, H], height, centre = false, widths }] of Object.entries(BLANC)) {
-  const path = fetchSource(source, cut);
+for (const [name, path] of Object.entries(GROS_PLANS)) {
+  const meta = await sharp(path).metadata();
+  await emit(name, () => sharp(path).flatten({ background: "#ffffff" }), [400, 800, 1200, 1600], meta.width, meta.height);
+}
+for (const [name, { local: path, canvas: [W, H], height, centre = false, widths }] of Object.entries(BLANC)) {
   // Le pot seul : on retire le vide autour, puis on le réduit d'un bloc (largeur et hauteur ensemble).
   const pot = await sharp(path).trim({ threshold: 1 }).toBuffer({ resolveWithObject: true });
   const h = Math.round(H * height);

@@ -16,8 +16,8 @@ const dose = (nom: string) => shortAmount(FORMULE.actifs.find((a) => a.nom === n
 const RESUME = `${dose("L-citrulline")} de citrulline, ${dose("Bêta-alanine")} de bêta-alanine, ${dose("L-tyrosine")} de tyrosine, ${FORMULE.cafeineTotale} de caféine`;
 
 export const metadata: Metadata = {
-  title: "La formule de CRI, ligne par ligne",
-  description: `${RESUME.charAt(0).toUpperCase()}${RESUME.slice(1)} : la formule de CRI, ligne par ligne, avec chaque dose.`,
+  title: "La formule de FOOLS, ligne par ligne",
+  description: `${RESUME.charAt(0).toUpperCase()}${RESUME.slice(1)} : la formule de FOOLS, ligne par ligne, avec chaque dose.`,
   alternates: { canonical: "/methode" },
 };
 
@@ -33,7 +33,7 @@ export default function MethodePage() {
             <p className="label text-rose">La formule · par dose de {FORMULE.dose}</p>
             <h1 className="display ombre-titre mt-5 max-w-5xl text-[clamp(2.8rem,9vw,8.5rem)]">Ligne par ligne.</h1>
             <p className="mt-8 max-w-2xl text-lg leading-relaxed text-doux">
-              {RESUME}. La formule de CRI, ligne par ligne, avec chaque dose. Aucun de ces ingrédients ne porte d&apos;allégation de santé autorisée dans l&apos;Union européenne : on donne des doses, pas des promesses.
+              {RESUME}. La formule de FOOLS, ligne par ligne, avec chaque dose. Aucun de ces ingrédients ne porte d&apos;allégation de santé autorisée dans l&apos;Union européenne : on donne des doses, pas des promesses.
             </p>
           </Container>
         </section>
@@ -74,13 +74,13 @@ export default function MethodePage() {
                 </article>
               )}
             </div>
-            <ButtonLink href="/produits/cri" className="mt-10">Voir CRI · la fiche complète</ButtonLink>
+            <ButtonLink href="/produits/pre-workout" className="mt-10">Voir FOOLS · la fiche complète</ButtonLink>
           </Container>
         </section>
 
         <section className="border-b">
           <Container className="grid gap-10 py-20 md:grid-cols-2 md:gap-16 md:py-28">
-            <Picture name="pre-workout-scult-cri-ouvert" alt="Le pot SCULT ouvert, opercule en place, couvercle posé à côté" sizes="(min-width: 768px) 28rem, 100vw" className="mx-auto block h-auto w-full max-w-[28rem] rounded-card border" />
+            <Picture name="pre-workout-fools-detail-dos" alt="Gros plan sur le dos du pot FOOLS : le tableau de composition par dose, les ingrédients et les conseils d'utilisation" sizes="(min-width: 768px) 28rem, 100vw" className="mx-auto block h-auto w-full max-w-[28rem] rounded-card border" />
             <div className="md:py-10">
               <p className="label text-discret">Transparence</p>
               <h2 className="display mt-4 text-[clamp(2rem,5vw,4rem)]">Le tableau au dos. Le lot sur le pot.</h2>

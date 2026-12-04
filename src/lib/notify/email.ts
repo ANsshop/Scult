@@ -4,7 +4,7 @@ import "server-only";
  * L'envoi des e-mails, par Resend (le service déjà utilisé par le socle et
  * par Limitless) : un simple appel HTTP, aucune dépendance.
  *
- * Trois variables : RESEND_API_KEY, EMAIL_FROM (« SCULT <commandes@scult.eu> »,
+ * Trois variables : RESEND_API_KEY, EMAIL_FROM (« FOOLS <contact@foolslabs.com> »,
  * sur un domaine vérifié chez Resend) et, facultative, EMAIL_REPLY_TO.
  * Sans clé, rien ne part et l'appelant le sait (`ok: false`) : une commande
  * ne doit jamais échouer parce qu'un e-mail n'a pas pu être envoyé.
@@ -25,7 +25,7 @@ export async function sendEmail(message: { to: string; subject: string; html: st
       body: JSON.stringify({
         from: process.env.EMAIL_FROM,
         to: [message.to],
-        reply_to: process.env.EMAIL_REPLY_TO || "hello@scult.eu",
+        reply_to: process.env.EMAIL_REPLY_TO || "contact@foolslabs.com",
         subject: message.subject,
         html: message.html,
         text: message.text,
@@ -59,7 +59,7 @@ export async function sendEmails(messages: BatchMessage[]): Promise<{ ok: true }
     const res = await fetch(`${(process.env.RESEND_API_URL ?? "https://api.resend.com").replace(/\/$/, "")}/emails/batch`, {
       method: "POST",
       headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify(messages.map((m) => ({ from: process.env.EMAIL_FROM, to: [m.to], reply_to: process.env.EMAIL_REPLY_TO || "hello@scult.eu", subject: m.subject, html: m.html, text: m.text, headers: m.headers }))),
+      body: JSON.stringify(messages.map((m) => ({ from: process.env.EMAIL_FROM, to: [m.to], reply_to: process.env.EMAIL_REPLY_TO || "contact@foolslabs.com", subject: m.subject, html: m.html, text: m.text, headers: m.headers }))),
       cache: "no-store",
       signal: AbortSignal.timeout(15000),
     });

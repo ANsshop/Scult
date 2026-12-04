@@ -1,5 +1,5 @@
 /**
- * Le bénéfice de CRI qu'on écrit sur le site, rattaché à un actif et à sa
+ * Le bénéfice de FOOLS qu'on écrit sur le site, rattaché à un actif et à sa
  * dose, avec sa source en petit ; jamais comme « ce qu'on a le droit de dire ».
  * Avec la formule du 2026-11-14 (marché USA), il n'en reste qu'un : la
  * créatine. Le potassium et les vitamines B5 et B6 ne sont plus dans la

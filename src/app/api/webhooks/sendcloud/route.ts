@@ -8,7 +8,7 @@ import { applyTracking } from "@/lib/store/shipping";
  *
  * Sur le compte partagé de Peptide Partners, Sendcloud n'appelle qu'une
  * adresse (celle du socle) : c'est le socle qui relaie ici le corps et la
- * signature d'origine pour les colis de SCULT. Un colis inconnu est accepté
+ * signature d'origine pour les colis de FOOLS. Un colis inconnu est accepté
  * sans rien faire (200), sinon Sendcloud réessaierait dix fois pour rien.
  */
 export async function POST(req: Request) {

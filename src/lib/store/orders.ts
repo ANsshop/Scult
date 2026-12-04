@@ -5,7 +5,7 @@ import { PpError, type PpCartLine, type PpOrder, type PpOrderInput, type PpQuote
 import { findPromo, promoDiscount, promoProblem } from "./promos";
 
 /**
- * Les commandes de SCULT : chiffrer un panier, écrire une commande payée, la
+ * Les commandes de FOOLS : chiffrer un panier, écrire une commande payée, la
  * faire avancer (préparée, expédiée, livrée), l'annuler, la rembourser.
  *
  * Trois règles tiennent tout :

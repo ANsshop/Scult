@@ -1,3 +1,4 @@
+import { productPath } from "@/lib/catalog/paths";
 import { getCatalogue } from "@/lib/pp/client";
 import { PRODUCT_INFO } from "@/lib/content/product-info";
 import { SITE_NAME, siteOrigin } from "@/lib/seo";
@@ -37,9 +38,9 @@ export async function GET() {
       const shipping = SHIPPING_ZONES.flatMap((z) => z.countries.map((c) => `<g:shipping><g:country>${c}</g:country><g:price>${eur(v.priceCents >= FREE_SHIPPING_THRESHOLD_CENTS ? 0 : z.rateCents)}</g:price></g:shipping>`)).join("");
       return `<item>
 <g:id>${esc(v.sku)}</g:id>
-<title>${esc(units > 1 ? `${p.name.replace(/ — pack de \d+$/, "")}, ${info?.label ?? "pré-workout"} ${SITE_NAME} — pack de ${units}` : `${p.name}, ${info?.label ?? "pré-workout"} ${SITE_NAME} — ${info?.netGrams ?? ""} g`)}</title>
+<title>${esc(units > 1 ? `${p.name.replace(/ — pack de \d+$/, "")}, pré-workout en poudre — pack de ${units}` : `${p.name}, pré-workout en poudre — ${info?.netGrams ?? ""} g`)}</title>
 <description>${esc(p.description)}</description>
-<link>${origin}/produits/${parent}</link>
+<link>${origin}${productPath(parent)}</link>
 <g:image_link>${esc(abs(p.images[0]?.url ?? ""))}</g:image_link>
 ${p.images.slice(1, 10).map((i) => `<g:additional_image_link>${esc(abs(i.url))}</g:additional_image_link>`).join("\n")}
 <g:availability>${!open ? "out_of_stock" : v.available ? "in_stock" : v.preorder.allowed ? "preorder" : "out_of_stock"}</g:availability>

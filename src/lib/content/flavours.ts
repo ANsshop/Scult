@@ -3,7 +3,7 @@ import FORMULE from "./cri-formule.json";
 import { imageAt, imageUrl } from "./images";
 
 /**
- * Les goûts de CRI. Un seul pour l'instant : fraise piquante. Nom, couleur,
+ * Les goûts de FOOLS. Un seul pour l'instant : fraise piquante. Nom, couleur,
  * arôme et colorant sont dans cri-formule.json ; le reste du site lit ce
  * fichier, si bien qu'ajouter un goût revient à l'ajouter là-bas et ici.
  *
@@ -21,7 +21,7 @@ export type FlavourId = "fraise-piquante";
 
 export type Flavour = {
   id: FlavourId;
-  /** Le code du goût dans les SKU : SCULT-CRI-690-<code>. */
+  /** Le code du goût dans les SKU : FOOLS-PW-400-<code>. */
   code: string;
   label: string;
   /** Le nom sur deux lignes. */
@@ -38,17 +38,17 @@ export type Flavour = {
 };
 
 /**
- * La galerie : les photos du pot sur fond blanc, toutes au format 4:5 et à la
- * même échelle (scripts/bouffon-images.mjs, BLANC), puis le gros plan.
+ * La galerie : le pot sur fond blanc, en rendus du modèle 3D, tous au format 4:5 et à la même échelle
+ * (scripts/bouffon-images.mjs) — la face, le dos et son texte, les trois-quarts, les gros plans, le couvercle.
  */
 const GALLERY: PpImage[] = [
-  imageAt("pre-workout-scult-cri-face", 1200, "Pot SCULT pré-workout vu de face : pot noir, nom SCULT en rose métallisé, le bouffon masqué en noir et blanc sur l'étiquette"),
-  imageAt("pre-workout-scult-cri-trois-quarts", 880, "Le pot SCULT tourné d'un quart vers la gauche"),
-  imageAt("pre-workout-scult-cri-profil", 880, "Le pot SCULT de trois quarts, le bord gauche de l'étiquette visible"),
-  imageAt("pre-workout-scult-cri-dos", 880, "Le dos du pot SCULT : noir mat, traits roses, bandeau rose en bas"),
-  imageAt("pre-workout-scult-cri-couvercle", 880, "Le couvercle du pot SCULT vu de dessus : un sourire rose métallisé"),
-  imageAt("pre-workout-scult-cri-etiquette", 588, "Gros plan sur le cœur N°001 et le nom SCULT en rose métallisé de l'étiquette"),
-  imageAt("pre-workout-scult-cri-ouvert", 880, "Le pot SCULT ouvert, opercule en place, couvercle posé à côté"),
+  imageAt("pre-workout-fools-face", 1200, "Pot FOOLS Pre-Workout vu de face : pot noir, nom FOOLS en rose métallisé, le bouffon masqué en noir et blanc, cartouche rose « caféine 520 mg »"),
+  imageAt("pre-workout-fools-dos", 1200, "Le dos du pot FOOLS Pre-Workout : composition par dose de 20 g, ingrédients, conseils d'utilisation et précautions d'emploi"),
+  imageAt("pre-workout-fools-detail-dos", 1200, "Gros plan sur le dos du pot FOOLS : le tableau de composition par dose, la liste d'ingrédients et les conseils d'utilisation"),
+  imageAt("pre-workout-fools-trois-quarts", 1200, "Le pot FOOLS Pre-Workout tourné vers la droite : le cœur N°001 et le nom FOOLS"),
+  imageAt("pre-workout-fools-trois-quarts-droit", 1200, "Le pot FOOLS Pre-Workout tourné vers la gauche : les dosages de bêta-alanine et de caféine"),
+  imageAt("pre-workout-fools-detail-nom", 1200, "Gros plan sur l'étiquette : le nom FOOLS en film rose métallisé au-dessus du bouffon masqué"),
+  imageAt("pre-workout-fools-couvercle", 1200, "Le couvercle du pot FOOLS vu de dessus : un sourire rose métallisé"),
 ];
 
 function flavour(id: FlavourId, code: string): Flavour {
@@ -59,8 +59,8 @@ function flavour(id: FlavourId, code: string): Flavour {
     label,
     lines: [lignes[0], lignes[1]],
     color: couleur,
-    still: imageUrl("pre-workout-scult-cri-face", 1200),
-    mini: imageUrl("pre-workout-scult-cri-detoure", 400),
+    still: imageUrl("pre-workout-fools-face", 1200),
+    mini: imageUrl("pre-workout-fools-detoure", 400),
     images: GALLERY,
     // La liste commune, avec l'arôme et le colorant du goût (cri-formule.json).
     ingredients: FORMULE.ingredients.replace("{AROME}", arome).replace("{COLORANT}", colorant),
@@ -84,7 +84,7 @@ export function isFlavourId(id: string | null | undefined): id is FlavourId {
 }
 
 /**
- * Les goûts que désigne un SKU, pot par pot : « SCULT-CRI-690-FP » → un pot
+ * Les goûts que désigne un SKU, pot par pot : « FOOLS-PW-400-FP » → un pot
  * fraise piquante ; « …-FP-X2 » → deux. Avec plusieurs goûts, « …-AA-BB-X2 »
  * désigne un pot de chaque. `null` si le SKU ne suit pas cette convention.
  */

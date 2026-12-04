@@ -22,13 +22,13 @@ const inter = localFont({ src: "../fonts/inter-latin-wght-normal.woff2", variabl
 const mono = localFont({ src: "../fonts/jetbrains-mono-latin-wght-normal.woff2", variable: "--police-mono", weight: "100 800", display: "swap" });
 
 export const metadata: Metadata = {
-  title: { default: "SCULT — CRI, le pré-workout aux dosages écrits sur le pot", template: "%s — SCULT" },
+  title: { default: "FOOLS — Pre workout fortement dosé : 520 mg de caféine, 8 g de citrulline", template: "%s — FOOLS" },
   description:
-    "CRI, le pré-workout SCULT : citrulline 8 g, bêta-alanine 3,2 g, tyrosine 1 g, 520 mg de caféine par dose. 400 g, 20 doses, goût fraise piquante. Fabriqué dans l'Union européenne, lots numérotés.",
+    "FOOLS Pre-Workout, un pre workout puissant en caféine : 520 mg par dose, avec 8 g de citrulline, 3,2 g de bêta-alanine et 1 g de tyrosine. Sans créatine. Pot de 400 g, 20 doses, goût fraise piquante.",
   metadataBase: new URL(siteOrigin()),
-  applicationName: "SCULT",
-  openGraph: { siteName: "SCULT", type: "website", locale: "fr_FR", title: "SCULT — CRI, le pré-workout.", description: "Rien ne se sculpte en silence. Citrulline 8 g, bêta-alanine 3,2 g, tyrosine 1 g, 520 mg de caféine par dose. 20 doses, goût fraise piquante." },
-  twitter: { card: "summary_large_image", title: "SCULT — CRI, le pré-workout.", description: "Rien ne se sculpte en silence. Citrulline 8 g, bêta-alanine 3,2 g, tyrosine 1 g, 520 mg de caféine par dose. 20 doses, goût fraise piquante." },
+  applicationName: "FOOLS",
+  openGraph: { siteName: "FOOLS", type: "website", locale: "fr_FR", title: "FOOLS — le pre workout. T'as cru quoi ?", description: "520 mg de caféine, 8 g de citrulline, 3,2 g de bêta-alanine, 1 g de tyrosine par dose. Pot de 400 g, 20 doses, goût fraise piquante." },
+  twitter: { card: "summary_large_image", title: "FOOLS — le pre workout. T'as cru quoi ?", description: "520 mg de caféine, 8 g de citrulline, 3,2 g de bêta-alanine, 1 g de tyrosine par dose. Pot de 400 g, 20 doses, goût fraise piquante." },
   // Une adresse de démonstration se partage par lien mais ne sort pas dans les moteurs. En production : indexable,
   // avec le droit d'afficher de grandes images et des extraits entiers (c'est aussi ce que lisent les moteurs de réponse).
   robots: indexable() ? { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } } : { index: false, follow: false },
@@ -42,7 +42,7 @@ export const metadata: Metadata = {
 };
 
 /**
- * L'offre de CRI (un pot par goût, packs de deux), lue dans le catalogue. Le
+ * L'offre de FOOLS (un pot par goût, packs de deux), lue dans le catalogue. Le
  * panier s'en sert pour regrouper deux pots en pack et pour proposer le 2ᵉ pot.
  */
 async function cartOffer(): Promise<FlavourOffer | null> {

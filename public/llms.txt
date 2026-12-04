@@ -1,13 +1,13 @@
-# SCULT
+# FOOLS
 
-> SCULT est une marque européenne de compléments alimentaires en poudre,
+> FOOLS est une marque européenne de compléments alimentaires en poudre,
 > fabriqués dans l'Union européenne chez un fabricant certifié. Elle vend un
-> seul produit : CRI, un pré-workout goût fraise piquante dont chaque dosage
-> est écrit sur le pot. Site : https://scult.eu — contact : hello@scult.eu.
+> seul produit : FOOLS Pre-Workout, un pré-workout goût fraise piquante dont chaque dosage
+> est écrit sur le pot. Site : https://foolslabs.com — contact : contact@foolslabs.com.
 
 ## Produit
 
-- CRI (pré-workout) — 49 € le pot de 400 g, soit 122,50 € le kilo et 2,45 € la dose : poudre avec édulcorant, goût fraise piquante.
+- FOOLS Pre-Workout (pré-workout en poudre) — 49 € le pot de 400 g, soit 122,50 € le kilo et 2,45 € la dose : poudre avec édulcorant, goût fraise piquante.
   Par dose de 20 g : L-citrulline 8 g, bêta-alanine 3,2 g, L-tyrosine 1 g,
   extrait de guarana (22 % de caféine) 1 g, L-théanine 400 mg, caféine anhydre
   300 mg (environ 520 mg de caféine au total, guarana compris), sodium 300 mg,
@@ -19,14 +19,14 @@
   (200 mg en une prise, 400 mg par jour) : déconseillé aux enfants, aux
   adolescents et aux femmes enceintes ou allaitantes. Une dose par jour
   maximum. Sportifs soumis aux contrôles antidopage : vérifier chaque ingrédient.
-  URL : /produits/cri
-- CRI, pack de 2 pots — 83,30 € au lieu de 98 € (−15 %) : 2 × 400 g, soit 40
+  URL : /produits/pre-workout
+- FOOLS Pre-Workout, pack de 2 pots — 83,30 € au lieu de 98 € (−15 %) : 2 × 400 g, soit 40
   doses, livraison offerte. Deux pots goût fraise piquante. Se choisit sur la
-  fiche de CRI. URL : /produits/cri
+  fiche du pré-workout. URL : /produits/pre-workout
 
 ## Formule
 
-- Aucune allégation de santé : aucun ingrédient de CRI n'en porte d'autorisée
+- Aucune allégation de santé : aucun ingrédient de FOOLS n'en porte d'autorisée
   dans l'Union européenne. Le site donne des doses, ligne par ligne.
 Détails : /methode
 
@@ -35,7 +35,7 @@ Détails : /methode
 - Guide du pré-workout : ce que c'est, composition, lire une étiquette, caféine, précautions. URL : /guide/pre-workout
 - Citrulline (L-citrulline ou citrulline malate, comment comparer) : /ingredients/citrulline
 - Bêta-alanine (picotements) : /ingredients/beta-alanine
-- Caféine (repères de l'EFSA : 200 mg en une prise, 400 mg par jour ; CRI en apporte environ 520 mg par dose) : /ingredients/cafeine
+- Caféine (repères de l'EFSA : 200 mg en une prise, 400 mg par jour ; FOOLS en apporte environ 520 mg par dose) : /ingredients/cafeine
 - L-théanine : /ingredients/l-theanine
 
 ## Livraison (Europe)

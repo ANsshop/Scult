@@ -7,7 +7,7 @@
  *   npm run test:admin -- http://localhost:3002
  *
  * Il faut : la base LOCALE lancée et remplie (npm run db:local, db:migrate, db:seed -- --demo), le compte de test
- * (npm run db:admin -- demo@scult.eu "Démo" "bouffon-demo-2026"), les faux services (npm run mock:services), le site
+ * (npm run db:admin -- demo@foolslabs.com "Démo" "bouffon-demo-2026"), les faux services (npm run mock:services), le site
  * lancé sur cette base avec le .env.local qui vise ces faux services, et Google Chrome.
  * ⚠ Écrit et efface des commandes : refusé si la base n'est pas locale.
  */
@@ -39,16 +39,16 @@ for (const path of ["/admin", "/admin/commandes", "/admin/reglages"]) {
 }
 
 // 2. Le site lit la base
-const fiche = await (await fetch(base + "/produits/cri")).text();
+const fiche = await (await fetch(base + "/produits/pre-workout")).text();
 check("la fiche produit affiche le prix de la base (49 €)", /49\s?€/.test(fiche));
 
 // 3. Une commande arrive par le signal Stripe
-const stock0 = (await one("select stock from variants where sku = 'SCULT-CRI-690-FP'")).stock;
+const stock0 = (await one("select stock from variants where sku = 'FOOLS-PW-400-FP'")).stock;
 const uses0 = (await one("select uses_count from promo_codes where code = 'BOUFFON10'")).uses_count;
 const ref = "cs_test_e2e_" + Date.now();
 const session = {
   id: ref, object: "checkout.session", payment_status: "paid",
-  metadata: { lines: JSON.stringify([{ sku: "SCULT-CRI-690-FP-X2", quantity: 1 }, { sku: "SCULT-CRI-690-FP", quantity: 1 }]), shippingCents: "0", promoCode: "bouffon10" },
+  metadata: { lines: JSON.stringify([{ sku: "FOOLS-PW-400-FP-X2", quantity: 1 }, { sku: "FOOLS-PW-400-FP", quantity: 1 }]), shippingCents: "0", promoCode: "bouffon10" },
   customer_details: { email: "Test.E2E@Exemple.fr", name: "Test Bout en bout", address: { line1: "1 rue du Test", line2: null, postal_code: "75001", city: "Paris", country: "FR" } },
 };
 const payload = JSON.stringify({ id: "evt_e2e_" + Date.now(), object: "event", type: "checkout.session.completed", data: { object: session } });
@@ -62,24 +62,24 @@ check("la commande est écrite, payée", order?.status === "paid", order?.refere
 check("totaux : sous-total 132,30 €, remise 13,23 €, total 119,07 €", order.subtotal_cents === 13230 && order.discount_cents === 1323 && order.total_cents === 11907, `${order.subtotal_cents}/${order.discount_cents}/${order.total_cents}`);
 check("prix de revient figé : 3 pots × 14,50 €", order.cost_cents === 4350, String(order.cost_cents));
 check("e-mail du client en minuscules, client créé", order.email === "test.e2e@exemple.fr" && Boolean(order.customer_id));
-const stock1 = (await one("select stock from variants where sku = 'SCULT-CRI-690-FP'")).stock;
+const stock1 = (await one("select stock from variants where sku = 'FOOLS-PW-400-FP'")).stock;
 check("stock : 3 pots sortis (le pack puise dans le pot)", stock0 - stock1 === 3, `${stock0} → ${stock1}`);
 const mv = await one("select delta, stock_after, reason from stock_movements where order_id = $1", [order.id]);
 check("journal du stock : −3, motif commande", mv?.delta === -3 && mv.reason === "order" && mv.stock_after === stock1);
 check("code promo compté", (await one("select uses_count from promo_codes where code = 'BOUFFON10'")).uses_count === uses0 + 1);
-check("signal rejoué : accepté, pas de doublon", (await hook(sign())).status === 200 && (await one("select count(*)::int n from orders where external_ref = $1", [ref])).n === 1 && (await one("select stock from variants where sku = 'SCULT-CRI-690-FP'")).stock === stock1);
+check("signal rejoué : accepté, pas de doublon", (await hook(sign())).status === 200 && (await one("select count(*)::int n from orders where external_ref = $1", [ref])).n === 1 && (await one("select stock from variants where sku = 'FOOLS-PW-400-FP'")).stock === stock1);
 
 // 3 bis. Les e-mails de la commande
 let mails = await sent();
 const confirmation = mails.filter((m) => m.to === "test.e2e@exemple.fr" && m.subject.includes("confirmée"));
 check("confirmation envoyée au client, une seule fois malgré le signal rejoué", confirmation.length === 1, `${confirmation.length} e-mail(s)`);
-check("la confirmation porte la référence, le total et l'adresse", confirmation[0]?.subject.includes(order.reference) && confirmation[0].html.includes("119,07") && confirmation[0].text.includes("1 rue du Test") && confirmation[0].replyTo === "hello@scult.eu");
+check("la confirmation porte la référence, le total et l'adresse", confirmation[0]?.subject.includes(order.reference) && confirmation[0].html.includes("119,07") && confirmation[0].text.includes("1 rue du Test") && confirmation[0].replyTo === "contact@foolslabs.com");
 check("alerte « nouvelle commande » envoyée à la boutique", mails.some((m) => m.to === "boutique@exemple.fr" && m.subject.includes(order.reference)));
 check("l'envoi est noté dans l'historique de la commande", (await one("select count(*)::int n from order_events where order_id = $1 and type = 'email'", [order.id])).n === 1);
 
 // 4. Mesure d'audience
 const sid = "e2e-" + Date.now();
-await fetch(base + "/api/suivi", { method: "POST", headers: { "content-type": "application/json", "user-agent": "Mozilla/5.0 Test" }, body: JSON.stringify({ type: "product_view", sid, path: "/produits/cri", source: "instagram", device: "mobile" }) });
+await fetch(base + "/api/suivi", { method: "POST", headers: { "content-type": "application/json", "user-agent": "Mozilla/5.0 Test" }, body: JSON.stringify({ type: "product_view", sid, path: "/produits/pre-workout", source: "instagram", device: "mobile" }) });
 check("une fiche vue est notée", (await one("select count(*)::int n from events where session_id = $1", [sid])).n === 1);
 await fetch(base + "/api/suivi", { method: "POST", headers: { "content-type": "application/json", "user-agent": "Googlebot" }, body: JSON.stringify({ type: "visit", sid: sid + "-bot", path: "/" }) });
 check("un robot n'est pas compté", (await one("select count(*)::int n from events where session_id = $1", [sid + "-bot"])).n === 0);
@@ -88,12 +88,12 @@ check("un robot n'est pas compté", (await one("select count(*)::int n from even
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
 await page.goto(base + "/admin/connexion");
-await page.fill('input[name="email"]', "demo@scult.eu");
+await page.fill('input[name="email"]', "demo@foolslabs.com");
 await page.fill('input[name="password"]', "mauvais-mot-de-passe");
 await page.click('button[type="submit"]');
 await page.waitForURL(/erreur=/);
 check("mauvais mot de passe : refusé avec un message", (await page.textContent("body")).includes("incorrect"));
-await page.fill('input[name="email"]', "demo@scult.eu");
+await page.fill('input[name="email"]', "demo@foolslabs.com");
 await page.fill('input[name="password"]', "bouffon-demo-2026");
 await Promise.all([page.waitForURL((u) => u.pathname === "/admin"), page.click('button[type="submit"]')]);
 check("bon mot de passe : tableau de bord", (await page.textContent("h1")).toLowerCase().includes("tableau"));
@@ -121,31 +121,31 @@ const st = await status();
 check("remboursement du reste, stock remis → remboursée", st.status === "refunded" && st.refund_cents === 11907 && st.stock_returned);
 mails = await sent();
 check("avis de remboursement envoyé pour chaque remboursement consigné", mails.filter((m) => m.to === "test.e2e@exemple.fr" && m.subject.startsWith("Remboursement")).length === 2 && mails.some((m) => m.subject.includes("19,07")));
-check("le stock est revenu à sa valeur de départ", (await one("select stock from variants where sku = 'SCULT-CRI-690-FP'")).stock === stock0);
+check("le stock est revenu à sa valeur de départ", (await one("select stock from variants where sku = 'FOOLS-PW-400-FP'")).stock === stock0);
 
 // Annulation d'une commande en attente, avec retour en stock
 // Elle est créée pour ce test (un pot, par le signal Stripe) : les commandes de démonstration « payées » ne sont pas inépuisables.
 const refAnnul = "cs_test_e2e_annul_" + Date.now();
-const payloadAnnul = JSON.stringify({ id: "evt_e2e_annul_" + Date.now(), object: "event", type: "checkout.session.completed", data: { object: { ...session, id: refAnnul, metadata: { lines: JSON.stringify([{ sku: "SCULT-CRI-690-FP", quantity: 1 }]), shippingCents: "590" } } } });
+const payloadAnnul = JSON.stringify({ id: "evt_e2e_annul_" + Date.now(), object: "event", type: "checkout.session.completed", data: { object: { ...session, id: refAnnul, metadata: { lines: JSON.stringify([{ sku: "FOOLS-PW-400-FP", quantity: 1 }]), shippingCents: "590" } } } });
 await fetch(base + "/api/stripe/webhook", { method: "POST", body: payloadAnnul, headers: { "stripe-signature": Stripe.webhooks.generateTestHeaderString({ payload: payloadAnnul, secret: env.STRIPE_WEBHOOK_SECRET }), "content-type": "application/json" } });
 const waitingOrder = await one("select o.id, (select sum(units)::int from order_lines l where l.order_id = o.id) as units from orders o where external_ref = $1", [refAnnul]);
-const sBefore = (await one("select stock from variants where sku = 'SCULT-CRI-690-FP'")).stock;
+const sBefore = (await one("select stock from variants where sku = 'FOOLS-PW-400-FP'")).stock;
 await page.goto(`${base}/admin/commandes/${waitingOrder.id}`);
 await page.locator('summary:has-text("Annuler la commande")').click();
 await Promise.all([page.waitForURL(/ok=/), page.locator('button:has-text("Confirmer l\'annulation")').click()]);
-check("annulation : commande annulée, stock remis", (await one("select status from orders where id = $1", [waitingOrder.id])).status === "cancelled" && (await one("select stock from variants where sku = 'SCULT-CRI-690-FP'")).stock === sBefore + waitingOrder.units);
+check("annulation : commande annulée, stock remis", (await one("select status from orders where id = $1", [waitingOrder.id])).status === "cancelled" && (await one("select stock from variants where sku = 'FOOLS-PW-400-FP'")).stock === sBefore + waitingOrder.units);
 // Une commande annulée ne repart pas : l'action est refusée même si on la force
 const forced = await page.evaluate(async (id) => { const f = new FormData(); f.set("id", id); return id; }, waitingOrder.id);
 check("la commande annulée n'offre plus d'étape suivante", (await page.locator('button:has-text("Je prépare ce colis")').count()) === 0 && Boolean(forced));
 
 // Stock : un réassort
 const product = await one("select id from products where slug = 'cri'");
-const sRe = (await one("select stock from variants where sku = 'SCULT-CRI-690-FP'")).stock;
+const sRe = (await one("select stock from variants where sku = 'FOOLS-PW-400-FP'")).stock;
 await page.goto(`${base}/admin/produits/${product.id}`);
 await page.locator('input[name="quantity"]').fill("120");
 await page.locator('input[name="note"]').fill("Lot e2e");
 await Promise.all([page.waitForURL(/ok=/), page.locator('button:has-text("Valider")').click()]);
-check("réassort de 120 : stock +120, journal écrit", (await one("select stock from variants where sku = 'SCULT-CRI-690-FP'")).stock === sRe + 120 && (await one("select delta, reason from stock_movements order by id desc limit 1")).reason === "restock");
+check("réassort de 120 : stock +120, journal écrit", (await one("select stock from variants where sku = 'FOOLS-PW-400-FP'")).stock === sRe + 120 && (await one("select delta, reason from stock_movements order by id desc limit 1")).reason === "restock");
 
 // Prix : changé dans l'admin, visible sur le site
 const setPrice = async (value) => {
@@ -154,13 +154,13 @@ const setPrice = async (value) => {
   await form.locator('input[name="price"]').fill(value);
   await Promise.all([page.waitForURL(/ok=/), form.locator('button:has-text("Enregistrer")').click()]);
 };
-const siteShows = async (text) => { for (let i = 0; i < 10; i++) { if ((await (await fetch(base + "/produits/cri", { cache: "no-store" })).text()).includes(text)) return i; await new Promise((r) => setTimeout(r, 500)); } return -1; };
+const siteShows = async (text) => { for (let i = 0; i < 10; i++) { if ((await (await fetch(base + "/produits/pre-workout", { cache: "no-store" })).text()).includes(text)) return i; await new Promise((r) => setTimeout(r, 500)); } return -1; };
 await setPrice("51,90");
-check("prix enregistré en base (51,90 €)", (await one("select price_cents from variants where sku = 'SCULT-CRI-690-FP'")).price_cents === 5190);
+check("prix enregistré en base (51,90 €)", (await one("select price_cents from variants where sku = 'FOOLS-PW-400-FP'")).price_cents === 5190);
 const tries = await siteShows("51,90");
 check("le nouveau prix (51,90 €) est sur la fiche du site", tries >= 0, tries >= 0 ? `au ${tries + 1}ᵉ chargement` : "toujours l'ancien après 5 s");
 await setPrice("49");
-check("prix remis à 49 €", (await one("select price_cents from variants where sku = 'SCULT-CRI-690-FP'")).price_cents === 4900 && (await siteShows("49\u00a0€")) >= 0);
+check("prix remis à 49 €", (await one("select price_cents from variants where sku = 'FOOLS-PW-400-FP'")).price_cents === 4900 && (await siteShows("49\u00a0€")) >= 0);
 
 // Code promo : création, doublon refusé
 await page.goto(base + "/admin/promos/nouveau");
@@ -177,7 +177,7 @@ check("code promo en double : refusé", (await one("select count(*)::int n from 
 
 // Sendcloud : étiquette, PDF, annulation, suivi automatique
 const ref2 = "cs_test_e2e_sc_" + Date.now();
-const payload2 = JSON.stringify({ id: "evt_e2e_sc_" + Date.now(), object: "event", type: "checkout.session.completed", data: { object: { ...session, id: ref2, metadata: { lines: JSON.stringify([{ sku: "SCULT-CRI-690-FP", quantity: 1 }]), shippingCents: "590", promoCode: "" }, customer_details: { ...session.customer_details, email: "colis.e2e@exemple.fr", address: { ...session.customer_details.address, line1: "12 bis rue des Lilas" } } } } });
+const payload2 = JSON.stringify({ id: "evt_e2e_sc_" + Date.now(), object: "event", type: "checkout.session.completed", data: { object: { ...session, id: ref2, metadata: { lines: JSON.stringify([{ sku: "FOOLS-PW-400-FP", quantity: 1 }]), shippingCents: "590", promoCode: "" }, customer_details: { ...session.customer_details, email: "colis.e2e@exemple.fr", address: { ...session.customer_details.address, line1: "12 bis rue des Lilas" } } } } });
 await fetch(base + "/api/stripe/webhook", { method: "POST", body: payload2, headers: { "stripe-signature": Stripe.webhooks.generateTestHeaderString({ payload: payload2, secret: env.STRIPE_WEBHOOK_SECRET }), "content-type": "application/json" } });
 const o2 = await one("select id, reference from orders where external_ref = $1", [ref2]);
 const row2 = async () => one("select status, sendcloud_parcel_id, tracking_number, tracking_url, sendcloud_status from orders where id = $1", [o2.id]);
@@ -191,7 +191,7 @@ await makeLabel();
 let r2 = await row2();
 check("étiquette créée : colis noté, suivi reçu, commande en préparation", Boolean(r2.sendcloud_parcel_id) && /^6A/.test(r2.tracking_number ?? "") && r2.status === "preparing", JSON.stringify(r2));
 const shipped = (await (await fetch(MOCK + "/_shipments")).json()).at(-1);
-check("envoyée à Sendcloud avec la marque et l'adresse de SCULT", shipped.brand_id === 111 && shipped.from_address.sender_address_id === 222 && shipped.order_number === o2.reference);
+check("envoyée à Sendcloud avec la marque et l'adresse de FOOLS", shipped.brand_id === 111 && shipped.from_address.sender_address_id === 222 && shipped.order_number === o2.reference);
 check("adresse découpée : numéro « 12 bis », voie « rue des Lilas »", shipped.to_address.house_number === "12 bis" && shipped.to_address.address_line_1 === "rue des Lilas" && shipped.to_address.email === "colis.e2e@exemple.fr");
 check("mode d'envoi et poids transmis", shipped.ship_with.properties.shipping_option_code === "colissimo:home" && shipped.ship_with.properties.contract_id === 4242 && shipped.parcels[0].weight.value === "0.930");
 const pdf = await page.request.get(`${base}/admin/etiquette/${o2.id}`);
@@ -232,12 +232,12 @@ await launch(false);
 const visitorCtx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
 await visitorCtx.addInitScript(() => { try { sessionStorage.setItem("scult_source", "tiktok"); } catch {} });
 const visitor = await visitorCtx.newPage();
-await visitor.goto(base + "/produits/cri?intro=0");
+await visitor.goto(base + "/produits/pre-workout?intro=0");
 const closed = await visitor.textContent("main");
 check("boutique fermée : la fiche annonce la sortie et ne vend pas", closed.includes("Sortie · janvier 2027") && (await visitor.locator('main button:has-text("Ajouter")').count()) === 0);
 check("boutique fermée : le produit n'est pas annoncé en stock aux moteurs", (await visitor.content()).includes("schema.org/OutOfStock"));
 const join = async (email, trap = "") => {
-  await visitor.goto(base + "/produits/cri?intro=0");
+  await visitor.goto(base + "/produits/pre-workout?intro=0");
   await visitor.fill("#liste-email", email);
   if (trap) await visitor.evaluate((v) => { document.querySelector('input[name="site"]').value = v; }, trap);
   await visitor.click('#liste button[type="submit"]');
@@ -252,7 +252,7 @@ check("même adresse une seconde fois : pas d'erreur, pas de doublon", (await jo
 check("robot (champ piège rempli) : rien n'est enregistré", (await join("robot@liste.test", "http://spam")).includes("Tu es sur la liste") && !(await one("select 1 as x from waitlist where email = 'robot@liste.test'")));
 const listMails = (await sent()).slice(sentBefore).filter((m) => [].concat(m.to).includes("premier@liste.test"));
 check("un seul e-mail de confirmation, à l'inscrit", listMails.length === 1 && /liste/i.test(listMails[0].subject), `${listMails.length} e-mail(s)`);
-await visitor.evaluate(() => localStorage.setItem("scult.cart.v1", JSON.stringify([{ sku: "SCULT-CRI-690-FP", slug: "cri", name: "CRI", priceCents: 4900, image: null, quantity: 1 }])));
+await visitor.evaluate(() => localStorage.setItem("scult.cart.v1", JSON.stringify([{ sku: "FOOLS-PW-400-FP", slug: "cri", name: "FOOLS Pre-Workout", priceCents: 4900, image: null, quantity: 1 }])));
 await visitor.goto(base + "/checkout");
 await visitor.click('button:has-text("Payer avec Stripe")');
 await visitor.waitForSelector('[role="alert"]:not(:empty)');
@@ -264,7 +264,7 @@ check("admin : la liste montre l'inscrit et sa provenance", liste.includes("prem
 const csv = await page.request.get(base + "/admin/liste-attente-csv");
 check("admin : export CSV de la liste, fermé sans session", csv.status() === 200 && (await csv.text()).includes("premier@liste.test") && (await fetch(base + "/admin/liste-attente-csv")).status === 401);
 await launch(true);
-await visitor.goto(base + "/produits/cri?intro=0");
+await visitor.goto(base + "/produits/pre-workout?intro=0");
 check("boutique ouverte : le bouton d'achat revient", (await visitor.locator('main button:has-text("Ajouter"):visible').count()) > 0 && (await visitor.locator("#liste").count()) === 0);
 await visitorCtx.close();
 await db.query("delete from waitlist where email like '%@liste.test'");
@@ -355,7 +355,7 @@ await db.query("delete from email_optouts where email like '%@camp.test'");
 
 // Code promo sur la page de commande : la raison du refus, puis la remise
 const shop = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
-await shop.goto(base + "/produits/cri?intro=0");
+await shop.goto(base + "/produits/pre-workout?intro=0");
 await shop.locator('button:has-text("Ajouter"):visible').first().click();
 await shop.waitForTimeout(1200);
 await shop.goto(base + "/checkout");
@@ -389,7 +389,7 @@ for (let i = 0; i < 7; i++) {
 check("7ᵉ essai raté depuis la même adresse : bloqué", last.includes("Trop d'essais"));
 const legit = await (await browser.newContext()).newPage();
 await legit.goto(base + "/admin/connexion");
-await legit.fill('input[name="email"]', "demo@scult.eu");
+await legit.fill('input[name="email"]', "demo@foolslabs.com");
 await legit.fill('input[name="password"]', "bouffon-demo-2026");
 await Promise.all([legit.waitForURL((u) => u.pathname === "/admin"), legit.click('button[type="submit"]')]);
 check("le vrai compte, depuis une autre adresse, entre toujours", true);
@@ -400,7 +400,7 @@ await browser.close();
 await db.query("delete from orders where external_ref = $1", [ref]);
 await db.query("delete from orders where external_ref = $1", [ref2]);
 await db.query("delete from customers where email = 'colis.e2e@exemple.fr'");
-await db.query("update variants set stock = stock + 1 where sku = 'SCULT-CRI-690-FP'"); // le pot de la commande de test Sendcloud
+await db.query("update variants set stock = stock + 1 where sku = 'FOOLS-PW-400-FP'"); // le pot de la commande de test Sendcloud
 await db.query("delete from customers where email = 'test.e2e@exemple.fr'");
 await db.query("delete from promo_codes where code = $1", [code]);
 await db.query("delete from events where session_id like 'e2e-%'");

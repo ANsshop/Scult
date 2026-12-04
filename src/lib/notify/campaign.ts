@@ -13,9 +13,9 @@ import { button, esc, layout, p, type Mail } from "./templates";
 export type CampaignContent = { subject: string; preheader: string; title: string; body: string; cta_label: string; cta_url: string; ref: string; audience: "waitlist" | "customers" | "all" };
 
 const REASON = {
-  waitlist: "Tu reçois cet e-mail parce que tu as demandé à être prévenu de la sortie sur le site de SCULT.",
-  customers: "Tu reçois cet e-mail parce que tu as commandé chez SCULT.",
-  all: "Tu reçois cet e-mail parce que tu as commandé chez SCULT ou demandé à être prévenu de la sortie.",
+  waitlist: "Tu reçois cet e-mail parce que tu as demandé à être prévenu de la sortie sur le site de FOOLS.",
+  customers: "Tu reçois cet e-mail parce que tu as commandé chez FOOLS.",
+  all: "Tu reçois cet e-mail parce que tu as commandé chez FOOLS ou demandé à être prévenu de la sortie.",
 };
 
 const bold = (escaped: string) => escaped.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
@@ -36,11 +36,11 @@ export function tracked(url: string, ref: string): string {
 export function campaignEmail(c: CampaignContent, site: string, unsubscribeUrl: string): Mail {
   const link = c.cta_url ? tracked(c.cta_url, c.ref) : "";
   const parts = paragraphs(c.body);
-  const footer = `${REASON[c.audience]}<br><a href="${unsubscribeUrl}" style="color:#070707;">Ne plus recevoir d'e-mails de SCULT</a><br>SCULT · <a href="${site}" style="color:#070707;">${site.replace(/^https?:\/\//, "")}</a>`;
+  const footer = `${REASON[c.audience]}<br><a href="${unsubscribeUrl}" style="color:#070707;">Ne plus recevoir d'e-mails de FOOLS</a><br>FOOLS · <a href="${site}" style="color:#070707;">${site.replace(/^https?:\/\//, "")}</a>`;
   const html = layout(site, c.preheader || parts[0]?.replace(/\*\*/g, "").slice(0, 140) || c.title, esc(c.title),
     parts.map((t) => p(bold(esc(t)).replace(/\n/g, "<br>"))).join("\n") + (link && c.cta_label ? "\n" + button(link, esc(c.cta_label)) : ""), footer);
   const text = [c.title, "", ...parts.flatMap((t) => [t.replace(/\*\*/g, ""), ""]), link && c.cta_label ? `${c.cta_label} : ${link}\n` : null,
-    "—", REASON[c.audience], `Ne plus recevoir d'e-mails de SCULT : ${unsubscribeUrl}`, `SCULT · ${site}`].filter((l) => l !== null).join("\n");
+    "—", REASON[c.audience], `Ne plus recevoir d'e-mails de FOOLS : ${unsubscribeUrl}`, `FOOLS · ${site}`].filter((l) => l !== null).join("\n");
   return { subject: c.subject, html, text };
 }
 

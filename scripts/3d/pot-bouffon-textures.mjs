@@ -120,6 +120,7 @@ function grain(w, h, seed, blur) {
 // ---------------------------------------------------------------------------
 const FORMULE = JSON.parse(readFileSync(path.join(ROOT, "src/lib/content/cri-formule.json"), "utf8"));
 const FONT = (() => { const b = readFileSync(path.join(ROOT, "scripts/3d/polices/barlow-condensed-latin-500-normal.woff")); return opentype.parse(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)); })();
+const FONT_GRAS = (() => { const b = readFileSync(path.join(ROOT, "scripts/3d/polices/barlow-condensed-latin-800-normal.woff")); return opentype.parse(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)); })();
 /** « 3 200 mg » → « 3,2 G » ; « 520 mg » → « 520 MG ». */
 const shortDose = (q) => {
   const m = q.replace(/\s/g, "").match(/^([\d,]+)(mg|g)$/i);
@@ -134,10 +135,12 @@ const actif = (nom) => FORMULE.actifs.find((a) => a.nom === nom)?.quantite ?? ""
 const CALLOUTS = [
   { photo: "CITRULLINE 8 G", texte: `CITRULLINE ${shortDose(actif("L-citrulline"))}`, x0: 1242, x1: 1679, top: 647, h: 79, pente: -0.057 },
   { photo: "BÊTA-ALANINE 4 G", texte: `BÊTA-ALANINE ${shortDose(actif("Bêta-alanine"))}`, x0: 2351, x1: 2873, top: 637, h: 80, pente: 0.0466 },
-  { photo: "CAFÉINE 150 MG", texte: `CAFÉINE ${shortDose(FORMULE.cafeineTotale)}`, x0: 2398, x1: 2874, top: 1055, h: 81, pente: 0.0587 },
+  // Le total de caféine, mis en évidence (demandé le 2026-12-04) : cartouche plus haut, plein, en rose, texte noir en gras
+  { photo: "CAFÉINE 150 MG", texte: `CAFÉINE ${shortDose(FORMULE.cafeineTotale)}`, x0: 2328, x1: 2818, top: 1037, h: 112, pente: 0.0587, plein: true },
 ];
 /** Le texte en tracés (pas de police à installer), centré en (0, 0), à la taille qui tient dans `max`. */
-function textPath(text, size, max, tracking = 0.055) {
+function textPath(text, size, max, tracking = 0.055, font = FONT) {
+  const FONT = font; // la police de ce texte (le nom masque, exprès, la police par défaut)
   const width = (sz) => [...text].reduce((w, ch) => w + (FONT.charToGlyph(ch).advanceWidth / FONT.unitsPerEm) * sz + tracking * sz, -tracking * sz);
   const sz = Math.min(size, (size * max) / width(size));
   let x = -width(sz) / 2, d = "";
@@ -155,6 +158,161 @@ function textPath(text, size, max, tracking = 0.055) {
   }
   return d;
 }
+// ---------------------------------------------------------------------------
+// 0 bis. Le nom de la marque sur la face
+// ---------------------------------------------------------------------------
+// La photo d'origine porte « SCULT ». La marque s'appelle FOOLS depuis le 2026-12-04 : le mot est effacé de la
+// texture et recomposé à la même place, dans le même film rose (les pixels du film de la photo, prolongés là où
+// l'ancien mot n'en avait pas), en Barlow Condensed Black Italic. Le bonnet du bouffon, qui passait devant le
+// bas des lettres, repasse devant.
+const MARQUE = { photo: "SCULT", texte: "FOOLS" };
+const FONT_MARQUE = (() => { const b = readFileSync(path.join(ROOT, "scripts/3d/polices/barlow-condensed-latin-900-italic.woff")); return opentype.parse(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)); })();
+// Le mot relevé sur wrap.jpg : de x0 à x1 ; son haut et sa ligne de pied, à gauche puis à droite (il s'amenuise
+// un peu vers la droite, comme sur la photo déroulée) ; et la zone où l'on travaille.
+const MOT = { x0: 1557, x1: 2632, top: [75, 87], bas: [441, 417], zone: [1532, 2640, 52, 468] };
+
+/** Le masque à plat du nouveau mot (niveaux de gris, w × h), les lettres remplissant toute la largeur et toute la hauteur de capitale. */
+async function wordMask(text, w, h) {
+  const sz = 1000;
+  let x = 0, d = "", xmin = Infinity, xmax = -Infinity;
+  const n = (v) => v.toFixed(2);
+  for (const ch of text) {
+    const g = FONT_MARQUE.charToGlyph(ch);
+    const gp = g.getPath(x, 0, sz);
+    const bb = gp.getBoundingBox();
+    xmin = Math.min(xmin, bb.x1); xmax = Math.max(xmax, bb.x2);
+    for (const c of gp.commands) {
+      if (c.type === "M" || c.type === "L") d += `${c.type}${n(c.x)} ${n(c.y)}`;
+      else if (c.type === "Q") d += `Q${n(c.x1)} ${n(c.y1)} ${n(c.x)} ${n(c.y)}`;
+      else if (c.type === "C") d += `C${n(c.x1)} ${n(c.y1)} ${n(c.x2)} ${n(c.y2)} ${n(c.x)} ${n(c.y)}`;
+      else if (c.type === "Z") d += "Z";
+    }
+    x += (g.advanceWidth / FONT_MARQUE.unitsPerEm) * sz * 0.985; // lettres un rien resserrées, comme le mot d'origine
+  }
+  const cap = FONT_MARQUE.charToGlyph("L").getPath(0, 0, sz).getBoundingBox(); // la hauteur de capitale : y de -cap à 0
+  const sx = w / (xmax - xmin), sy = h / (cap.y2 - cap.y1);
+  console.log(`  nom : « ${MARQUE.photo} » → « ${text} » (lettres ${sx > sy ? "élargies" : "resserrées"} de ${Math.round(Math.abs(sx / sy - 1) * 100)} %)`);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="100%" height="100%" fill="black"/><path transform="translate(${-xmin * sx} ${-cap.y1 * sy}) scale(${sx} ${sy})" d="${d}" fill="white"/></svg>`;
+  const { data } = await sharp(Buffer.from(svg)).greyscale().raw().toBuffer({ resolveWithObject: true });
+  return data;
+}
+
+/** Remplace le mot de la photo par celui de la marque, dans la texture brute `out` (RVB, TW × TH). `noise` : le grain du noir. */
+async function wordmark(out, noise) {
+  if (MARQUE.texte === MARQUE.photo) return;
+  const [zx0, zx1, zy0, zy1] = MOT.zone;
+  const ZW = zx1 - zx0, ZH = zy1 - zy0;
+  const at = (x, y) => (y * TW + x) * 3;
+  const pk = (x, y) => { const o = at(x, y); return pinkness(out[o], out[o + 1], out[o + 2]); };
+  const lum = (x, y) => { const o = at(x, y); return lumOf(out[o], out[o + 1], out[o + 2]); };
+  // a) Le bonnet : ce qui n'est ni rose ni noir, rendu plein (ouverture puis fermeture), et rattaché au bas de la zone
+  let hat = new Uint8Array(ZW * ZH);
+  for (let j = 0; j < ZH; j++) for (let i = 0; i < ZW; i++) hat[j * ZW + i] = pk(zx0 + i, zy0 + j) < 0.2 && lum(zx0 + i, zy0 + j) > 36 ? 1 : 0;
+  const morph = (m, r, grow) => {
+    const o = new Uint8Array(m.length);
+    for (let j = 0; j < ZH; j++) for (let i = 0; i < ZW; i++) {
+      let v = grow ? 0 : 1;
+      for (let dj = -r; dj <= r && v !== (grow ? 1 : 0); dj++) for (let di = -r; di <= r; di++) {
+        if (di * di + dj * dj > r * r) continue;
+        const ii = i + di, jj = j + dj;
+        const s = ii < 0 || jj < 0 || ii >= ZW || jj >= ZH ? 0 : m[jj * ZW + ii];
+        if (grow ? s : !s) { v = grow ? 1 : 0; break; }
+      }
+      o[j * ZW + i] = v;
+    }
+    return o;
+  };
+  hat = morph(morph(hat, 2, false), 2, true);   // retire les grains isolés
+  hat = morph(morph(hat, 9, true), 9, false);   // bouche les trous sombres du bonnet
+  // on ne garde que ce qui touche le bas de la zone (le bonnet monte du bas)
+  const keep = new Uint8Array(ZW * ZH), stack = [];
+  for (let i = 0; i < ZW; i++) if (hat[(ZH - 1) * ZW + i]) { keep[(ZH - 1) * ZW + i] = 1; stack.push((ZH - 1) * ZW + i); }
+  while (stack.length) {
+    const q = stack.pop(), qi = q % ZW, qj = (q - qi) / ZW;
+    for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const ii = qi + di, jj = qj + dj;
+      if (ii < 0 || jj < 0 || ii >= ZW || jj >= ZH) continue;
+      const k = jj * ZW + ii;
+      if (hat[k] && !keep[k]) { keep[k] = 1; stack.push(k); }
+    }
+  }
+  // b) Le film rose, prolongé sur toute la zone : hors des anciennes lettres, chaque point reprend le film de la
+  //    lettre la plus proche, vu en miroir par rapport à son bord — le froissé continue sans couture ni traînée.
+  let P = new Uint8Array(ZW * ZH);
+  for (let j = 0; j < ZH; j++) for (let i = 0; i < ZW; i++) P[j * ZW + i] = pk(zx0 + i, zy0 + j) > 0.85 && !keep[j * ZW + i] ? 1 : 0;
+  P = morph(P, 3, false); // on se tient à 3 px du bord des lettres : pas de frange sombre dans le film
+  const FAR = 1e9, nx = new Int32Array(ZW * ZH).fill(FAR), ny = new Int32Array(ZW * ZH).fill(FAR);
+  for (let j = 0; j < ZH; j++) for (let i = 0; i < ZW; i++) if (P[j * ZW + i]) { nx[j * ZW + i] = i; ny[j * ZW + i] = j; }
+  const d2 = (k, i, j) => (nx[k] === FAR ? Infinity : (nx[k] - i) ** 2 + (ny[k] - j) ** 2);
+  const relax = (i, j, di, dj) => {
+    const ii = i + di, jj = j + dj;
+    if (ii < 0 || jj < 0 || ii >= ZW || jj >= ZH) return;
+    const k = j * ZW + i, q = jj * ZW + ii;
+    if (nx[q] !== FAR && (nx[q] - i) ** 2 + (ny[q] - j) ** 2 < d2(k, i, j)) { nx[k] = nx[q]; ny[k] = ny[q]; }
+  };
+  for (let pass = 0; pass < 2; pass++) {
+    for (let j = 0; j < ZH; j++) { for (let i = 0; i < ZW; i++) { relax(i, j, -1, 0); relax(i, j, 0, -1); relax(i, j, -1, -1); relax(i, j, 1, -1); } for (let i = ZW - 1; i >= 0; i--) relax(i, j, 1, 0); }
+    for (let j = ZH - 1; j >= 0; j--) { for (let i = ZW - 1; i >= 0; i--) { relax(i, j, 1, 0); relax(i, j, 0, 1); relax(i, j, 1, 1); relax(i, j, -1, 1); } for (let i = 0; i < ZW; i++) relax(i, j, -1, 0); }
+  }
+  const foil = new Float32Array(ZW * ZH * 3);
+  for (let j = 0; j < ZH; j++) for (let i = 0; i < ZW; i++) {
+    const k = j * ZW + i;
+    let si = i, sj = j;
+    if (!P[k]) {
+      const bi = nx[k], bj = ny[k];
+      si = bi; sj = bj;
+      for (const t of [1, 0.75, 0.5, 0.25]) { // le miroir entier si la lettre est assez large, sinon moins loin
+        const ti = Math.round(bi + (bi - i) * t), tj = Math.round(bj + (bj - j) * t);
+        if (ti >= 0 && tj >= 0 && ti < ZW && tj < ZH && P[tj * ZW + ti]) { si = ti; sj = tj; break; }
+      }
+    }
+    const o = at(zx0 + si, zy0 + sj);
+    for (let ch = 0; ch < 3; ch++) foil[k * 3 + ch] = out[o + ch];
+  }
+  // c) Le nouveau mot, déroulé comme l'ancien
+  const MW = 1200, MH = 400;
+  const mask = await wordMask(MARQUE.texte, MW, MH);
+  const cover = (x, y) => {
+    const u = (x - MOT.x0) / (MOT.x1 - MOT.x0);
+    if (u < 0 || u > 1) return 0;
+    const yt = MOT.top[0] + (MOT.top[1] - MOT.top[0]) * u, yb = MOT.bas[0] + (MOT.bas[1] - MOT.bas[0]) * u;
+    const v = (y - yt) / (yb - yt);
+    if (v < -0.06 || v > 1.06) return 0;
+    const fx = clamp(u * (MW - 1), 0, MW - 1), fy = v * (MH - 1);
+    if (fy < 0 || fy > MH - 1) return 0;
+    const x0 = Math.floor(fx), y0 = Math.floor(fy), x1 = Math.min(MW - 1, x0 + 1), y1 = Math.min(MH - 1, y0 + 1), ax = fx - x0, ay = fy - y0;
+    return ((mask[y0 * MW + x0] * (1 - ax) + mask[y0 * MW + x1] * ax) * (1 - ay) + (mask[y1 * MW + x0] * (1 - ax) + mask[y1 * MW + x1] * ax) * ay) / 255;
+  };
+  // d) Assemblage : l'ancien mot effacé (avec sa frange), le nouveau posé, le bonnet par-dessus
+  //    L'ancien mot : son rose, élargi puis refermé (les reflets blancs du film, au cœur des lettres, ne sont pas « roses »).
+  const erase = new Uint8Array(ZW * ZH);
+  for (let j = 0; j < ZH; j++) for (let i = 0; i < ZW; i++) erase[j * ZW + i] = pk(zx0 + i, zy0 + j) > 0.04 ? 1 : 0;
+  const wide = morph(morph(erase, 16, true), 5, false);
+  //    Le noir qui le remplace : le vrai noir de l'étiquette, pris à côté du mot (un carré sans tiret), répété en miroir.
+  //    Un aplat calculé se voyait : plus sombre et plus lisse que le carton de la photo.
+  const PATCH = { x: 2664, y: 74, w: 200, h: 140 };
+  const patch = Buffer.alloc(PATCH.w * PATCH.h * 3);
+  for (let j = 0; j < PATCH.h; j++) for (let i = 0; i < PATCH.w; i++) for (let ch = 0; ch < 3; ch++) patch[(j * PATCH.w + i) * 3 + ch] = out[at(PATCH.x + i, PATCH.y + j) + ch];
+  const mirror = (v, n) => { const k = ((v % (2 * n)) + 2 * n) % (2 * n); return k < n ? k : 2 * n - 1 - k; };
+  void noise;
+  //    … ramené au niveau du noir qui entoure le mot, à gauche et à droite (la photo n'est pas éclairée pareil des deux côtés)
+  const meanLum = (test) => { let sum = 0, cnt = 0; for (let j = 0; j < ZH; j += 2) for (let i = 0; i < ZW; i += 2) if (test(i) && !wide[j * ZW + i] && !keep[j * ZW + i] && pk(zx0 + i, zy0 + j) < 0.02) { sum += lum(zx0 + i, zy0 + j); cnt++; } return cnt ? sum / cnt : BLACK; };
+  let pl = 0; for (let q = 0; q < patch.length; q += 3) pl += lumOf(patch[q], patch[q + 1], patch[q + 2]); pl /= patch.length / 3;
+  const offL = meanLum((i) => i < ZW / 2) - pl, offR = meanLum((i) => i >= ZW / 2) - pl;
+  console.log(`  noir autour du mot : ${(pl + offL).toFixed(1)} à gauche, ${(pl + offR).toFixed(1)} à droite (carré de reprise : ${pl.toFixed(1)})`);
+  for (let j = 0; j < ZH; j++) for (let i = 0; i < ZW; i++) {
+    const k = j * ZW + i;
+    if (keep[k]) continue;
+    const x = zx0 + i, y = zy0 + j, o = at(x, y);
+    const m = cover(x, y);
+    const po = (mirror(y, PATCH.h) * PATCH.w + mirror(x, PATCH.w)) * 3;
+    for (let ch = 0; ch < 3; ch++) {
+      const base = wide[k] ? patch[po + ch] + offL + ((offR - offL) * i) / ZW : out[o + ch];
+      out[o + ch] = Math.round(clamp(base * (1 - m) + foil[k * 3 + ch] * m, 0, 255));
+    }
+  }
+}
+
 /** Le calque des cartouches à redessiner (PNG transparent de la taille de la texture), ou null si la photo dit vrai. */
 async function calloutLayer() {
   const todo = CALLOUTS.filter((c) => c.texte !== c.photo);
@@ -162,13 +320,20 @@ async function calloutLayer() {
   const shapes = todo.map((c) => {
     const w = c.x1 - c.x0, cx = (c.x0 + c.x1) / 2, cy = c.top + c.h / 2, deg = (Math.atan(c.pente) * 180) / Math.PI;
     console.log(`  cartouche : « ${c.photo} » → « ${c.texte} »`);
+    if (c.plein) return `<g transform="translate(${cx} ${cy}) skewY(${deg.toFixed(3)})">
+      <rect x="${-w / 2 - 3}" y="${-c.h / 2 - 3}" width="${w + 6}" height="${c.h + 6}" rx="16" fill="rgb(${BLACK},${BLACK},${BLACK})"/>
+      <rect x="${-w / 2 + 2}" y="${-c.h / 2 + 2}" width="${w - 4}" height="${c.h - 4}" rx="14" fill="url(#film)"/>
+      <path d="${textPath(c.texte, 80, w - 56, 0.045, FONT_GRAS)}" fill="rgb(14,14,14)"/>
+    </g>`;
     return `<g transform="translate(${cx} ${cy}) skewY(${deg.toFixed(3)})">
       <rect x="${-w / 2 - 3}" y="${-c.h / 2 - 3}" width="${w + 6}" height="${c.h + 6}" rx="13" fill="rgb(${BLACK},${BLACK},${BLACK})"/>
       <rect x="${-w / 2 + 2.5}" y="${-c.h / 2 + 2.5}" width="${w - 5}" height="${c.h - 5}" rx="11" fill="rgb(${BLACK + 3},${BLACK + 3},${BLACK + 3})" stroke="rgb(206,206,206)" stroke-width="4.5"/>
       <path d="${textPath(c.texte, 57, w - 50)}" fill="rgb(222,222,222)"/>
     </g>`;
   });
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${TW}" height="${TH}">${shapes.join("")}</svg>`;
+  // Le rose du film, avec le reflet qui le traverse (les cartes « métal » de la visionneuse le font briller ensuite)
+  const film = `<defs><linearGradient id="film" x1="0" y1="0" x2="1" y2="0.35"><stop offset="0" stop-color="rgb(176,16,84)"/><stop offset="0.38" stop-color="rgb(214,30,112)"/><stop offset="0.5" stop-color="rgb(238,70,150)"/><stop offset="0.62" stop-color="rgb(206,24,104)"/><stop offset="1" stop-color="rgb(170,14,80)"/></linearGradient></defs>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${TW}" height="${TH}">${film}${shapes.join("")}</svg>`;
   // Un rien de flou : le reste de la face est une photo, pas un tracé
   return sharp(Buffer.from(svg)).blur(0.8).png().toBuffer();
 }
@@ -325,6 +490,7 @@ async function wrap() {
     }
   }
   const file = path.join(OUT, "wrap.jpg");
+  await wordmark(out, noise);
   const layer = await calloutLayer();
   await sharp(out, { raw: { width: TW, height: TH, channels: 3 } }).composite(layer ? [{ input: layer, left: 0, top: 0 }] : []).jpeg({ quality: 90, chromaSubsampling: "4:4:4" }).toFile(file);
   console.log(`  ${path.relative(ROOT, file)}  ${TW} × ${TH}`);

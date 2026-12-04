@@ -5,7 +5,7 @@ import { LegalPage } from "@/components/site/LegalPage";
 import { SHIPPING_ZONES, FREE_SHIPPING_THRESHOLD_CENTS } from "@/lib/shipping";
 import { formatPrice } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Livraison & retours", description: "Zones, tarifs et délais de livraison en Europe, conditions de retour des pots SCULT.", alternates: { canonical: "/livraison-retours" } };
+export const metadata: Metadata = { title: "Livraison & retours", description: "Zones, tarifs et délais de livraison en Europe, conditions de retour des pots FOOLS.", alternates: { canonical: "/livraison-retours" } };
 
 export default function Page() {
   return (

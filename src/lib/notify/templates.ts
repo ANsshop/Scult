@@ -24,14 +24,14 @@ export function layout(site: string, preheader: string, title: string, body: str
 <span style="display:none;max-height:0;overflow:hidden;opacity:0;">${esc(preheader)}</span>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f3f0;"><tr><td align="center" style="padding:24px 12px;">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#ffffff;border-radius:16px;overflow:hidden;">
-<tr><td style="background:${NOIR};padding:22px 32px;border-bottom:6px solid ${ROSE};"><a href="${site}" style="color:#f2f0ea;text-decoration:none;font-size:22px;font-weight:900;letter-spacing:0.14em;">SCULT</a></td></tr>
+<tr><td style="background:${NOIR};padding:22px 32px;border-bottom:6px solid ${ROSE};"><a href="${site}" style="color:#f2f0ea;text-decoration:none;font-size:22px;font-weight:900;letter-spacing:0.14em;">FOOLS</a></td></tr>
 <tr><td style="padding:32px;">
 <h1 style="margin:0 0 16px;font-size:26px;line-height:1.15;font-weight:800;">${title}</h1>
 ${body}
 </td></tr>
 <tr><td style="padding:20px 32px 28px;border-top:1px solid ${LIGNE};font-size:12px;line-height:1.6;color:${DOUX};">
-${footer ?? `Une question ? Répondez à cet e-mail, ou écrivez à <a href="mailto:hello@scult.eu" style="color:${NOIR};">hello@scult.eu</a>.<br>
-SCULT · <a href="${site}" style="color:${NOIR};">${site.replace(/^https?:\/\//, "")}</a>`}
+${footer ?? `Une question ? Répondez à cet e-mail, ou écrivez à <a href="mailto:contact@foolslabs.com" style="color:${NOIR};">contact@foolslabs.com</a>.<br>
+FOOLS · <a href="${site}" style="color:${NOIR};">${site.replace(/^https?:\/\//, "")}</a>`}
 </td></tr>
 </table></td></tr></table></body></html>`;
 }
@@ -65,7 +65,7 @@ export function orderEmail(kind: OrderEmailKind, data: { order: OrderDetail; lin
   const { order: o, lines, site } = data;
   const hello = first(o.name) ? `Bonjour ${esc(first(o.name))},` : "Bonjour,";
   const helloText = first(o.name) ? `Bonjour ${first(o.name)},` : "Bonjour,";
-  const footerText = `\n\nUne question ? Répondez à cet e-mail ou écrivez à hello@scult.eu.\nSCULT · ${site}`;
+  const footerText = `\n\nUne question ? Répondez à cet e-mail ou écrivez à contact@foolslabs.com.\nFOOLS · ${site}`;
 
   if (kind === "confirmation") {
     const html = layout(site, `Commande ${o.reference} confirmée. On prépare votre colis.`, "Commande confirmée.", [

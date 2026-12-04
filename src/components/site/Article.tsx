@@ -91,7 +91,7 @@ export function Article({ crumbs, eyebrow, title, intro, summaryTitle = "En bref
             {sources.map((s) => <li key={s.url}><a href={s.url} rel="noopener" target="_blank" className="underline decoration-rose decoration-2 underline-offset-4 hover:text-rose">{s.label}</a></li>)}
           </ul>
           <p className="mt-8 text-[0.9rem] leading-relaxed text-discret">
-            Rédigé par l&apos;équipe SCULT. Mis à jour le <time dateTime={updated}>{dateFr(updated)}</time>. Cette page informe, elle ne remplace pas l&apos;avis d&apos;un professionnel de santé. Une erreur ? Écrivez-nous : <a href="mailto:hello@scult.eu" className="underline underline-offset-4">hello@scult.eu</a>.
+            Rédigé par l&apos;équipe FOOLS. Mis à jour le <time dateTime={updated}>{dateFr(updated)}</time>. Cette page informe, elle ne remplace pas l&apos;avis d&apos;un professionnel de santé. Une erreur ? Écrivez-nous : <a href="mailto:contact@foolslabs.com" className="underline underline-offset-4">contact@foolslabs.com</a>.
           </p>
         </section>
       </Container>
@@ -100,10 +100,10 @@ export function Article({ crumbs, eyebrow, title, intro, summaryTitle = "En bref
         <Container className="flex flex-col items-start gap-6 py-14 md:flex-row md:items-center md:justify-between md:py-16">
           <div>
             <p className="label text-discret">{HERO.eyebrow}</p>
-            <p className="display mt-3 text-[clamp(1.8rem,4vw,3rem)]">CRI, les doses <span className="text-rose">écrites sur le pot.</span></p>
+            <p className="display mt-3 text-[clamp(1.8rem,4vw,3rem)]">FOOLS, les doses <span className="text-rose">écrites sur le pot.</span></p>
             <p className="mt-3 text-doux">{HERO.text}</p>
           </div>
-          <ButtonLink href="/produits/cri" className="h-14 shrink-0 px-10">Voir le pré-workout</ButtonLink>
+          <ButtonLink href="/produits/pre-workout" className="h-14 shrink-0 px-10">Voir le pré-workout</ButtonLink>
         </Container>
       </section>
     </article>

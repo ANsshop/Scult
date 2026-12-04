@@ -69,7 +69,7 @@ export function Slider({ buy = null }: { buy?: { item: CartLine; inStock: boolea
                 {/* Avant la sortie : pas d'achat, un lien vers la liste d'attente */}
                 {launch.open
                   ? buy && <AddToCart key={buy.item.sku} item={buy.item} inStock={buy.inStock} preorderEta={buy.preorderEta} className="btn-sticker flex-1 md:flex-none" />
-                  : launch.waitlist && <ButtonLink href="/produits/cri#liste" className="btn-sticker flex-1 md:flex-none">Préviens-moi</ButtonLink>}
+                  : launch.waitlist && <ButtonLink href="/produits/pre-workout#liste" className="btn-sticker flex-1 md:flex-none">Préviens-moi</ButtonLink>}
                 <ButtonLink href={s.cta.href} className="btn-sticker btn-sticker--noir flex-1 md:flex-none">{s.cta.label}<span aria-hidden className="btn-sticker-fleche">→</span></ButtonLink>
               </div>
             </div>

@@ -49,7 +49,7 @@ export function ProductFaq({ description, offer, launch, flavour, className = ""
 
   const items: Item[] = [
     {
-      question: "SCULT, c'est fiable ?",
+      question: "FOOLS, c'est fiable ?",
       body: (
         <>
           <p>Oui. Le pot est fabriqué dans l&apos;Union européenne, en façonnage chez un fabricant certifié. Chaque lot est numéroté sur le pot, et le tableau nutritionnel est imprimé au dos.</p>

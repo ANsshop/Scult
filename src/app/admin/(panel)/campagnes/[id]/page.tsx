@@ -81,7 +81,7 @@ export default async function CampaignPage({ params, searchParams }: { params: P
                 <Field label="Texte"><textarea name="body" rows={9} maxLength={8000} defaultValue={c.body} className={AREA} /></Field>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <Field label="Texte du bouton" hint="Vide : pas de bouton."><input name="cta_label" maxLength={60} defaultValue={c.cta_label} className={INPUT} /></Field>
-                  <Field label="Lien du bouton" hint={`La provenance « ${c.ref} » y est ajoutée.`}><input name="cta_url" type="url" maxLength={400} defaultValue={c.cta_url} placeholder={`${site}/produits/cri`} className={INPUT} /></Field>
+                  <Field label="Lien du bouton" hint={`La provenance « ${c.ref} » y est ajoutée.`}><input name="cta_url" type="url" maxLength={400} defaultValue={c.cta_url} placeholder={`${site}/produits/pre-workout`} className={INPUT} /></Field>
                 </div>
               </fieldset>
               {draft && <button type="submit" name="intent" value="save" className={BTN_DARK}>Enregistrer le brouillon</button>}

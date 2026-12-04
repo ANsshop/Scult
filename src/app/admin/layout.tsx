@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 /** L'admin de la boutique : jamais indexé, jamais mis en cache. */
 export const metadata: Metadata = {
-  title: { default: "Admin", template: "%s — Admin SCULT" },
+  title: { default: "Admin", template: "%s — Admin FOOLS" },
   robots: { index: false, follow: false },
 };
 export const dynamic = "force-dynamic";

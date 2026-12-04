@@ -54,7 +54,7 @@ export function FlavourIngredients() {
   return <p>{getFlavour(flavour).ingredients}</p>;
 }
 
-/** La référence du pot du goût choisi (« SCULT-CRI-690-CF »). */
+/** La référence du pot du goût choisi (« FOOLS-PW-400-CF »). */
 export function FlavourSku({ skus, fallback }: { skus: Partial<Record<FlavourId, string>>; fallback: string }) {
   const { flavour } = useFlavour();
   return <>{skus[flavour] ?? fallback}</>;

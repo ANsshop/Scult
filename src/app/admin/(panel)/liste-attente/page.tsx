@@ -54,7 +54,7 @@ export default async function WaitlistPage() {
 
         <Card title="Les inscrits" hint={rows.length < stats.total ? `Les ${num(rows.length)} plus récents ; l'export CSV les contient tous.` : "Du plus récent au plus ancien."} flush>
           {rows.length === 0 ? (
-            <div className="px-5 pb-5"><Empty title="Aucun inscrit">Le formulaire est sur la <Link href="/produits/cri#liste" className="underline underline-offset-4">fiche du produit</Link>, à la place du bouton d&apos;achat.</Empty></div>
+            <div className="px-5 pb-5"><Empty title="Aucun inscrit">Le formulaire est sur la <Link href="/produits/pre-workout#liste" className="underline underline-offset-4">fiche du produit</Link>, à la place du bouton d&apos;achat.</Empty></div>
           ) : (
             <TableWrap>
               <table className={TABLE}>

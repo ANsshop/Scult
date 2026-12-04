@@ -44,6 +44,6 @@ export const PRODUCT_INFO: Record<string, ProductInfo> = {
     warnings: FORMULE.precautions,
     netGrams: parseInt(FORMULE.poids, 10),
     servings: FORMULE.doses,
-    label: "pré-workout en poudre",
+    label: `${FORMULE.cafeineTotale} de caféine par dose · poudre goût fraise piquante`,
   },
 };

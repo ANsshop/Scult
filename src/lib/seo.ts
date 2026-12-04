@@ -14,13 +14,14 @@ import { FREE_SHIPPING_THRESHOLD_CENTS, SHIPPING_ZONES, SHIPPABLE_COUNTRY_CODES 
  * et de la page /livraison-retours : une seule source, pas de chiffre recopié.
  */
 
-export const SITE_NAME = "SCULT";
-export const CONTACT_EMAIL = "hello@scult.eu";
+import { productPath } from "@/lib/catalog/paths";
+export const SITE_NAME = "FOOLS";
+export const CONTACT_EMAIL = "contact@foolslabs.com";
 /** La clé IndexNow du site (publique : le fichier public/<clé>.txt la confirme aux moteurs). */
 export const INDEXNOW_KEY = "c2c01d9a692a0381975e5fa8eece843a";
 
 export function siteOrigin(): string {
-  return (process.env.NEXT_PUBLIC_SITE_URL ?? "https://scult.eu").replace(/\/$/, "");
+  return (process.env.NEXT_PUBLIC_SITE_URL ?? "https://foolslabs.com").replace(/\/$/, "");
 }
 
 /**
@@ -84,7 +85,7 @@ export function organizationJsonLd() {
         name: SITE_NAME,
         url: origin,
         logo: `${origin}/brand/logo-black.png`,
-        description: "SCULT est une marque européenne de compléments alimentaires en poudre. Son produit : CRI, un pré-workout goût fraise piquante dont chaque dosage est écrit sur le pot. Fabriqué dans l'Union européenne, lots numérotés.",
+        description: "FOOLS est une marque européenne de compléments alimentaires en poudre. Son produit : FOOLS Pre-Workout, un pré-workout goût fraise piquante dont chaque dosage est écrit sur le pot. Fabriqué dans l'Union européenne, lots numérotés.",
         email: CONTACT_EMAIL,
         contactPoint: { "@type": "ContactPoint", contactType: "customer service", email: CONTACT_EMAIL, availableLanguage: "French" },
         hasMerchantReturnPolicy: returnPolicy(origin),
@@ -106,7 +107,7 @@ export const pricePerKg = (priceCents: number, netGrams: number) => (priceCents 
  */
 export function productJsonLd(p: Product, extra: { label?: string; netGrams?: number; sold?: boolean } = {}) {
   const origin = siteOrigin();
-  const url = `${origin}/produits/${p.slug}`;
+  const url = `${origin}${productPath(p.slug)}`;
   const price = money(p.priceCents);
   const onSale = p.compareAtCents !== null && p.compareAtCents > p.priceCents;
   const specs: Record<string, unknown>[] = [];
@@ -120,7 +121,7 @@ export function productJsonLd(p: Product, extra: { label?: string; netGrams?: nu
   return {
     "@context": "https://schema.org",
     "@type": "Product",
-    name: extra.label ? `${p.name}, ${extra.label}` : p.name,
+    name: extra.label && !p.name.toLowerCase().includes("pre-workout") ? `${p.name}, ${extra.label}` : p.name,
     description: p.description,
     url,
     image: p.images.map((i) => (i.url.startsWith("http") ? i.url : `${origin}${i.url}`)),

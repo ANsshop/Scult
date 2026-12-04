@@ -42,7 +42,7 @@ export default async function IngredientPage({ params }: { params: Promise<{ slu
       <Header />
       <main>
         <Article crumbs={crumbs} eyebrow="Ingrédient" title={i.title} intro={i.intro} facts={i.facts} sections={i.sections} questions={i.questions} sources={i.sources} updated={UPDATED}>
-          <IngredientLinks title="Les autres ingrédients" items={INGREDIENTS.filter((o) => o.slug !== i.slug).map((o) => ({ slug: o.slug, name: o.name, note: o.facts.find(([k]) => k === "Dans CRI")?.[1] ?? "" }))} />
+          <IngredientLinks title="Les autres ingrédients" items={INGREDIENTS.filter((o) => o.slug !== i.slug).map((o) => ({ slug: o.slug, name: o.name, note: o.facts.find(([k]) => k === "Dans FOOLS")?.[1] ?? "" }))} />
         </Article>
       </main>
       <Footer />

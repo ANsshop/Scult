@@ -9,7 +9,7 @@ import { Wordmark } from "./Wordmark";
 
 /**
  * L'en-tête : la bande d'annonce qui défile, puis la navigation
- * (SCULT · Pre-workout · Pochons · La formule · Le bouffon · Panier). Hauteur totale :
+ * (FOOLS · Pre-workout · Pochons · La formule · Le bouffon · Panier). Hauteur totale :
  * `--entete` (globals.css).
  * Sur ordinateur, les liens sont en ligne. Sur mobile, il reste le logo, le
  * panier et un bouton « Menu » qui déplie les liens sous la barre.
@@ -24,7 +24,7 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
   const launch = useLaunch();
   // Avant la sortie, la bande annonce la date et mène à la liste d'attente ; ensuite, l'offre.
   // « Inscris-toi » seulement si la liste d'attente peut vraiment inscrire (il lui faut la base).
-  const annonce = launch.open ? ANNONCE : { text: launch.waitlist ? `Sortie en ${launch.when} · Inscris-toi` : `Sortie en ${launch.when}`, href: "/produits/cri#liste" };
+  const annonce = launch.open ? ANNONCE : { text: launch.waitlist ? `Sortie en ${launch.when} · Inscris-toi` : `Sortie en ${launch.when}`, href: "/produits/pre-workout#liste" };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -54,7 +54,7 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
         </span>
       </Link>
       <div className="mx-auto flex h-14 max-w-[1360px] items-center justify-between gap-4 px-5 md:px-10">
-        <Link href="/" aria-label="SCULT — accueil" className="flex items-center" onClick={() => setOpen(false)}><Wordmark className="h-[1.15rem] w-auto" /></Link>
+        <Link href="/" aria-label="FOOLS — accueil" className="flex items-center" onClick={() => setOpen(false)}><Wordmark className="h-[1.15rem] w-auto" /></Link>
         <nav aria-label="Navigation principale" className="hidden items-center gap-8 md:flex">
           {NAV.map((n) => <Link key={n.href} href={n.href} className="label hover:text-rose">{n.label}</Link>)}
         </nav>

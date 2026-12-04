@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* SCULT — tokens de la DA « bouffon ». Voir docs/DA.md.
+/* FOOLS — tokens de la DA « bouffon ». Voir docs/DA.md.
    Règle : du noir, du blanc, du grain ; la seule couleur est le rose.
 
    Deux ambiances, mêmes noms de tokens. Par défaut la page est claire (fond
@@ -116,7 +116,7 @@ body::after {
 .ombre-titre { text-shadow: none; }
 
 /* Le titre du hero de l'accueil : Barlow Condensed extra-gras italique, en capitales —
-   étroit et penché, comme le « SCULT » de l'étiquette du pot. */
+   étroit et penché, comme le « FOOLS » de l'étiquette du pot. */
 .affiche {
   font-family: var(--font-affiche);
   font-weight: 800;

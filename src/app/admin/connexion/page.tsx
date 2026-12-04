@@ -13,7 +13,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   return (
     <main className="admin grid min-h-screen w-full lg:grid-cols-[1.1fr_1fr]">
       <div className="sombre flex flex-col justify-between bg-fond p-8 lg:p-14">
-        <p className="label text-discret">Scult · Admin</p>
+        <p className="label text-discret">Fools · Admin</p>
         <div className="py-10">
           {/* eslint-disable-next-line @next/next/no-img-element -- un fichier fixe */}
           <img src="/brand/sourire-chrome.webp" alt="" width={921} height={370} className="h-auto w-[min(60%,18rem)]" />

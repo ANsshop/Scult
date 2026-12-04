@@ -25,7 +25,7 @@ export default function GuidePage() {
       <Header />
       <main>
         <Article crumbs={CRUMBS} eyebrow={GUIDE.eyebrow} title={GUIDE.title} intro={GUIDE.intro} summaryTitle="L'essentiel" summary={GUIDE.summary} sections={GUIDE.sections} questions={GUIDE.questions} sources={GUIDE.sources} updated={UPDATED}>
-          <IngredientLinks title="Les ingrédients, un par un" items={INGREDIENTS.map((i) => ({ slug: i.slug, name: i.name, note: i.facts.find(([k]) => k === "Dans CRI")?.[1] ?? "" }))} />
+          <IngredientLinks title="Les ingrédients, un par un" items={INGREDIENTS.map((i) => ({ slug: i.slug, name: i.name, note: i.facts.find(([k]) => k === "Dans FOOLS")?.[1] ?? "" }))} />
         </Article>
       </main>
       <Footer />

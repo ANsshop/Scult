@@ -66,7 +66,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
     <>
           {/* L'étiquette Sendcloud : la créer, l'imprimer, suivre le colis */}
           {canLabel && (
-            <Card title="Étiquette Sendcloud" hint="Créée sur le compte Peptide Partners, à la marque et à l'adresse de SCULT.">
+            <Card title="Étiquette Sendcloud" hint="Créée sur le compte Peptide Partners, à la marque et à l'adresse de FOOLS.">
               {optionsError ? (
                 <p className="flex items-start gap-2 text-[0.85rem]"><Icon name="alert" size={14} className="mt-0.5 shrink-0" style={{ color: STATE.critical }} /><span>{optionsError}</span></p>
               ) : options.length === 0 ? (
@@ -190,7 +190,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
           <div className="hidden gap-3 xl:grid">{next}</div>
           <Card title="Client">
             <p className="font-medium">{o.name || "—"}</p>
-            <a href={`mailto:${o.email}?subject=${encodeURIComponent(`Votre commande SCULT ${o.reference}`)}`} className="text-[0.875rem] underline underline-offset-4 hover:text-rose">{o.email}</a>
+            <a href={`mailto:${o.email}?subject=${encodeURIComponent(`Votre commande FOOLS ${o.reference}`)}`} className="text-[0.875rem] underline underline-offset-4 hover:text-rose">{o.email}</a>
             {history && (
               <p className="mt-3 text-[0.82rem] text-doux">
                 {history.orders > 1 ? <><strong className="text-texte">{history.orders} commandes</strong>, {eur(history.revenue_cents, true)} dépensés{history.first_at ? ` depuis le ${dateLong(history.first_at)}` : ""}.</> : "Première commande."}

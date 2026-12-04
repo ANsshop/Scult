@@ -35,7 +35,7 @@ export function Shell({ admin, pending, children }: { admin: { name: string; ema
           <Link href="/admin" className="flex items-center gap-3">
             {/* eslint-disable-next-line @next/next/no-img-element -- un fichier fixe, déjà à la bonne taille */}
             <img src="/brand/sourire-chrome-480.webp" alt="" width={480} height={193} className="h-5 w-auto" />
-            <span className="display text-[1.05rem] tracking-normal">Scult</span>
+            <span className="display text-[1.05rem] tracking-normal">Fools</span>
             <span className="label rounded-full border border-texte/25 px-2 py-0.5 !text-[0.5625rem] text-doux">Admin</span>
           </Link>
           <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-controls="menu-admin" className="label flex h-9 items-center rounded-full border border-texte/30 px-3.5 lg:hidden">{open ? "Fermer" : "Menu"}</button>

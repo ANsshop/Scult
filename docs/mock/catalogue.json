@@ -22,43 +22,67 @@
   "products": [
     {
       "id": "0199f000-0000-7000-8000-00000000a005",
-      "name": "CRI",
+      "name": "FOOLS Pre-Workout",
       "slug": "cri",
       "description": "Pré-workout en poudre, goût fraise piquante. Par dose de 20 g : L-citrulline 8 g, bêta-alanine 3,2 g, L-tyrosine 1 g, L-théanine 400 mg, environ 520 mg de caféine (caféine anhydre et guarana), théacrine 100 mg et un complexe Focus de 3 g. Pot de 400 g, soit 20 doses. Avec édulcorant. Réservé à l'adulte.",
-      "imageUrl": "/bouffon/pre-workout-scult-cri-face-1200.webp",
+      "imageUrl": "/bouffon/pre-workout-fools-face-1200.webp",
       "category": {
         "slug": "poudres",
         "name": "Poudres"
       },
       "seo": {
-        "title": "Pré-workout CRI : citrulline 8 g, bêta-alanine 3,2 g, 20 doses",
-        "description": "CRI, le pré-workout en poudre SCULT, goût fraise piquante. Par dose : citrulline 8 g, bêta-alanine 3,2 g, tyrosine 1 g, environ 520 mg de caféine. Pot de 400 g, 20 doses, 49 €."
+        "title": "FOOLS Pre-Workout : 520 mg de caféine, citrulline 8 g, 20 doses",
+        "description": "FOOLS Pre-Workout, pré-workout en poudre goût fraise piquante. Par dose de 20 g : citrulline 8 g, bêta-alanine 3,2 g, tyrosine 1 g, environ 520 mg de caféine. Pot de 400 g, 20 doses, 49 €."
       },
       "images": [
         {
-          "url": "/bouffon/pre-workout-scult-cri-face-1200.webp",
-          "alt": "Pot SCULT pré-workout vu de face : pot noir, nom SCULT en rose métallisé, le bouffon masqué en noir et blanc sur l'étiquette",
+          "url": "/bouffon/pre-workout-fools-face-1200.webp",
+          "alt": "Pot FOOLS Pre-Workout vu de face : pot noir, nom FOOLS en rose métallisé, le bouffon masqué en noir et blanc, cartouche rose « caféine 520 mg »",
           "width": 1200,
           "height": 1500
         },
         {
-          "url": "/bouffon/pre-workout-scult-cri-ouvert-880.webp",
-          "alt": "Pot SCULT pré-workout ouvert, opercule en place, couvercle posé à côté",
-          "width": 880,
-          "height": 1100
+          "url": "/bouffon/pre-workout-fools-dos-1200.webp",
+          "alt": "Le dos du pot FOOLS Pre-Workout : composition par dose de 20 g, ingrédients, conseils d'utilisation et précautions d'emploi",
+          "width": 1200,
+          "height": 1500
         },
         {
-          "url": "/bouffon/pre-workout-scult-cri-couvercle-880.webp",
-          "alt": "Couvercle du pot SCULT vu de dessus : un sourire rose métallisé",
-          "width": 880,
-          "height": 1100
+          "url": "/bouffon/pre-workout-fools-detail-dos-1200.webp",
+          "alt": "Gros plan sur le dos du pot FOOLS : le tableau de composition par dose, la liste d'ingrédients et les conseils d'utilisation",
+          "width": 1200,
+          "height": 1500
+        },
+        {
+          "url": "/bouffon/pre-workout-fools-trois-quarts-1200.webp",
+          "alt": "Le pot FOOLS Pre-Workout tourné vers la droite : le cœur N°001 et le nom FOOLS",
+          "width": 1200,
+          "height": 1500
+        },
+        {
+          "url": "/bouffon/pre-workout-fools-trois-quarts-droit-1200.webp",
+          "alt": "Le pot FOOLS Pre-Workout tourné vers la gauche : les dosages de bêta-alanine et de caféine",
+          "width": 1200,
+          "height": 1500
+        },
+        {
+          "url": "/bouffon/pre-workout-fools-detail-nom-1200.webp",
+          "alt": "Gros plan sur l'étiquette : le nom FOOLS en film rose métallisé au-dessus du bouffon masqué",
+          "width": 1200,
+          "height": 1500
+        },
+        {
+          "url": "/bouffon/pre-workout-fools-couvercle-1200.webp",
+          "alt": "Le couvercle du pot FOOLS vu de dessus : un sourire rose métallisé",
+          "width": 1200,
+          "height": 1500
         }
       ],
       "faqs": [],
       "variants": [
         {
           "id": "0199f000-0000-7000-8000-00000000b005",
-          "sku": "SCULT-CRI-690-FP",
+          "sku": "FOOLS-PW-400-FP",
           "name": "400 g · Fraise piquante",
           "priceCents": 4900,
           "compareAtCents": null,
@@ -75,22 +99,22 @@
     },
     {
       "id": "0199f000-0000-7000-8000-00000000a006",
-      "name": "CRI — pack de 2",
+      "name": "FOOLS Pre-Workout — pack de 2",
       "slug": "cri-duo",
-      "description": "Deux pots de CRI, pré-workout goût fraise piquante : 2 × 400 g, soit 40 doses. 83,30 € au lieu de 98 €. Livraison offerte.",
-      "imageUrl": "/bouffon/pre-workout-scult-cri-face-1200.webp",
+      "description": "Deux pots de FOOLS Pre-Workout, goût fraise piquante : 2 × 400 g, soit 40 doses. 83,30 € au lieu de 98 €. Livraison offerte.",
+      "imageUrl": "/bouffon/pre-workout-fools-face-1200.webp",
       "category": {
         "slug": "packs",
         "name": "Packs"
       },
       "seo": {
-        "title": "CRI — pack de 2 pots, 40 doses",
-        "description": "Deux pots de CRI, 2 × 400 g, 40 doses. 83,30 € au lieu de 98 €, livraison offerte."
+        "title": "FOOLS Pre-Workout — pack de 2 pots, 40 doses",
+        "description": "Deux pots de FOOLS Pre-Workout, 2 × 400 g, 40 doses. 83,30 € au lieu de 98 €, livraison offerte."
       },
       "images": [
         {
-          "url": "/bouffon/pre-workout-scult-cri-face-1200.webp",
-          "alt": "Pot SCULT pré-workout vu de face : pot noir, nom SCULT en rose métallisé, le bouffon masqué en noir et blanc sur l'étiquette",
+          "url": "/bouffon/pre-workout-fools-face-1200.webp",
+          "alt": "Pot FOOLS Pre-Workout vu de face : pot noir, nom FOOLS en rose métallisé, le bouffon masqué en noir et blanc, cartouche rose « caféine 520 mg »",
           "width": 1200,
           "height": 1500
         }
@@ -99,7 +123,7 @@
       "variants": [
         {
           "id": "0199f000-0000-7000-8000-00000000b006",
-          "sku": "SCULT-CRI-690-FP-X2",
+          "sku": "FOOLS-PW-400-FP-X2",
           "name": "2 × 400 g · Fraise piquante",
           "priceCents": 8330,
           "compareAtCents": 9800,
@@ -125,13 +149,13 @@
         "name": "Poudres"
       },
       "seo": {
-        "title": "Whey isolate nature 750 g — SCULT",
+        "title": "Whey isolate nature 750 g — FOOLS",
         "description": "Isolat de whey 90 % de protéines, nature, sans édulcorant. 750 g, fabriqué en UE. Livraison Europe, offerte dès 60 €."
       },
       "images": [
         {
           "url": "/products/scult-02.webp",
-          "alt": "Pot SCULT Whey isolate 750 g, blanc, sur fond bleu Klein",
+          "alt": "Pot FOOLS Whey isolate 750 g, blanc, sur fond bleu Klein",
           "width": 1792,
           "height": 2240
         },
@@ -143,13 +167,13 @@
         },
         {
           "url": "/products/scult-05.webp",
-          "alt": "Gros plan sur le couvercle blanc et la pastille rouge du pot SCULT",
+          "alt": "Gros plan sur le couvercle blanc et la pastille rouge du pot FOOLS",
           "width": 1792,
           "height": 2240
         },
         {
           "url": "/products/scult-15.webp",
-          "alt": "Dos du pot SCULT, tableau nutritionnel imprimé en noir",
+          "alt": "Dos du pot FOOLS, tableau nutritionnel imprimé en noir",
           "width": 1792,
           "height": 2240
         }
@@ -158,7 +182,7 @@
       "variants": [
         {
           "id": "0199f000-0000-7000-8000-00000000b001",
-          "sku": "SCULT-WHEY-750",
+          "sku": "FOOLS-WHEY-750",
           "name": "750 g",
           "priceCents": 3900,
           "compareAtCents": null,
@@ -184,31 +208,31 @@
         "name": "Poudres"
       },
       "seo": {
-        "title": "Créatine monohydrate Creapure 300 g — SCULT",
+        "title": "Créatine monohydrate Creapure 300 g — FOOLS",
         "description": "Créatine monohydrate micronisée 99,9 % (Creapure®), 300 g = 100 portions. Fabriquée en UE. Livraison Europe, offerte dès 60 €."
       },
       "images": [
         {
           "url": "/products/scult-03.webp",
-          "alt": "Pot SCULT Créatine monohydrate 300 g, blanc, sur fond bleu Klein",
+          "alt": "Pot FOOLS Créatine monohydrate 300 g, blanc, sur fond bleu Klein",
           "width": 1792,
           "height": 2240
         },
         {
           "url": "/lifestyle/scult-02.webp",
-          "alt": "Verre d'eau où se dissout la créatine, à côté du pot SCULT",
+          "alt": "Verre d'eau où se dissout la créatine, à côté du pot FOOLS",
           "width": 1792,
           "height": 2240
         },
         {
           "url": "/products/scult-06.webp",
-          "alt": "Une main tient le pot SCULT Créatine pour montrer sa taille",
+          "alt": "Une main tient le pot FOOLS Créatine pour montrer sa taille",
           "width": 1792,
           "height": 2240
         },
         {
           "url": "/products/scult-15.webp",
-          "alt": "Dos du pot SCULT, tableau nutritionnel imprimé en noir",
+          "alt": "Dos du pot FOOLS, tableau nutritionnel imprimé en noir",
           "width": 1792,
           "height": 2240
         }
@@ -217,7 +241,7 @@
       "variants": [
         {
           "id": "0199f000-0000-7000-8000-00000000b002",
-          "sku": "SCULT-CREA-300",
+          "sku": "FOOLS-CREA-300",
           "name": "300 g",
           "priceCents": 2400,
           "compareAtCents": null,
@@ -243,31 +267,31 @@
         "name": "Poudres"
       },
       "seo": {
-        "title": "Collagène marin hydrolysé 300 g — SCULT",
+        "title": "Collagène marin hydrolysé 300 g — FOOLS",
         "description": "Peptides de collagène marin type I, 300 g = 30 portions, soluble à froid, sans arôme. Fabriqué en UE. Livraison Europe, offerte dès 60 €."
       },
       "images": [
         {
           "url": "/products/scult-04.webp",
-          "alt": "Pot SCULT Collagène marin 300 g, blanc, sur fond bleu Klein",
+          "alt": "Pot FOOLS Collagène marin 300 g, blanc, sur fond bleu Klein",
           "width": 1792,
           "height": 2240
         },
         {
           "url": "/lifestyle/scult-03.webp",
-          "alt": "Buste de marbre regardant le pot SCULT Collagène posé devant lui",
+          "alt": "Buste de marbre regardant le pot FOOLS Collagène posé devant lui",
           "width": 1792,
           "height": 2240
         },
         {
           "url": "/products/scult-05.webp",
-          "alt": "Gros plan sur le couvercle blanc et la pastille rouge du pot SCULT",
+          "alt": "Gros plan sur le couvercle blanc et la pastille rouge du pot FOOLS",
           "width": 1792,
           "height": 2240
         },
         {
           "url": "/products/scult-15.webp",
-          "alt": "Dos du pot SCULT, tableau nutritionnel imprimé en noir",
+          "alt": "Dos du pot FOOLS, tableau nutritionnel imprimé en noir",
           "width": 1792,
           "height": 2240
         }
@@ -276,7 +300,7 @@
       "variants": [
         {
           "id": "0199f000-0000-7000-8000-00000000b003",
-          "sku": "SCULT-COLL-300",
+          "sku": "FOOLS-COLL-300",
           "name": "300 g",
           "priceCents": 2900,
           "compareAtCents": null,
@@ -295,26 +319,26 @@
       "id": "0199f000-0000-7000-8000-00000000a004",
       "name": "Trio Sculpt",
       "slug": "trio",
-      "description": "Les trois poudres SCULT : Whey isolate 750 g, Créatine monohydrate 300 g, Collagène marin 300 g. 79 € au lieu de 92 €. Livraison offerte.",
+      "description": "Les trois poudres FOOLS : Whey isolate 750 g, Créatine monohydrate 300 g, Collagène marin 300 g. 79 € au lieu de 92 €. Livraison offerte.",
       "imageUrl": "/products/scult-01.webp",
       "category": {
         "slug": "packs",
         "name": "Packs"
       },
       "seo": {
-        "title": "Trio Sculpt : whey + créatine + collagène — 79 € — SCULT",
-        "description": "Les trois poudres SCULT en un pack : whey isolate 750 g, créatine 300 g, collagène marin 300 g. 79 € au lieu de 92 €, livraison offerte."
+        "title": "Trio Sculpt : whey + créatine + collagène — 79 € — FOOLS",
+        "description": "Les trois poudres FOOLS en un pack : whey isolate 750 g, créatine 300 g, collagène marin 300 g. 79 € au lieu de 92 €, livraison offerte."
       },
       "images": [
         {
           "url": "/products/scult-01.webp",
-          "alt": "Les trois pots SCULT alignés : Whey, Créatine, Collagène, sur fond bleu Klein",
+          "alt": "Les trois pots FOOLS alignés : Whey, Créatine, Collagène, sur fond bleu Klein",
           "width": 1792,
           "height": 2240
         },
         {
           "url": "/lifestyle/scult-04.webp",
-          "alt": "Vue de dessus des trois pots SCULT, cuillère-dose et fragment de marbre",
+          "alt": "Vue de dessus des trois pots FOOLS, cuillère-dose et fragment de marbre",
           "width": 1792,
           "height": 2240
         }
@@ -323,7 +347,7 @@
       "variants": [
         {
           "id": "0199f000-0000-7000-8000-00000000b004",
-          "sku": "SCULT-TRIO",
+          "sku": "FOOLS-TRIO",
           "name": "Pack",
           "priceCents": 7900,
           "compareAtCents": 9200,

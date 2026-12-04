@@ -1,6 +1,6 @@
 /**
  * Remplit la base.
- *   npm run db:seed                     le catalogue : CRI et son pack de 2, depuis docs/mock/catalogue.json ; stock à 0
+ *   npm run db:seed                     le catalogue : FOOLS et son pack de 2, depuis docs/mock/catalogue.json ; stock à 0
  *   npm run db:seed -- --stock=300      le même, avec 300 pots en stock (une entrée « réassort » au journal)
  *   npm run db:seed -- --demo           + 90 jours de commandes, de clients et de visites INVENTÉS, pour voir l'admin vivre
  *
@@ -78,8 +78,8 @@ async function seedDemo(variantIds) {
   const now = Date.now();
   const COST = 1450;            // prix de revient d'un pot, inventé pour la démonstration
   const PRICE = { cri: 4900, "cri-duo": 8330 };
-  const SKU = { cri: "SCULT-CRI-690-FP", "cri-duo": "SCULT-CRI-690-FP-X2" };
-  const NAME = { cri: "CRI", "cri-duo": "CRI — pack de 2" };
+  const SKU = { cri: "FOOLS-PW-400-FP", "cri-duo": "FOOLS-PW-400-FP-X2" };
+  const NAME = { cri: "FOOLS Pre-Workout", "cri-duo": "FOOLS Pre-Workout — pack de 2" };
   const FIRST = ["Lucas", "Emma", "Hugo", "Léa", "Nathan", "Chloé", "Enzo", "Manon", "Louis", "Camille", "Yanis", "Inès", "Tom", "Sarah", "Adam", "Jade", "Rayan", "Lina", "Théo", "Zoé", "Mehdi", "Clara", "Maxime", "Anaïs"];
   const LAST = ["Martin", "Bernard", "Dubois", "Thomas", "Robert", "Richard", "Petit", "Durand", "Leroy", "Moreau", "Simon", "Laurent", "Lefebvre", "Michel", "Garcia", "David", "Bertrand", "Roux", "Vincent", "Fournier", "Benali", "Nguyen"];
   const PLACES = [["FR", "Paris", "75011", 30], ["FR", "Lyon", "69003", 12], ["FR", "Marseille", "13006", 10], ["FR", "Toulouse", "31000", 8], ["FR", "Lille", "59000", 7], ["FR", "Bordeaux", "33000", 6], ["FR", "Nantes", "44000", 5], ["BE", "Bruxelles", "1000", 7], ["DE", "Berlin", "10115", 4], ["ES", "Barcelone", "08001", 4], ["IT", "Milan", "20121", 3], ["NL", "Amsterdam", "1012", 2], ["PT", "Lisbonne", "1100", 2]];
@@ -185,8 +185,8 @@ async function seedDemo(variantIds) {
       const device = rnd() < 0.78 ? "mobile" : "desktop";
       eventRows.push(["visit", id, "/", null, source, device, at]);
       if (rnd() < 0.52) {
-        eventRows.push(["product_view", id, "/produits/cri", "SCULT-CRI-690-FP", source, device, at]);
-        if (rnd() < (source === "direct" || source === "google" ? 0.2 : 0.12)) eventRows.push(["add_to_cart", id, "/produits/cri", null, source, device, at]);
+        eventRows.push(["product_view", id, "/produits/pre-workout", "FOOLS-PW-400-FP", source, device, at]);
+        if (rnd() < (source === "direct" || source === "google" ? 0.2 : 0.12)) eventRows.push(["add_to_cart", id, "/produits/pre-workout", null, source, device, at]);
       }
     }
     for (let c = 0; c < Math.round(n * (1.5 + rnd())); c++) eventRows.push(["checkout_start", `caisse-demo-${d}-${c}`, null, null, null, null, new Date(Math.min(dayStart + (9 + rnd() * 13) * 3_600_000, now - 60_000))]);

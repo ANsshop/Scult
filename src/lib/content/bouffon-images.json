@@ -37,14 +37,6 @@
       1170
     ]
   },
-  "pre-workout-scult-cri-etiquette": {
-    "width": 588,
-    "height": 735,
-    "widths": [
-      400,
-      588
-    ]
-  },
   "bouffon-face": {
     "width": 1792,
     "height": 2240,
@@ -74,7 +66,7 @@
       1920
     ]
   },
-  "pre-workout-scult-cri-face": {
+  "pre-workout-fools-detail-nom": {
     "width": 1600,
     "height": 2000,
     "widths": [
@@ -84,52 +76,72 @@
       1600
     ]
   },
-  "pre-workout-scult-cri-detoure": {
-    "width": 1120,
-    "height": 2030,
+  "pre-workout-fools-detail-dos": {
+    "width": 1600,
+    "height": 2000,
+    "widths": [
+      400,
+      800,
+      1200,
+      1600
+    ]
+  },
+  "pre-workout-fools-face": {
+    "width": 1600,
+    "height": 2000,
+    "widths": [
+      400,
+      800,
+      1200,
+      1600
+    ]
+  },
+  "pre-workout-fools-detoure": {
+    "width": 942,
+    "height": 1626,
     "widths": [
       200,
       400
     ]
   },
-  "pre-workout-scult-cri-trois-quarts": {
-    "width": 880,
-    "height": 1100,
+  "pre-workout-fools-trois-quarts": {
+    "width": 1600,
+    "height": 2000,
     "widths": [
-      440,
-      880
+      400,
+      800,
+      1200,
+      1600
     ]
   },
-  "pre-workout-scult-cri-profil": {
-    "width": 880,
-    "height": 1100,
+  "pre-workout-fools-trois-quarts-droit": {
+    "width": 1600,
+    "height": 2000,
     "widths": [
-      440,
-      880
+      400,
+      800,
+      1200,
+      1600
     ]
   },
-  "pre-workout-scult-cri-dos": {
-    "width": 880,
-    "height": 1100,
+  "pre-workout-fools-dos": {
+    "width": 1600,
+    "height": 2000,
     "widths": [
-      440,
-      880
+      400,
+      800,
+      1200,
+      1600
     ]
   },
-  "pre-workout-scult-cri-couvercle": {
-    "width": 880,
-    "height": 1100,
+  "pre-workout-fools-couvercle": {
+    "width": 1600,
+    "height": 2000,
     "widths": [
-      440,
-      880
-    ]
-  },
-  "pre-workout-scult-cri-ouvert": {
-    "width": 880,
-    "height": 1100,
-    "widths": [
-      440,
-      880
+      400,
+      800,
+      1200,
+      1600
     ]
   }
 }

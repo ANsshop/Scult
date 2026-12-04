@@ -10,32 +10,32 @@ const FOCUS = FORMULE.complexe.ingredients.map((a) => `${a.nom} ${a.quantite}`).
 
 export const FAQ_ITEMS: FaqItem[] = [
   {
-    question: "Qu'est-ce qu'il y a dans CRI ?",
+    question: "Qu'est-ce qu'il y a dans FOOLS ?",
     answer:
       `Par dose de ${FORMULE.dose} : ${ACTIFS}, et un complexe Focus de ${FORMULE.complexe.quantite} (${FOCUS}). Avec édulcorant. Le pot fait ${FORMULE.poids}, soit ${FORMULE.doses} doses.`,
   },
   {
-    question: "CRI est-il compatible avec la compétition ?",
+    question: "FOOLS est-il compatible avec la compétition ?",
     answer:
       "On ne vous le garantit pas. La formule contient des stimulants (caféine, théacrine) et des extraits de plantes. Si vous êtes soumis aux contrôles antidopage, vérifiez chaque ingrédient sur la Liste des interdictions de l'Agence mondiale antidopage et le règlement de votre fédération avant d'en prendre.",
   },
   {
-    question: "Quels goûts existent pour CRI ?",
+    question: "Quels goûts existent pour FOOLS ?",
     answer:
       "Un seul goût pour l'instant : fraise piquante. Le pack de 2 réunit deux pots de ce goût.",
   },
   {
-    question: "Combien de caféine dans CRI, et pour qui est-ce déconseillé ?",
+    question: "Combien de caféine dans FOOLS, et pour qui est-ce déconseillé ?",
     answer:
-      `Environ ${FORMULE.cafeineTotale} par dose : ${FORMULE.cafeineDetail}. C'est une dose très forte, l'équivalent de six à sept expressos, au-dessus des repères de l'Autorité européenne de sécurité des aliments pour un adulte en bonne santé (200 mg en une prise, 400 mg par jour). Une dose par jour maximum, et une demi-dose les premières prises. CRI est réservé à l'adulte et déconseillé aux enfants, aux adolescents et aux femmes enceintes ou allaitantes. Ne l'associez pas à d'autres sources de caféine ou de stimulants, et demandez l'avis d'un professionnel de santé en cas d'hypertension, de trouble cardiaque ou de traitement médical.`,
+      `Environ ${FORMULE.cafeineTotale} par dose : ${FORMULE.cafeineDetail}. C'est une dose très forte, l'équivalent de six à sept expressos, au-dessus des repères de l'Autorité européenne de sécurité des aliments pour un adulte en bonne santé (200 mg en une prise, 400 mg par jour). Une dose par jour maximum, et une demi-dose les premières prises. FOOLS est réservé à l'adulte et déconseillé aux enfants, aux adolescents et aux femmes enceintes ou allaitantes. Ne l'associez pas à d'autres sources de caféine ou de stimulants, et demandez l'avis d'un professionnel de santé en cas d'hypertension, de trouble cardiaque ou de traitement médical.`,
   },
   {
-    question: "Pourquoi ça picote après avoir pris CRI ?",
+    question: "Pourquoi ça picote après avoir pris FOOLS ?",
     answer:
       "La bêta-alanine peut provoquer des picotements passagers sur la peau, et la capsaïcine une sensation de chaleur. Les premières prises, commencez par une demi-dose.",
   },
   {
-    question: "Qu'est-ce que CRI apporte à l'entraînement ?",
+    question: "Qu'est-ce que FOOLS apporte à l'entraînement ?",
     answer:
       `Des ingrédients à dose connue, pas une promesse. Par dose : 8 g de citrulline, 3,2 g de bêta-alanine, 1 g de tyrosine, 400 mg de théanine, ${FORMULE.cafeineTotale} de caféine et un complexe Focus de ${FORMULE.complexe.quantite}. Aucun de ces ingrédients ne porte d'allégation de santé autorisée dans l'Union européenne : on n'écrit donc pas ce qu'ils « font ». Le détail, ligne par ligne, est sur la page La formule.`,
   },

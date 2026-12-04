@@ -1,5 +1,6 @@
 "use client";
 
+import { productPath } from "@/lib/catalog/paths";
 import Link from "next/link";
 import { useState } from "react";
 import { useCart } from "./CartProvider";
@@ -69,7 +70,7 @@ export function CartDrawer({ offer }: { offer?: FlavourOffer | null }) {
                       <PotStack flavours={pots} className={pots.length > 1 ? "h-[76%] w-[84%]" : "h-[80%]"} />
                     </div>
                     <div className="flex-1">
-                      <Link href={`/produits/${i.slug}`} onClick={closeCart} className="font-medium hover:underline">{i.name}</Link>
+                      <Link href={productPath(i.slug)} onClick={closeCart} className="font-medium hover:underline">{i.name}</Link>
                       {i.detail && <p className="label mt-1 !text-[0.625rem] font-bold" style={{ color: i.flavours?.length === 1 ? getFlavour(i.flavours[0]).color : undefined }}>{i.detail}</p>}
                       <p className="mt-1 text-sm text-stone">{formatPrice(i.priceCents)}{full && <s className="ml-2 opacity-70">{formatPrice(full)}</s>}</p>
                       <div className="mt-2 flex items-center gap-3 text-sm">

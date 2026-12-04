@@ -2,7 +2,7 @@ import "server-only";
 import { Pool, type PoolClient, type QueryResultRow } from "pg";
 
 /**
- * L'accès à la base de SCULT (Postgres). Un seul réservoir de connexions par
+ * L'accès à la base de FOOLS (Postgres). Un seul réservoir de connexions par
  * instance du serveur ; en ligne, DATABASE_URL est l'adresse « pooled » de Neon.
  *
  * `query` et `one` pour une requête seule ; `tx` dès qu'il faut que plusieurs

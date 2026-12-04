@@ -13,7 +13,7 @@ const base = process.argv[2] ?? "http://localhost:3010";
 const browser = await chromium.launch({ channel: "chrome", args: ["--enable-webgl", "--ignore-gpu-blocklist"] });
 const ctx = await browser.newContext({ viewport: { width: 1440, height: 1200 }, deviceScaleFactor: 2, reducedMotion: "reduce" });
 const page = await ctx.newPage();
-await page.goto(`${base}/produits/cri`, { waitUntil: "networkidle" });
+await page.goto(`${base}/produits/pre-workout`, { waitUntil: "networkidle" });
 await page.waitForFunction(() => document.querySelector("model-viewer")?.loaded === true, null, { timeout: 30000 });
 await page.waitForTimeout(2500);
 // Fond transparent partout, rien d'autre que le pot dans le cadre

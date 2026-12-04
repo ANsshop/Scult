@@ -6,9 +6,9 @@ import { PaymentMarks } from "./PaymentMarks";
 import { Wordmark } from "./Wordmark";
 
 const COLS = [
-  { title: "Boutique", links: [["CRI · pré-workout", "/produits/cri"], ["Pochons de caféine", "/produits/pochons"], ["La formule", "/produits/cri#formule"], ["Le bouffon", "/#bouffon"], ["Panier", "/panier"]] },
+  { title: "Boutique", links: [["FOOLS · pré-workout", "/produits/pre-workout"], ["Pochons de caféine", "/produits/pochons"], ["La formule", "/produits/pre-workout#formule"], ["Le bouffon", "/#bouffon"], ["Panier", "/panier"]] },
   { title: "Comprendre", links: [["Guide du pré-workout", "/guide/pre-workout"], ["Citrulline", "/ingredients/citrulline"], ["Bêta-alanine", "/ingredients/beta-alanine"], ["Caféine", "/ingredients/cafeine"], ["L-théanine", "/ingredients/l-theanine"]] },
-  { title: "Aide", links: [["La formule, ligne par ligne", "/methode"], ["Questions fréquentes", "/faq"], ["Livraison & retours", "/livraison-retours"], ["Nous écrire", "mailto:hello@scult.eu"]] },
+  { title: "Aide", links: [["La formule, ligne par ligne", "/methode"], ["Questions fréquentes", "/faq"], ["Livraison & retours", "/livraison-retours"], ["Nous écrire", "mailto:contact@foolslabs.com"]] },
   { title: "Légal", links: [["CGV", "/cgv"], ["Mentions légales", "/mentions-legales"], ["Confidentialité", "/confidentialite"]] },
 ];
 
@@ -25,7 +25,7 @@ export async function Footer() {
       <div className="mx-auto max-w-[1360px] px-5 pb-8 pt-14 md:px-10 md:pb-10 md:pt-24">
         <div className="grid gap-12 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-16">
           <div>
-            <Link href="/" aria-label="SCULT — accueil" className="group inline-block">
+            <Link href="/" aria-label="FOOLS — accueil" className="group inline-block">
               {/* Le sourire chromé du couvercle, emblème de la marque : la photo du couvercle, détourée (public/brand/) */}
               <span className="sourire mb-7 w-[clamp(9rem,17vw,15rem)] origin-left transition-transform duration-500 ease-(--ease-scult) group-hover:scale-[1.04] md:mb-9">
                 {/* eslint-disable-next-line @next/next/no-img-element -- deux fichiers fixes, rien à optimiser */}
@@ -35,8 +35,8 @@ export async function Footer() {
             </Link>
             <p className="display mt-6 text-[clamp(1.5rem,2.6vw,2.4rem)] md:mt-8">{FOOTER.signature}</p>
             {launch.open
-              ? <ButtonLink href="/produits/cri" className="mt-7">Commander · 49 €</ButtonLink>
-              : <ButtonLink href="/produits/cri#liste" className="mt-7">{launch.waitlist ? `Être prévenu · ${launch.when}` : `Sortie · ${launch.when}`}</ButtonLink>}
+              ? <ButtonLink href="/produits/pre-workout" className="mt-7">Commander · 49 €</ButtonLink>
+              : <ButtonLink href="/produits/pre-workout#liste" className="mt-7">{launch.waitlist ? `Être prévenu · ${launch.when}` : `Sortie · ${launch.when}`}</ButtonLink>}
           </div>
 
           <nav aria-label="Pied de page" className="grid grid-cols-2 gap-x-8 gap-y-8 sm:grid-cols-4">
@@ -62,7 +62,7 @@ export async function Footer() {
             <PaymentMarks />
           </div>
           <div className="mt-6 flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
-            <p className="label text-discret">© {new Date().getFullYear()} SCULT · Fabriqué dans l&apos;UE<span className="hidden md:inline"> · Lot 001</span></p>
+            <p className="label text-discret">© {new Date().getFullYear()} FOOLS · Fabriqué dans l&apos;UE<span className="hidden md:inline"> · Lot 001</span></p>
             {/* Une balise <a>, pas <Link> : il faut un vrai chargement de page pour que l'intro joue */}
             <a href="/?intro=1" className="label text-discret underline underline-offset-4 hover:text-rose">{FOOTER.replay}</a>
           </div>

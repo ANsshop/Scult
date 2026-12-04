@@ -241,7 +241,7 @@ export function ProductPage({ product, offer, launch }: { product: Product; offe
           <Container className="py-16 md:py-20">
             <Link href={POCHONS.path} className="group grid items-center gap-6 rounded-card bg-white p-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] md:gap-12 md:p-8">
               {/* eslint-disable-next-line @next/next/no-img-element -- fichier fixe, déjà aux deux largeurs */}
-              <img src={pochonsImage("face", 600)} srcSet={`${pochonsImage("face", 600)} 600w, ${pochonsImage("face", 1100)} 1100w`} sizes="(min-width: 768px) 30vw, 90vw" alt="La boîte de pochons de caféine SCULT, vue de face" loading="lazy" className="mx-auto h-auto w-full max-w-[22rem] rounded-chip transition-transform duration-500 ease-(--ease-scult) group-hover:scale-[1.03]" />
+              <img src={pochonsImage("face", 600)} srcSet={`${pochonsImage("face", 600)} 600w, ${pochonsImage("face", 1100)} 1100w`} sizes="(min-width: 768px) 30vw, 90vw" alt="La boîte de pochons de caféine FOOLS, vue de face" loading="lazy" className="mx-auto h-auto w-full max-w-[22rem] rounded-chip transition-transform duration-500 ease-(--ease-scult) group-hover:scale-[1.03]" />
               <div>
                 <p className="flex flex-wrap items-center gap-3">
                   <span className="label text-discret">{FICHE.autre.eyebrow}</span>

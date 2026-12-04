@@ -32,7 +32,7 @@ export const POCHONS = {
     title: "1 boîte",
     detail: `${BOITE} pochons · ${DOSE} de caféine par pochon`,
     state: "Bientôt",
-    cta: { label: "Me prévenir", href: "mailto:hello@scult.eu?subject=Pochons%20de%20caf%C3%A9ine%20%3A%20pr%C3%A9venez-moi" },
+    cta: { label: "Me prévenir", href: "mailto:contact@foolslabs.com?subject=Pochons%20de%20caf%C3%A9ine%20%3A%20pr%C3%A9venez-moi" },
     note: "Pas encore en vente. Laissez-nous un e-mail, on vous écrit le jour de la sortie.",
     date: "TODO date de sortie",
   },
@@ -62,9 +62,9 @@ export const POCHONS = {
   gallery: {
     hint: "Faites tourner la boîte",
     label3d: "3D",
-    alt3d: "La boîte de pochons de caféine SCULT en 3D : ronde, blanche, le bouffon sur le couvercle, une bande rose sur la tranche",
+    alt3d: "La boîte de pochons de caféine FOOLS en 3D : ronde, blanche, le bouffon sur le couvercle, une bande rose sur la tranche",
     views: [
-      { id: "ouverte", alt: "La boîte de pochons SCULT ouverte : des pochons blancs serrés à l'intérieur, le couvercle au bouffon posé contre le bord" },
+      { id: "ouverte", alt: "La boîte de pochons FOOLS ouverte : des pochons blancs serrés à l'intérieur, le couvercle au bouffon posé contre le bord" },
       { id: "face", alt: "Le couvercle de la boîte de face : le bouffon, « Caféine 200 mg », « 30 pochons », « Sans nicotine », « Fraise piquante »" },
       { id: "a-plat", alt: "La boîte posée à plat, vue de trois quarts : le couvercle blanc illustré et la bande rose métallisée" },
       { id: "tranche", alt: "La boîte vue de côté : la bande rose métallisée, « 200 mg caféine · Sans nicotine »" },
@@ -90,15 +90,15 @@ export const POCHONS = {
   /** Le renvoi vers le pré-workout, en bas de page. */
   other: {
     eyebrow: HERO.eyebrow,
-    title: "CRI",
+    title: "FOOLS",
     text: `Le pré-workout en poudre, goût fraise piquante. ${HERO.text}`,
-    cta: { label: "Voir le pré-workout", href: "/produits/cri" },
-    image: { src: "/bouffon/pre-workout-scult-cri-face-1200.webp", alt: "Pot SCULT pré-workout vu de face : pot noir, nom SCULT en rose métallisé, le bouffon masqué sur l'étiquette", width: 1200, height: 1500 },
+    cta: { label: "Voir le pré-workout", href: "/produits/pre-workout" },
+    image: { src: "/bouffon/pre-workout-fools-face-1200.webp", alt: "Pot FOOLS pré-workout vu de face : pot noir, nom FOOLS en rose métallisé, le bouffon masqué sur l'étiquette", width: 1200, height: 1500 },
   },
 
   seo: {
     title: "Pochons de caféine — 200 mg, 30 pochons, fraise piquante",
-    description: `Les pochons de caféine SCULT : ${DOSE} par pochon, ${BOITE} pochons par boîte, goût fraise piquante. Sans nicotine, sans tabac. Bientôt disponible.`,
+    description: `Les pochons de caféine FOOLS : ${DOSE} par pochon, ${BOITE} pochons par boîte, goût fraise piquante. Sans nicotine, sans tabac. Bientôt disponible.`,
   },
 };
 

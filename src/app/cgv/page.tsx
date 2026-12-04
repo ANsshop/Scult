@@ -12,7 +12,7 @@ export default function Page() {
       <Header />
       <main>
         <LegalPage eyebrow="Légal" title="Conditions générales de vente" updated="octobre 2026">
-          <section><h2>1. Objet</h2><p>Les présentes conditions régissent les ventes conclues sur scult.eu entre l&apos;acheteur et [Raison sociale — à compléter], [forme juridique], immatriculée sous le n° [SIREN], dont le siège est situé [adresse].</p></section>
+          <section><h2>1. Objet</h2><p>Les présentes conditions régissent les ventes conclues sur foolslabs.com entre l&apos;acheteur et [Raison sociale — à compléter], [forme juridique], immatriculée sous le n° [SIREN], dont le siège est situé [adresse].</p></section>
           <section><h2>2. Produits et prix</h2><p>Les produits sont des compléments alimentaires au sens de la directive 2002/46/CE. Les prix sont indiqués en euros toutes taxes comprises, hors frais de livraison précisés avant validation.</p></section>
           <section><h2>3. Commande et paiement</h2><p>Paiement en ligne par carte bancaire, Apple Pay ou Google Pay via Stripe. La commande est ferme à réception de la confirmation de paiement.</p></section>
           <section><h2>4. Livraison</h2><p>Zones, tarifs et délais sont détaillés sur la page Livraison &amp; retours. Au-delà de 30 jours de retard, l&apos;acheteur peut annuler et être remboursé.</p></section>

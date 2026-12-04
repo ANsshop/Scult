@@ -4,7 +4,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 /**
  * Sendcloud : les étiquettes d'expédition et le suivi des colis. Même montage
  * que PTM : le compte Sendcloud de Peptide Partners, avec la marque et
- * l'adresse d'expéditeur propres à SCULT, par l'API v3 (`/shipments`) — l'API
+ * l'adresse d'expéditeur propres à FOOLS, par l'API v3 (`/shipments`) — l'API
  * v2 ne crée plus de colis sur les comptes récents, elle sert encore à lire et
  * à annuler.
  *
@@ -24,9 +24,9 @@ const id = (name: string) => { const n = Number(process.env[name]); return Numbe
 /** Ce qui manque pour créer des étiquettes, ou `null` si tout est prêt. */
 export function sendcloudProblem(): string | null {
   if (!process.env.SENDCLOUD_PUBLIC_KEY || !process.env.SENDCLOUD_SECRET_KEY) return "les clés Sendcloud manquent (SENDCLOUD_PUBLIC_KEY, SENDCLOUD_SECRET_KEY)";
-  if (!id("SENDCLOUD_SENDER_ADDRESS_ID")) return "l'adresse d'expéditeur SCULT manque (SENDCLOUD_SENDER_ADDRESS_ID)";
-  if (!id("SENDCLOUD_BRAND_ID")) return "la marque SCULT manque (SENDCLOUD_BRAND_ID)";
-  if (id("SENDCLOUD_SENDER_ADDRESS_ID") === FORBIDDEN_SENDER || id("SENDCLOUD_BRAND_ID") === FORBIDDEN_BRAND) return "l'adresse ou la marque configurée est celle du logisticien, pas celle de SCULT";
+  if (!id("SENDCLOUD_SENDER_ADDRESS_ID")) return "l'adresse d'expéditeur FOOLS manque (SENDCLOUD_SENDER_ADDRESS_ID)";
+  if (!id("SENDCLOUD_BRAND_ID")) return "la marque FOOLS manque (SENDCLOUD_BRAND_ID)";
+  if (id("SENDCLOUD_SENDER_ADDRESS_ID") === FORBIDDEN_SENDER || id("SENDCLOUD_BRAND_ID") === FORBIDDEN_BRAND) return "l'adresse ou la marque configurée est celle du logisticien, pas celle de FOOLS";
   return null;
 }
 export const sendcloudReady = () => sendcloudProblem() === null;

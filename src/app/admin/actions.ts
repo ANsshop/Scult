@@ -188,7 +188,7 @@ export async function productAction(form: FormData) {
   if (!name) back(page, { erreur: "Le nom est requis." });
   await saveProduct(id.data, { name, description: str(form, "description"), seoTitle: str(form, "seoTitle") || null, seoDescription: str(form, "seoDescription") || null, isActive: form.get("isActive") === "on" });
   refresh(true);
-  await submitIndexNow(["/", "/produits/cri"]);
+  await submitIndexNow(["/", "/produits/pre-workout"]);
   back(page, { ok: "Produit enregistré. Le site se met à jour dans la minute." });
 }
 
@@ -209,7 +209,7 @@ export async function variantAction(form: FormData) {
   if (!lowStockAt.success) back(page, { erreur: "Seuil d'alerte invalide." });
   await saveVariant(id.data, { priceCents: price, compareAtCents: compareAt, costCents: cost, lowStockAt: lowStockAt.data, isActive: form.get("isActive") === "on" });
   refresh(true);
-  await submitIndexNow(["/", "/produits/cri"]);
+  await submitIndexNow(["/", "/produits/pre-workout"]);
   back(page, { ok: "Article enregistré. Le prix de revient s'applique aux prochaines commandes." });
 }
 
@@ -310,9 +310,9 @@ export async function campaignAction(form: FormData) {
   if (intent === "new" || intent === "new-launch") {
     const id = await createCampaign(intent === "new-launch"
       ? {
-          name: "Sortie", audience: "waitlist", subject: "SCULT : c'est sorti", preheader: "Tu avais demandé à être prévenu.",
-          title: "C'est sorti.", body: "Tu avais demandé à être prévenu : le pré-workout SCULT est en vente depuis aujourd'hui.\n\nTODO : compléter (prix, contenance, livraison) avant d'envoyer.",
-          cta_label: "Voir le produit", cta_url: `${site}/produits/cri`,
+          name: "Sortie", audience: "waitlist", subject: "FOOLS : c'est sorti", preheader: "Tu avais demandé à être prévenu.",
+          title: "C'est sorti.", body: "Tu avais demandé à être prévenu : le pré-workout FOOLS est en vente depuis aujourd'hui.\n\nTODO : compléter (prix, contenance, livraison) avant d'envoyer.",
+          cta_label: "Voir le produit", cta_url: `${site}/produits/pre-workout`,
         }
       : { name: str(form, "name") || "Nouvelle campagne" });
     back(`/admin/campagnes/${id}`, { ok: "Brouillon créé." });

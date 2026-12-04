@@ -10,7 +10,7 @@ import path from "node:path";
  * Forme des données : docs/PP-API-CONTRACT.md (copie du contrat Limitless).
  * Mock local : PP_MOCK=1 → docs/mock/catalogue.json, même forme.
  *
- * Depuis le 2026-11-26, SCULT a sa propre base (lib/db.ts, lib/store/) : dès
+ * Depuis le 2026-11-26, FOOLS a sa propre base (lib/db.ts, lib/store/) : dès
  * que DATABASE_URL est renseignée, les trois fonctions ci-dessous lisent et
  * écrivent dans cette base, et ni le socle ni le catalogue de test ne servent.
  * Le reste du site ne voit pas la différence : mêmes fonctions, mêmes formes.
