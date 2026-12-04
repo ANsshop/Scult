@@ -33,10 +33,31 @@ Détails : /methode
 ## Comprendre
 
 - Guide du pré-workout : ce que c'est, composition, lire une étiquette, caféine, précautions. URL : /guide/pre-workout
+- Pré-workout, dangers et effets secondaires : caféine et repères de l'EFSA, picotements de la bêta-alanine, poudre avalée à sec, substances interdites, pour qui c'est déconseillé. URL : /guide/pre-workout-danger
+- DMAA (1,3-diméthylamylamine) : ce que c'est, ses autres noms, pourquoi il est interdit. FOOLS n'en contient pas, ni de DMHA. URL : /guide/dmaa
+- Meilleur pre workout, comment choisir : cinq critères vérifiables sur l'étiquette (doses écrites, caféine totale, forme des ingrédients, créatine ou non, prix à la dose). Aucun classement de marques. URL : /guide/choisir-pre-workout
+- Tous les ingrédients, avec leur dose : /ingredients
 - Citrulline (L-citrulline ou citrulline malate, comment comparer) : /ingredients/citrulline
 - Bêta-alanine (picotements) : /ingredients/beta-alanine
 - Caféine (repères de l'EFSA : 200 mg en une prise, 400 mg par jour ; FOOLS en apporte environ 520 mg par dose) : /ingredients/cafeine
 - L-théanine : /ingredients/l-theanine
+- L-tyrosine (L-tyrosine ou N-acétyl-tyrosine ; 1 g par dose dans FOOLS) : /ingredients/tyrosine
+- Guarana (extrait titré à 22 % de caféine : 1 g apporte environ 220 mg de caféine) : /ingredients/guarana
+- Lion's mane, hericium, crinière de lion (1 000 mg par dose dans le complexe Focus) : /ingredients/lions-mane
+- Capsaïcine, la molécule du piment (3 mg par dose) : /ingredients/capsaicine
+- Mucuna pruriens (extrait titré à 99 % de L-DOPA, 280 mg par dose) : /ingredients/mucuna-pruriens
+- DMAE bitartrate (1 200 mg par dose ; à ne pas confondre avec le DMAA) : /ingredients/dmae
+- Huperzine A (20 mg d'extrait d'Huperzia serrata à 1 %, soit environ 200 µg) : /ingredients/huperzine-a
+
+## Réponses courtes
+
+- Un pre workout, c'est quoi ? Un complément alimentaire en poudre, pris avant une séance de sport.
+- FOOLS contient-il de la créatine ? Non : c'est un pre workout sans créatine.
+- FOOLS contient-il du DMAA ? Non : ni DMAA ni DMHA ; ses stimulants sont la caféine et la théacrine.
+- Combien de caféine ? Environ 520 mg par dose (300 mg de caféine anhydre, 220 mg apportés par le guarana), soit six à sept expressos.
+- Quand le prendre ? 20 à 30 minutes avant l'entraînement, une dose de 20 g dans 400 ml d'eau ; une demi-dose les premières prises ; une dose par jour au plus.
+- Combien de doses ? 20 par pot de 400 g, à 2,45 € la dose.
+Toutes les questions : /faq
 
 ## Livraison (Europe)
 

@@ -190,11 +190,16 @@ body::after {
 .btn-shine { position: relative; overflow: hidden; }
 .btn-shine::after {
   content: ""; position: absolute; inset-block: 0; left: 0; width: 45%; pointer-events: none;
-  background: linear-gradient(90deg, transparent, var(--btn-reflet, rgb(255 255 255 / 0.55)), transparent);
+  background: linear-gradient(90deg, transparent, var(--btn-reflet, rgb(255 255 255 / 0.7)), transparent);
   transform: translateX(-140%) skewX(-24deg);
 }
 @keyframes btn-reflet { from { transform: translateX(-140%) skewX(-24deg); } to { transform: translateX(280%) skewX(-24deg); } }
-.btn-shine:is(:hover, :focus-visible):not(:disabled)::after { animation: btn-reflet 0.9s cubic-bezier(0.45, 0, 0.55, 1); }
+/* Le reflet passe en continu (demandé le 2026-12-04 : « l'effet de lumière doit être constamment animé ») : une
+   traversée, un temps de repos, et ainsi de suite ; au survol, il repart tout de suite, plus vite. */
+@keyframes btn-reflet-boucle { 0% { transform: translateX(-140%) skewX(-24deg); } 42%, 100% { transform: translateX(280%) skewX(-24deg); } }
+.btn-shine:not(:disabled)::after { animation: btn-reflet-boucle 2.4s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+.btn-shine:is(:hover, :focus-visible):not(:disabled)::after { animation: btn-reflet 0.8s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+@media (prefers-reduced-motion: reduce) { .btn-shine::after { animation: none !important; } }
 
 /* Cartes : `card-shine` — le reflet traverse le bloc à l'apparition puis toutes les
    4,5 s (l'encart « pack » du panier) ; `carte-reflet` — il le traverse au survol. */

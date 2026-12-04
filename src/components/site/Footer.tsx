@@ -7,7 +7,7 @@ import { Wordmark } from "./Wordmark";
 
 const COLS = [
   { title: "Boutique", links: [["FOOLS · pré-workout", "/produits/pre-workout"], ["Pochons de caféine", "/produits/pochons"], ["La formule", "/produits/pre-workout#formule"], ["Le bouffon", "/#bouffon"], ["Panier", "/panier"]] },
-  { title: "Comprendre", links: [["Guide du pré-workout", "/guide/pre-workout"], ["Citrulline", "/ingredients/citrulline"], ["Bêta-alanine", "/ingredients/beta-alanine"], ["Caféine", "/ingredients/cafeine"], ["L-théanine", "/ingredients/l-theanine"]] },
+  { title: "Comprendre", links: [["Guide du pré-workout", "/guide/pre-workout"], ["Dangers et effets secondaires", "/guide/pre-workout-danger"], ["Bien choisir son pré-workout", "/guide/choisir-pre-workout"], ["DMAA", "/guide/dmaa"], ["Tous les ingrédients", "/ingredients"], ["Citrulline", "/ingredients/citrulline"], ["Bêta-alanine", "/ingredients/beta-alanine"], ["Caféine", "/ingredients/cafeine"], ["Guarana", "/ingredients/guarana"], ["Tyrosine", "/ingredients/tyrosine"]] },
   { title: "Aide", links: [["La formule, ligne par ligne", "/methode"], ["Questions fréquentes", "/faq"], ["Livraison & retours", "/livraison-retours"], ["Nous écrire", "mailto:contact@foolslabs.com"]] },
   { title: "Légal", links: [["CGV", "/cgv"], ["Mentions légales", "/mentions-legales"], ["Confidentialité", "/confidentialite"]] },
 ];

@@ -2,7 +2,7 @@ import { productPath } from "@/lib/catalog/paths";
 import type { MetadataRoute } from "next";
 import { getCatalogue } from "@/lib/pp/client";
 import { getProducts } from "@/lib/catalog/queries";
-import { GUIDE, INGREDIENTS, UPDATED } from "@/lib/content/guides";
+import { GUIDE, GUIDES, INGREDIENTS, UPDATED } from "@/lib/content/guides";
 import { siteOrigin } from "@/lib/seo";
 
 /**
@@ -23,6 +23,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${origin}/`, lastModified: catalogueDate },
     ...products.map((p) => ({ url: `${origin}${productPath(p.slug)}`, lastModified: catalogueDate, images: p.images.map((i) => abs(i.url)) })),
     { url: `${origin}${GUIDE.path}`, lastModified: UPDATED },
+    ...GUIDES.map((g) => ({ url: `${origin}/guide/${g.slug}`, lastModified: UPDATED })),
+    { url: `${origin}/ingredients`, lastModified: UPDATED },
     ...INGREDIENTS.map((i) => ({ url: `${origin}/ingredients/${i.slug}`, lastModified: UPDATED })),
     ...["/methode", "/faq", "/livraison-retours", "/cgv", "/mentions-legales", "/confidentialite"].map((path) => ({ url: `${origin}${path}` })),
   ];

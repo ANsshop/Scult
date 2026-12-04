@@ -51,6 +51,8 @@ export const NAV = [
 /** Hero dark de l'accueil. */
 export const HERO = {
   eyebrow: "N°001 — PRE-WORKOUT",
+  /** La pastille rose du hero : le total de caféine, mis en évidence (demandé le 2026-12-04). */
+  badge: `${FORMULE.cafeineTotale} de caféine par dose`,
   /** Le H1 : `accent` est la partie en rose. */
   title: { main: "T'as cru", accent: "quoi ?" },
   text: `${DOSAGES} Zéro paillettes.`,
@@ -107,6 +109,8 @@ export const KEY_FACTS = {
   heading: "Ce qu'il y a dans une dose.",
   link: "Que contient le complexe Focus ?",
   cta: { label: "Voir le produit", href: "/produits/pre-workout" },
+  /** Le total de caféine, en très grand, en tête de la section (accueil). */
+  cafeine: { label: "de caféine par dose", eyebrow: "Le chiffre à connaître" },
 };
 
 /**

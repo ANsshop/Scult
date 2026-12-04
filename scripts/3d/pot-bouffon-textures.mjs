@@ -136,7 +136,9 @@ const CALLOUTS = [
   { photo: "CITRULLINE 8 G", texte: `CITRULLINE ${shortDose(actif("L-citrulline"))}`, x0: 1242, x1: 1679, top: 647, h: 79, pente: -0.057 },
   { photo: "BÊTA-ALANINE 4 G", texte: `BÊTA-ALANINE ${shortDose(actif("Bêta-alanine"))}`, x0: 2351, x1: 2873, top: 637, h: 80, pente: 0.0466 },
   // Le total de caféine, mis en évidence (demandé le 2026-12-04) : cartouche plus haut, plein, en rose, texte noir en gras
-  { photo: "CAFÉINE 150 MG", texte: `CAFÉINE ${shortDose(FORMULE.cafeineTotale)}`, x0: 2328, x1: 2818, top: 1037, h: 112, pente: 0.0587, plein: true },
+  { photo: "CAFÉINE 150 MG", texte: `CAFÉINE ${shortDose(FORMULE.cafeineTotale)}`, x0: 2262, x1: 2752, top: 1034, h: 112, pente: 0.0587, plein: true,
+    // le cadre de la photo, que le nouveau cartouche (décalé à gauche) ne recouvre plus en entier : effacé d'abord
+    ancien: { x0: 2398, x1: 2874, top: 1055, h: 81 } },
 ];
 /** Le texte en tracés (pas de police à installer), centré en (0, 0), à la taille qui tient dans `max`. */
 function textPath(text, size, max, tracking = 0.055, font = FONT) {
@@ -320,7 +322,9 @@ async function calloutLayer() {
   const shapes = todo.map((c) => {
     const w = c.x1 - c.x0, cx = (c.x0 + c.x1) / 2, cy = c.top + c.h / 2, deg = (Math.atan(c.pente) * 180) / Math.PI;
     console.log(`  cartouche : « ${c.photo} » → « ${c.texte} »`);
-    if (c.plein) return `<g transform="translate(${cx} ${cy}) skewY(${deg.toFixed(3)})">
+    const a = c.ancien;
+    const efface = a ? `<g transform="translate(${(a.x0 + a.x1) / 2} ${a.top + a.h / 2}) skewY(${deg.toFixed(3)})"><rect x="${-(a.x1 - a.x0) / 2 - 10}" y="${-a.h / 2 - 10}" width="${a.x1 - a.x0 + 20}" height="${a.h + 20}" rx="14" fill="rgb(${BLACK},${BLACK},${BLACK})"/></g>` : "";
+    if (c.plein) return `${efface}<g transform="translate(${cx} ${cy}) skewY(${deg.toFixed(3)})">
       <rect x="${-w / 2 - 3}" y="${-c.h / 2 - 3}" width="${w + 6}" height="${c.h + 6}" rx="16" fill="rgb(${BLACK},${BLACK},${BLACK})"/>
       <rect x="${-w / 2 + 2}" y="${-c.h / 2 + 2}" width="${w - 4}" height="${c.h - 4}" rx="14" fill="url(#film)"/>
       <path d="${textPath(c.texte, 80, w - 56, 0.045, FONT_GRAS)}" fill="rgb(14,14,14)"/>

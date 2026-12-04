@@ -8,8 +8,8 @@ import { FaqList } from "@/components/site/FaqList";
 import { breadcrumbJsonLd, faqPageJsonLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Questions fréquentes",
-  description: "Composition et dosages de FOOLS, caféine, picotements, délais et tarifs de livraison en Europe, retours, paiement, fabrication.",
+  title: "FAQ pre workout : caféine, picotements, DMAA, livraison",
+  description: "Les questions qu'on pose avant d'acheter un pre workout : ce que c'est, combien de caféine, pourquoi ça picote, DMAA, créatine, quand le prendre. Et pour FOOLS : livraison en Europe, retours, paiement.",
   alternates: { canonical: "/faq" },
 };
 

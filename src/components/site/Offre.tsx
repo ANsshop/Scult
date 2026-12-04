@@ -88,7 +88,8 @@ export function OfferSteps({ offer, launch, base = "", className = "" }: { offer
  */
 export function OfferRecap({ offer, launch, base = "" }: { offer: FlavourOffer; launch: Launch; base?: string }) {
   const { pack } = offer;
-  const mini = getFlavour(offer.flavours[0]).mini;
+  // Le pot détouré, en grand (800 px) : à 400 px il était flou une fois agrandi dans cette bande.
+  const mini = getFlavour(offer.flavours[0]).mini.replace(/-400\.(webp|avif)$/, "-800.$1");
   const perDose = (cents: number, units: number) => formatPrice(Math.round(cents / (FORMULE.doses * units)));
   const lines = [
     { title: OFFRE.recap.single, priceCents: offer.unitPriceCents, fullCents: 0, units: 1 },
@@ -121,7 +122,7 @@ export function OfferRecap({ offer, launch, base = "" }: { offer: FlavourOffer; 
         {/* Deux pots, l'un devant l'autre : le pack. Décor : le texte à côté dit déjà tout. */}
         <div aria-hidden className="relative mx-auto h-56 w-64 md:h-80 md:w-[22rem]">
           {/* eslint-disable-next-line @next/next/no-img-element -- petit fichier fixe, déjà à la bonne taille */}
-          <img src={mini} alt="" loading="lazy" className="absolute bottom-0 left-[6%] h-[88%] w-auto -rotate-6 opacity-90" />
+          <img src={mini} alt="" loading="lazy" className="absolute bottom-0 left-[6%] h-[88%] w-auto -rotate-6" />
           {/* eslint-disable-next-line @next/next/no-img-element -- idem */}
           <img src={mini} alt="" loading="lazy" className="absolute bottom-0 right-[6%] h-full w-auto rotate-3" />
         </div>

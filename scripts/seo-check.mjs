@@ -26,7 +26,7 @@ check("accueil : un seul h1", h1(home.text).length === 1, h1(home.text).join(" |
 
 const prod = await get("/produits/pre-workout");
 const p = ld(prod.text).find((d) => d["@type"] === "Product");
-check("fiche : titre et description écrits pour la recherche", title(prod.text)?.startsWith("FOOLS Pre-Workout") && (meta(prod.text, "description") ?? "").includes("pré-workout"), title(prod.text));
+check("fiche : titre et description écrits pour la recherche", title(prod.text)?.startsWith("FOOLS Pre-Workout") && /pr[ée][- ]workout/i.test(meta(prod.text, "description") ?? ""), title(prod.text));
 check("fiche : le h1 porte le nom et ce que c'est", h1(prod.text).length === 1 && /FOOLS.*pr[ée]-workout/i.test(h1(prod.text)[0]), h1(prod.text)[0]);
 check("fiche : lien canonique", prod.text.includes(`<link rel="canonical" href="${base}/produits/pre-workout"`));
 // Avant la sortie (la fiche montre « Sortie · … » à la place du bouton d'achat), le produit ne doit pas être annoncé en stock.
@@ -43,18 +43,24 @@ check("fiche : image de partage = la photo du produit, 1200 px", (meta(prod.text
 const guide = await get("/guide/pre-workout");
 const art = ld(guide.text);
 check("guide : 200, un h1, Article daté, questions, fil d'Ariane", guide.status === 200 && h1(guide.text).length === 1 && art.some((d) => d["@type"] === "Article" && d.dateModified) && art.some((d) => d["@type"] === "FAQPage") && art.some((d) => d["@type"] === "BreadcrumbList"), title(guide.text));
-check("guide : sources citées et liens vers les quatre ingrédients", guide.text.includes("efsa.europa.eu") && ["citrulline", "beta-alanine", "cafeine", "l-theanine"].every((s) => guide.text.includes(`/ingredients/${s}`)));
-for (const s of ["citrulline", "beta-alanine", "cafeine", "l-theanine"]) {
+check("guide : sources citées et liens vers les onze ingrédients", guide.text.includes("efsa.europa.eu") && ["citrulline", "beta-alanine", "cafeine", "l-theanine", "tyrosine", "guarana", "lions-mane", "capsaicine", "mucuna-pruriens", "dmae", "huperzine-a"].every((s) => guide.text.includes(`/ingredients/${s}`)));
+for (const s of ["citrulline", "beta-alanine", "cafeine", "l-theanine", "tyrosine", "guarana", "lions-mane", "capsaicine", "mucuna-pruriens", "dmae", "huperzine-a"]) {
   const r = await get(`/ingredients/${s}`);
   check(`ingrédient ${s} : 200, un h1, canonique`, r.status === 200 && h1(r.text).length === 1 && r.text.includes(`<link rel="canonical" href="${base}/ingredients/${s}"`), title(r.text));
 }
+for (const s of ["pre-workout-danger", "dmaa", "choisir-pre-workout"]) {
+  const r = await get(`/guide/${s}`);
+  const d = ld(r.text);
+  check(`guide ${s} : 200, un h1, canonique, Article, questions`, r.status === 200 && h1(r.text).length === 1 && r.text.includes(`<link rel="canonical" href="${base}/guide/${s}"`) && d.some((x) => x["@type"] === "Article") && d.some((x) => x["@type"] === "FAQPage"), title(r.text));
+}
+check("guide inconnu : vraie 404", (await get("/guide/nexiste-pas")).status === 404);
 check("ingrédient inconnu : vraie 404", (await get("/ingredients/nexiste-pas")).status === 404);
 
 const robots = (await get("/robots.txt")).text;
 check("robots.txt : moteurs de réponse nommés, zones privées fermées, sitemap", ["OAI-SearchBot", "ClaudeBot", "PerplexityBot", "Google-Extended", "bingbot", "MistralAI-Index"].every((b) => robots.includes(`User-Agent: ${b}`)) && robots.includes("Disallow: /admin") && robots.includes(`Sitemap: ${base}/sitemap.xml`));
 const sm = (await get("/sitemap.xml")).text;
 const locs = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-check("sitemap : accueil, fiche, guide, 4 ingrédients, pages d'aide ; ni admin ni pochons", locs.includes(`${base}/guide/pre-workout`) && locs.filter((l) => l.includes("/ingredients/")).length === 4 && !sm.includes("/admin") && !sm.includes("pochons") && !sm.includes("<priority>") && !sm.includes("<changefreq>"), `${locs.length} adresses`);
+check("sitemap : accueil, fiche, 4 guides, 11 ingrédients, pages d'aide ; ni admin ni pochons", locs.includes(`${base}/guide/pre-workout`) && locs.includes(`${base}/ingredients`) && locs.filter((l) => l.includes("/ingredients/")).length === 11 && locs.includes(`${base}/guide/pre-workout-danger`) && locs.includes(`${base}/guide/dmaa`) && locs.includes(`${base}/guide/choisir-pre-workout`) && !sm.includes("/admin") && !sm.includes("pochons") && !sm.includes("<priority>") && !sm.includes("<changefreq>"), `${locs.length} adresses`);
 check("sitemap : images de la fiche produit déclarées", (sm.match(/<image:loc>/g) ?? []).length >= 3 && sm.includes("pre-workout-fools-face"));
 const statuses = await Promise.all(locs.map(async (l) => (await fetch(l)).status));
 check("sitemap : toutes les adresses répondent 200", statuses.every((s) => s === 200), statuses.filter((s) => s !== 200).join(","));

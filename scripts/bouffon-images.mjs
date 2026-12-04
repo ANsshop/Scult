@@ -64,7 +64,13 @@ const GROS_PLANS = {
   "pre-workout-fools-detail-dos": POT("detail-dos"),
 };
 /** Le pot détouré, sans fond : les vignettes du panier et l'animation d'ajout au panier. */
-const DETOURE = { name: "pre-workout-fools-detoure", from: "pre-workout-fools-face", widths: [200, 400] };
+const DETOURE = { name: "pre-workout-fools-detoure", from: "pre-workout-fools-face", widths: [200, 400, 800] };
+/**
+ * Le rendu 3D sort le noir mat du pot en gris anthracite : posé sur un fond noir (la bande « Prends ta dose »), il
+ * paraissait délavé. On resserre donc les tons de chaque rendu — noirs plus profonds, rose plus dense — avant de
+ * le poser : le pot est noir, comme sur les affiches.
+ */
+const DENSE = (img) => img.linear(1.3, -34);
 
 mkdirSync(SRC, { recursive: true });
 mkdirSync(OUT, { recursive: true });
@@ -120,11 +126,11 @@ for (const [name, { file, local, widths, crop }] of Object.entries(IMAGES)) {
 // Les pots sur fond blanc.
 for (const [name, path] of Object.entries(GROS_PLANS)) {
   const meta = await sharp(path).metadata();
-  await emit(name, () => sharp(path).flatten({ background: "#ffffff" }), [400, 800, 1200, 1600], meta.width, meta.height);
+  await emit(name, () => DENSE(sharp(path)).flatten({ background: "#ffffff" }), [400, 800, 1200, 1600], meta.width, meta.height);
 }
 for (const [name, { local: path, canvas: [W, H], height, centre = false, widths }] of Object.entries(BLANC)) {
   // Le pot seul : on retire le vide autour, puis on le réduit d'un bloc (largeur et hauteur ensemble).
-  const pot = await sharp(path).trim({ threshold: 1 }).toBuffer({ resolveWithObject: true });
+  const pot = await DENSE(sharp(path).trim({ threshold: 1 })).png().toBuffer({ resolveWithObject: true });
   const h = Math.round(H * height);
   const w = Math.round((h * pot.info.width) / pot.info.height);
   if (w > W * 0.94) { console.error(`✗ ${name} : le pot déborde du cadre (${w} px pour ${W}).`); process.exit(1); }

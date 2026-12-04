@@ -99,11 +99,12 @@ function SlideAffiche({ first = false, images, alt, eyebrow, badge, title, text,
       <span aria-hidden className="absolute left-0 top-(--entete) z-10 h-1.5 w-[min(44vw,36rem)] bg-rose" />
 
       {/* Sur-titre et titre. Mobile : en bas, sur les jambes du bouffon, juste au-dessus du bouton. */}
-      <div className={`absolute inset-x-0 bottom-[6.75rem] z-10 px-5 text-center lg:static lg:w-[min(46rem,45vw)] lg:pr-0 lg:text-left ${COLONNE}`}>
+      <div className={`absolute inset-x-0 ${badge ? "bottom-[9.6rem]" : "bottom-[6.75rem]"} z-10 px-5 text-center lg:static lg:w-[min(46rem,45vw)] lg:pr-0 lg:text-left ${COLONNE}`}>
         {eyebrow && <p className="label hidden text-doux lg:block">{eyebrow}</p>}
-        {badge && <p className="label hidden rounded-full bg-rose px-3 py-1 font-bold text-noir lg:inline-block">{badge}</p>}
+        {badge && <p className="label hidden rounded-full bg-rose px-4 py-1.5 !text-[0.82rem] font-bold text-noir lg:mt-4 lg:inline-block">{badge}</p>}
         {/* `data-texte` : le double rose du titre, qui saute pendant le glitch (intro.css) */}
         <Title {...(first ? { "data-texte": `${title.main}\n${title.accent}` } : {})} className={`${first ? "hero-titre " : ""}affiche lg:mt-5 ${size}`}>
+          {first && <span className="sr-only">FOOLS Pre-Workout, le pre workout fortement dosé. </span>}
           {title.main}<br /><span className="text-rose [text-shadow:none]">{title.accent}</span>
         </Title>
       </div>
@@ -139,7 +140,7 @@ function SlideAffiche({ first = false, images, alt, eyebrow, badge, title, text,
         <p className="hidden text-balance text-[1.05rem] leading-relaxed text-doux lg:block">{text}</p>
         <div className="flex flex-col items-center gap-2.5 lg:mt-9 lg:flex-row lg:gap-8">
           {/* Mobile : la pastille au-dessus du bouton (en haut, elle tomberait sur le bonnet) */}
-          {badge && <p className="label rounded-full bg-rose px-3 py-1 font-bold text-noir lg:hidden">{badge}</p>}
+          {badge && <p className="label rounded-full bg-rose px-3.5 py-1.5 !text-[0.8rem] font-bold text-noir lg:hidden">{badge}</p>}
           <ButtonLink href={cta.href} className="h-[3.25rem] w-full !text-[0.85rem] lg:h-14 lg:w-auto lg:px-10">{cta.label}</ButtonLink>
           {secondary && <Link href={secondary.href} className={`${LIEN} hidden lg:inline`}>{secondary.label}</Link>}
         </div>

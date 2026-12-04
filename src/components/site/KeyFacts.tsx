@@ -82,7 +82,20 @@ export function DoseSection() {
     <section id="dose" aria-labelledby="dose-titre" className="scroll-mt-(--entete) border-b bg-fond">
       <Container className="py-16 md:py-24">
         <SectionHead eyebrow={KEY_FACTS.eyebrow} heading={KEY_FACTS.heading} id="dose-titre" />
-        <div className="mt-8 grid items-start gap-4 md:mt-10 md:grid-cols-2 md:gap-6">
+        {/* Le total de caféine, en très grand (demandé le 2026-12-04) : un chiffre, d'où il vient, et l'avertissement du pot */}
+        <div className="sombre mt-8 grid items-center gap-x-10 gap-y-4 rounded-card bg-fond p-6 text-texte md:mt-10 md:grid-cols-[auto_minmax(0,1fr)] md:p-9">
+          <p>
+            <span className="label block text-discret">{KEY_FACTS.cafeine.eyebrow}</span>
+            <strong className="display mt-2 block text-[clamp(4rem,13vw,8.5rem)] !leading-[0.82] text-rose tabular-nums">{FORMULE.cafeineTotale}</strong>
+            <span className="display mt-2 block text-[clamp(1.2rem,2.6vw,1.9rem)]">{KEY_FACTS.cafeine.label}</span>
+          </p>
+          <div className="text-[0.98rem] leading-relaxed text-doux md:border-l md:pl-10">
+            <p className="text-texte">{FORMULE.cafeineDetail.charAt(0).toUpperCase() + FORMULE.cafeineDetail.slice(1)}.</p>
+            <p className="mt-2">{FORMULE.avertissementCafeine} {FORMULE.usageFort}</p>
+            <Link href="/ingredients/cafeine" className="mt-3 inline-block font-medium text-texte underline decoration-rose decoration-2 underline-offset-[5px] hover:text-rose">Les repères pour la caféine</Link>
+          </div>
+        </div>
+        <div className="mt-4 grid items-start gap-4 md:mt-6 md:grid-cols-2 md:gap-6">
           <div>
             <KeyFacts />
             <ButtonLink href={KEY_FACTS.cta.href} className="mt-6 md:h-14 md:px-10">{KEY_FACTS.cta.label}</ButtonLink>

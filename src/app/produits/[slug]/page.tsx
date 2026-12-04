@@ -14,6 +14,19 @@ import { formatPrice } from "@/lib/utils";
 export const revalidate = 60;
 
 /** Fiches prégénérées depuis le catalogue ; un slug absent de l'API → 404. */
+/** Les chiffres d'une dose, pour les données structurées : la portion, les doses par pot, la caféine totale, chaque actif, le complexe. */
+function doseProperties(slug: string): [string, string][] | undefined {
+  const info = PRODUCT_INFO[slug];
+  if (!info) return undefined;
+  return [
+    ["Portion", info.serving.replace(/^.*1 dose = ([^)]+)\).*$/, "$1")],
+    ["Doses par pot", String(info.servings)],
+    ...(info.caffeineWarning ? ([["Caféine totale par dose", info.caffeineWarning.replace(/^.*\((?:environ )?([^)]*?) par dose\).*$/, "$1")]] as [string, string][]) : []),
+    ...info.nutrition.map((n) => [`${n.name} par dose`, n.amount] as [string, string]),
+    ...(info.blend ? ([[`${info.blend.name} par dose`, info.blend.amount]] as [string, string][]) : []),
+  ];
+}
+
 export async function generateStaticParams() {
   return (await getProducts()).map((p) => ({ slug: publicSlug(p.slug) }));
 }
@@ -43,7 +56,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   const launch = await getLaunch();
   return (
     <>
-      <JsonLd data={productJsonLd(product, { label: PRODUCT_INFO[product.slug]?.label, netGrams: PRODUCT_INFO[product.slug]?.netGrams, sold: launch.open })} />
+      <JsonLd data={productJsonLd(product, { label: PRODUCT_INFO[product.slug]?.label, netGrams: PRODUCT_INFO[product.slug]?.netGrams, sold: launch.open, properties: doseProperties(product.slug) })} />
       <JsonLd data={breadcrumbJsonLd([{ name: "Accueil", path: "/" }, { name: product.name, path: productPath(product.slug) }])} />
       <Header />
       <main><ProductPage product={product} offer={await getFlavourOffer(product.slug)} launch={launch} /></main>
