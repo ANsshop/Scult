@@ -374,3 +374,57 @@ body:has(.admin) { background: #f4f3f0; }
 .admin { font-feature-settings: "cv11", "ss01"; }
 .admin details > summary { list-style: none; }
 .admin details > summary::-webkit-details-marker { display: none; }
+
+/* — Ticket à gratter (components/site/ScratchTicket.tsx) — */
+/* La fenêtre : un liseré arc-en-ciel rose et or qui tourne, un fond rose vif, un halo. Volontairement très coloré
+   (demandé le 2026-12-04 : « il faut créer de la dopamine ») : c'est le seul endroit du site qui sort du noir. */
+@property --ticket-tour { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes ticket-tour { to { --ticket-tour: 360deg; } }
+.ticket-fenetre {
+  background: conic-gradient(from var(--ticket-tour), #ffe066, #ff2f92, #9b5cff, #37e6ff, #ffe066, #ff7ac1, #ffe066);
+  box-shadow: 0 0 70px rgb(255 47 146 / 0.6), 0 30px 90px rgb(0 0 0 / 0.6);
+  animation: ticket-tour 5s linear infinite;
+}
+.ticket-fenetre[open] { animation: ticket-tour 5s linear infinite, ticket-entree 0.5s cubic-bezier(0.2, 0.9, 0.25, 1.25) both; }
+@keyframes ticket-entree { from { transform: scale(0.8) rotate(-3deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.ticket-fond {
+  background:
+    radial-gradient(90% 60% at 100% 0%, rgb(255 224 102 / 0.55), transparent 60%),
+    radial-gradient(80% 60% at 0% 100%, rgb(155 92 255 / 0.5), transparent 62%),
+    linear-gradient(150deg, #ff2f92 0%, #e0127a 45%, #a10d5c 100%);
+}
+/* L'or : le lot, le code, le mot fort du titre */
+.ticket-or {
+  background: linear-gradient(180deg, #fffdf0 0%, #fff3ad 40%, #ffe066 75%, #ffd23f 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 2px 1px rgb(60 0 30 / 0.45));
+}
+.ticket-bouton { background: linear-gradient(180deg, #fff3b0, #ffd23f 55%, #ffb300); box-shadow: 0 4px 0 #b97a00, 0 10px 24px rgb(0 0 0 / 0.3); }
+.ticket-bouton:active { translate: 0 3px; box-shadow: 0 1px 0 #b97a00; }
+/* Les deux encoches sur les côtés du ticket, comme un billet détaché de sa souche */
+.ticket-carte {
+  border: 2px dashed rgb(255 224 102 / 0.85);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.35);
+}
+/* Le reflet qui traverse le film doré, en boucle */
+@keyframes ticket-brillance { 0% { transform: translateX(-130%) skewX(-22deg); } 55%, 100% { transform: translateX(230%) skewX(-22deg); } }
+.ticket-brillance { overflow: hidden; }
+.ticket-brillance::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 38%; background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.75), transparent); animation: ticket-brillance 1.9s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+/* Le lot, quand le film est gratté : il arrive d'un coup, avec un halo qui retombe ; la carte pulse en or */
+@keyframes ticket-lot { 0% { transform: scale(0.6) rotate(-6deg); opacity: 0.2; } 55% { transform: scale(1.14) rotate(2deg); opacity: 1; } 78% { transform: scale(0.97); } 100% { transform: none; } }
+.ticket-lot { animation: ticket-lot 0.75s cubic-bezier(0.2, 0.9, 0.25, 1.2) both; }
+@keyframes ticket-halo { 0%, 100% { box-shadow: 0 0 0 0 rgb(255 224 102 / 0.75), 0 10px 30px rgb(0 0 0 / 0.35); } 50% { box-shadow: 0 0 34px 6px rgb(255 224 102 / 0.75), 0 10px 30px rgb(0 0 0 / 0.35); } }
+.ticket-carte-gagnee { animation: ticket-halo 1.5s ease-in-out infinite; }
+@keyframes ticket-jeton { 0%, 100% { scale: 1; } 50% { scale: 1.14; } }
+.ticket-jeton-gagne { animation: ticket-jeton 0.9s ease-in-out infinite; box-shadow: 0 0 18px rgb(255 224 102 / 0.9); }
+/* L'onglet sur le bord droit : il glisse dans l'écran, puis remue de temps en temps */
+@keyframes ticket-onglet { from { transform: translate(100%, -50%); } to { transform: translate(0, -50%); } }
+@keyframes ticket-remue { 0%, 80%, 100% { transform: translate(0, -50%); } 84% { transform: translate(-7px, -50%) rotate(-3deg); } 89% { transform: translate(0, -50%) rotate(2deg); } 94% { transform: translate(-4px, -50%); } }
+.ticket-onglet { background: linear-gradient(180deg, #ffe066, #ff2f92); transform: translate(0, -50%); animation: ticket-onglet 0.45s cubic-bezier(0.2, 0.9, 0.25, 1) both, ticket-remue 4.5s ease-in-out 1.2s infinite; }
+/* Les visuels des lots : le ruban « offert » du pot, la cocarde du gain qui tourne doucement */
+.ticket-ruban { background: linear-gradient(180deg, #fff3b0, #ffd23f 60%, #ffb300); box-shadow: 0 2px 0 #b97a00, 0 4px 10px rgb(0 0 0 / 0.4); }
+@keyframes ticket-cocarde { to { rotate: 360deg; } }
+.ticket-cocarde { animation: ticket-cocarde 14s linear infinite; transform-origin: 50% 50%; }
+@media (prefers-reduced-motion: reduce) {
+  .ticket-cocarde, .ticket-fenetre, .ticket-fenetre[open], .ticket-lot, .ticket-onglet, .ticket-carte-gagnee, .ticket-jeton-gagne, .ticket-brillance::after { animation: none; }
+}

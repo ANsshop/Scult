@@ -2,7 +2,7 @@ import "server-only";
 import { randomInt } from "node:crypto";
 import { db, tx, type Db } from "@/lib/db";
 import { PpError, type PpCartLine, type PpOrder, type PpOrderInput, type PpQuote } from "@/lib/pp/client";
-import { findPromo, promoDiscount, promoProblem } from "./promos";
+import { findPromo, promoDiscount, promoProblem, type Promo } from "./promos";
 
 /**
  * Les commandes de FOOLS : chiffrer un panier, écrire une commande payée, la
@@ -60,6 +60,29 @@ async function priced(on: Db, lines: PpCartLine[], onlyOnSale: boolean) {
   });
 }
 
+type Priced = Awaited<ReturnType<typeof priced>>;
+
+/**
+ * La remise d'un code sur un panier. Pourcentage ou montant : sur le sous-total (donc cumulé avec le prix du pack).
+ * « Pot offert » (ticket à gratter, 2026-12-04) : un pot gratuit pour un pot acheté — la remise est l'écart entre ce
+ * panier et le même avec un pot de moins, au meilleur prix (pack compris). Deux pots en pack : on paie un pot.
+ * Un seul pot au panier : rien à offrir, remise 0.
+ */
+async function cartDiscount(on: Db, promo: Promo, items: Priced, subtotalCents: number): Promise<number> {
+  if (promo.discount_type !== "free_pot") return promoDiscount(promo, subtotalCents);
+  const units = items.reduce((s, l) => s + l.quantity * l.variant.unit_count, 0);
+  if (units < 2) return 0;
+  const prices = await on.query<{ unit_count: number; price_cents: number }>(
+    "select unit_count, price_cents from variants where (id = any($1::uuid[]) or stock_variant_id = any($1::uuid[])) and is_active order by price_cents",
+    [[...new Set(items.map((l) => l.variant.holder_id))]],
+  );
+  const single = prices.find((v) => v.unit_count === 1)?.price_cents;
+  if (!single) return 0;
+  const pack = Math.min(prices.find((v) => v.unit_count === 2)?.price_cents ?? 2 * single, 2 * single);
+  const best = (n: number) => Math.floor(n / 2) * pack + (n % 2) * single;
+  return Math.max(0, Math.min(subtotalCents - best(units - 1), single, subtotalCents));
+}
+
 /**
  * Le prix d'un panier : les lignes aux prix de la base, et la remise du code
  * s'il s'applique. Un code inconnu ou refusé ne s'applique pas (`promoCode:
@@ -70,13 +93,16 @@ export async function quoteFromDb(lines: PpCartLine[], promoCode?: string): Prom
   const items = await priced(db, lines, true);
   const subtotalCents = items.reduce((s, l) => s + l.lineCents, 0);
   const promo = promoCode?.trim() ? await findPromo(promoCode) : null;
-  const problem = !promoCode?.trim() ? null : promo ? promoProblem(promo, subtotalCents) : "Ce code promo n'existe pas.";
+  let problem = !promoCode?.trim() ? null : promo ? promoProblem(promo, subtotalCents) : "Ce code promo n'existe pas.";
+  const discount = promo && !problem ? await cartDiscount(db, promo, items, subtotalCents) : 0;
+  // Le pot offert l'est avec un pot acheté : avec un seul pot au panier, il n'y a rien à offrir.
+  if (promo && !problem && promo.discount_type === "free_pot" && discount === 0) problem = "Ton pot offert : ajoute un deuxième pot au panier, il passe à 0 €.";
   const applies = promo && !problem;
   return {
     currency: "EUR",
     lines: items.map((l) => ({ sku: l.sku, name: l.variant.product_name, unitPriceCents: l.variant.price_cents, quantity: l.quantity, lineCents: l.lineCents })),
     subtotalCents,
-    discountCents: applies ? promoDiscount(promo, subtotalCents) : 0,
+    discountCents: applies ? discount : 0,
     promoCode: applies ? promo.code : null,
     promoError: problem,
   };
@@ -122,7 +148,7 @@ export async function createOrderInDb(input: PpOrderInput): Promise<PpOrder & { 
     const subtotal = items.reduce((s, l) => s + l.lineCents, 0);
     // Le client a déjà payé le montant remisé : on applique le code tel qu'il a été accepté au paiement, sans le revérifier.
     const promo = input.promoCode ? await findPromo(input.promoCode, on) : null;
-    const discount = promo ? promoDiscount(promo, subtotal) : 0;
+    const discount = promo ? await cartDiscount(on, promo, items, subtotal) : 0;
     const total = subtotal - discount + input.shippingCents;
     const costKnown = items.every((l) => l.variant.unit_cost !== null);
     const cost = costKnown ? items.reduce((s, l) => s + l.variant.unit_cost! * l.quantity, 0) : null;

@@ -166,7 +166,7 @@ create table if not exists promo_codes (
   id                 uuid primary key default gen_random_uuid(),
   code               text not null unique,              -- en majuscules
   label              text,
-  discount_type      text not null default 'percent' check (discount_type in ('percent', 'fixed')),
+  discount_type      text not null default 'percent' check (discount_type in ('percent', 'fixed', 'free_pot')),  -- free_pot : un pot offert pour un pot acheté (ticket à gratter)
   discount_value     integer not null check (discount_value > 0),   -- pourcentage, ou centimes
   min_subtotal_cents integer not null default 0 check (min_subtotal_cents >= 0),
   max_uses           integer check (max_uses is null or max_uses > 0),
@@ -260,3 +260,24 @@ create table if not exists email_optouts (
   campaign_id uuid references campaigns(id) on delete set null,   -- l'e-mail d'où la personne s'est désinscrite
   created_at  timestamptz not null default now()
 );
+
+-- — Ticket à gratter (ajouté le 2026-12-04) —
+-- Un tirage par visiteur, fait par le serveur ; le gain est remis contre une adresse e-mail (un ticket par adresse),
+-- sous la forme d'un code promo à usage unique (`promo_codes`, nom interne « Ticket à gratter »).
+-- `visitor_hash` : une empreinte de l'adresse IP (hachée avec un secret, jamais l'adresse elle-même), pour qu'on ne
+-- puisse pas regratter à l'infini depuis la même connexion. Lots et probabilités : src/lib/content/ticket.ts.
+alter table promo_codes drop constraint if exists promo_codes_discount_type_check;
+alter table promo_codes add constraint promo_codes_discount_type_check check (discount_type in ('percent', 'fixed', 'free_pot'));
+create table if not exists scratch_tickets (
+  id           uuid primary key default gen_random_uuid(),
+  token        text not null unique,                    -- porté par un cookie du visiteur
+  visitor_hash text not null,
+  prize        text not null check (prize in ('p5', 'p20', 'pot')),
+  email        text unique,                             -- en minuscules ; nul tant que le gain n'est pas réclamé
+  promo_code   text,
+  source       text,
+  device       text check (device is null or device in ('mobile', 'desktop')),
+  created_at   timestamptz not null default now(),
+  claimed_at   timestamptz
+);
+create index if not exists scratch_tickets_visitor_idx on scratch_tickets (visitor_hash, created_at desc);

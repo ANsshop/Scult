@@ -7,6 +7,7 @@ import { Suivi } from "@/components/site/Suivi";
 import { INDEXNOW_KEY, indexable, siteOrigin } from "@/lib/seo";
 import { INTRO_HEAD_SCRIPT } from "@/components/site/intro/script";
 import { LaunchProvider } from "@/components/site/LaunchContext";
+import { ScratchTicket } from "@/components/site/ScratchTicket";
 import { getLaunch } from "@/lib/launch";
 import "./globals.css";
 
@@ -78,6 +79,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             {children}
             <CartDrawer offer={offer} />
           </CartProvider>
+          {/* Le ticket à gratter de l'arrivée (2026-12-04) ; `TICKET_OFF=1` le retire */}
+          {process.env.TICKET_OFF !== "1" && <ScratchTicket />}
         </LaunchProvider>
         {/* Mesure d'audience sans cookie, pour le taux de conversion de l'admin */}
         <Suivi />

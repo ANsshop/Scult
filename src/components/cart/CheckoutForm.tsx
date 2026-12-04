@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useCart } from "./CartProvider";
 import { Button } from "@/components/ui/Button";
 import { checkPromoAction, startCheckoutAction } from "@/lib/orders/actions";
@@ -14,6 +14,10 @@ export function CheckoutForm({ vatRate }: { vatRate: number }) {
   const { items, subtotalCents, savingCents } = useCart();
   const [country, setCountry] = useState("FR");
   const [promo, setPromo] = useState("");
+  // Le code gagné au ticket à gratter (components/site/ScratchTicket.tsx) arrive déjà saisi ; il reste à cliquer « Appliquer ».
+  useEffect(() => {
+    try { const won = localStorage.getItem("fools-promo"); if (won) setPromo((p) => p || won.toUpperCase()); } catch { /* stockage indisponible */ }
+  }, []);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   // Le code vérifié par le serveur et sa remise ; remis à zéro dès que le code, le pays ou le panier change.

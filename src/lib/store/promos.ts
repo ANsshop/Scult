@@ -2,15 +2,19 @@ import "server-only";
 import { db, type Db } from "@/lib/db";
 
 export type Promo = {
-  id: string; code: string; label: string | null; discount_type: "percent" | "fixed"; discount_value: number;
+  id: string; code: string; label: string | null; discount_type: "percent" | "fixed" | "free_pot"; discount_value: number;
   min_subtotal_cents: number; max_uses: number | null; uses_count: number; starts_at: Date | null; ends_at: Date | null;
   is_active: boolean; created_at: Date;
 };
 
 export const normalizeCode = (code: string) => code.trim().toUpperCase();
 
-/** La remise d'un code sur un sous-total, en centimes ; jamais plus que le sous-total. */
+/**
+ * La remise d'un code sur un sous-total, en centimes ; jamais plus que le sous-total.
+ * Un code « pot offert » (`free_pot`) dépend du contenu du panier, pas d'un taux : voir `cartDiscount` (store/orders.ts).
+ */
 export function promoDiscount(promo: Pick<Promo, "discount_type" | "discount_value">, subtotalCents: number): number {
+  if (promo.discount_type === "free_pot") return 0;
   const raw = promo.discount_type === "percent" ? Math.round((subtotalCents * promo.discount_value) / 100) : promo.discount_value;
   return Math.max(0, Math.min(raw, subtotalCents));
 }
@@ -29,19 +33,22 @@ export const findPromo = (code: string, on: Db = db) => on.one<Promo>("select * 
 
 /** Les codes et ce qu'ils ont rapporté : commandes, remise accordée, chiffre d'affaires (commandes non annulées). */
 export type PromoWithStats = Promo & { orders: number; discount_cents: number; revenue_cents: number };
-export const listPromos = () =>
+/** `tickets` : les codes du ticket à gratter (un par gagnant), montrés à part pour ne pas noyer les autres. */
+export const listPromos = (tickets = false) =>
   db.query<PromoWithStats>(
     `select p.*, count(o.id)::int as orders, coalesce(sum(o.discount_cents), 0)::int as discount_cents,
             coalesce(sum(o.total_cents - o.refund_cents), 0)::int as revenue_cents
        from promo_codes p
        left join orders o on o.promo_code = p.code and o.status <> 'cancelled'
-      group by p.id order by p.is_active desc, p.created_at desc`,
+      where (coalesce(p.label, '') = $1) = $2
+      group by p.id order by p.is_active desc, p.created_at desc limit 500`,
+    ["Ticket à gratter", tickets],
   );
 
 export const getPromo = (id: string) => db.one<Promo>("select * from promo_codes where id = $1", [id]);
 
 export type PromoInput = {
-  code: string; label: string | null; discountType: "percent" | "fixed"; discountValue: number; minSubtotalCents: number;
+  code: string; label: string | null; discountType: "percent" | "fixed" | "free_pot"; discountValue: number; minSubtotalCents: number;
   maxUses: number | null; startsAt: Date | null; endsAt: Date | null; isActive: boolean;
 };
 

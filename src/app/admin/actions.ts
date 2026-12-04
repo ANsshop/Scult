@@ -252,8 +252,10 @@ export async function promoAction(form: FormData) {
   }
   const code = str(form, "code").toUpperCase();
   if (!/^[A-Z0-9_-]{3,24}$/.test(code)) back(page, { erreur: "Code invalide : 3 à 24 lettres, chiffres ou tirets, sans espace." });
-  const type = str(form, "type") === "fixed" ? "fixed" : "percent";
-  const value = type === "percent" ? Number(str(form, "value").replace(",", ".")) : toCents(str(form, "value"));
+  const rawType = str(form, "type");
+  const type = rawType === "fixed" ? "fixed" : rawType === "free_pot" ? "free_pot" : "percent";
+  // « Pot offert » n'a pas de valeur : un pot gratuit pour un pot acheté.
+  const value = type === "free_pot" ? 1 : type === "percent" ? Number(str(form, "value").replace(",", ".")) : toCents(str(form, "value"));
   if (value === null || !Number.isFinite(value) || value <= 0) back(page, { erreur: "Valeur de la remise invalide." });
   if (type === "percent" && (!Number.isInteger(value) || value > 90)) back(page, { erreur: "Un pourcentage entier, 90 au plus." });
   const min = str(form, "min") ? toCents(str(form, "min")) : 0;
@@ -294,6 +296,8 @@ export async function launchAction(form: FormData) {
   if (!label) back("/admin/reglages", { erreur: "Indiquez quand sort le produit (« janvier 2027 »)." });
   const open = form.get("open") === "1";
   await saveSettings({ shopOpen: open, launchLabel: label });
+  // Les codes gagnés au ticket à gratter avant la sortie commencent leur durée de validité à l'ouverture.
+  if (open) await (await import("@/lib/store/tickets")).startTicketCodes();
   updateTag(LAUNCH_TAG);
   refresh();
   back("/admin/reglages", { ok: open ? "La boutique est ouverte : le site vend." : "La boutique est fermée : le site inscrit sur la liste d'attente." });
