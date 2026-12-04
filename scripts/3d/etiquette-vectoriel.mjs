@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// L'étiquette du pot SCULT (le pot noir, « bouffon ») redessinée en tracés, pour le fournisseur.
+// L'étiquette du pot FOOLS (le pot noir, « bouffon ») redessinée en tracés, pour le fournisseur.
 //
 //   node scripts/3d/etiquette-vectoriel.mjs [dossier de sortie]
 //
 // Écrit, dans docs/3d/bouffon/fournisseur/ :
-//   SCULT-etiquette-pot.svg / .pdf   l'étiquette à plat, échelle 1 (tour du pot × hauteur du corps), fond perdu 3 mm
-//   SCULT-couvercle.svg / .pdf       le dessus du couvercle : le sourire
-//   SCULT-pot-fiche-technique.pdf    l'étiquette cotée, les finitions, ce qui a été corrigé et ce qui reste à valider
+//   FOOLS-etiquette-pot.svg / .pdf   l'étiquette à plat, échelle 1 (tour du pot × hauteur du corps), fond perdu 3 mm
+//   FOOLS-couvercle.svg / .pdf       le dessus du couvercle : le sourire
+//   FOOLS-pot-fiche-technique.pdf    l'étiquette cotée, les finitions, ce qui a été corrigé et ce qui reste à valider
 //
 // Pourquoi « redessinée » : jusqu'ici l'étiquette n'existait qu'en images (une photo de maquette, déroulée pour le
 // modèle 3D : docs/3d/bouffon/textures/wrap.jpg). Ce script la recompose à la même place, élément par élément :
@@ -15,7 +15,7 @@
 //   - les chiffres viennent de src/lib/content/cri-formule.json, la source du site. La maquette portait
 //     « BÊTA-ALANINE 4 G », « CAFÉINE 150 MG » et « 400 G », qui ne sont plus la formule : ils sont corrigés ici.
 //
-// Ce n'est pas un bon à tirer : couleurs en RVB, cotes du modèle 3D, lettrage « SCULT » approché avec une police
+// Ce n'est pas un bon à tirer : couleurs en RVB, cotes du modèle 3D, lettrage « FOOLS » approché avec une police
 // (la maquette n'en donnait qu'une image), mentions obligatoires incomplètes. Voir la fiche technique.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -89,12 +89,13 @@ const layers = { dorure: [], photo: [], blanc: [], noirSurRose: [], texteRose: [
 const HEART = "M0 -3.2 C-2.6 -8.6 -10 -6.4 -10 -0.6 C-10 4.2 -4.6 7.4 0 11.4 C4.6 7.4 10 4.2 10 -0.6 C10 -6.4 2.6 -8.6 0 -3.2Z";
 layers.dorure.push(`<path d="${HEART}" transform="translate(92.4 8.4) scale(0.86)" fill="${ROSE}"/>`);
 layers.noirSurRose.push(T(B800, "N°001", 92.4, 10.2, 4.3, { anchor: "middle", fill: NOIR }));
-// « SCULT » : hauteur de capitale de la maquette (24,3 mm), élargi pour tenir ses 69 mm.
-const SCULT_SIZE = 24.3 / 0.7;
-// Lettres un peu élargies (×1,14) et espacées, pour retrouver la largeur et les blancs entre lettres de la maquette.
-const SCULT_SX = 1.14;
-const scultTracking = (69 / SCULT_SX - measure(B900I, "SCULT", SCULT_SIZE)) / 4;
-layers.dorure.push(T(B900I, "SCULT", 139, 27.7, SCULT_SIZE, { anchor: "middle", fill: ROSE, sx: SCULT_SX, tracking: scultTracking }));
+// « FOOLS » : hauteur de capitale de la maquette (24,3 mm), élargi pour tenir ses 69 mm.
+const FOOLS_SIZE = 24.3 / 0.7;
+// Le mot tient dans les 69 mm de la maquette, avec un blanc de 0,9 mm entre les lettres : les deux « O » sont larges,
+// les lettres sont donc resserrées d'autant (au lieu d'être élargies comme l'était « SCULT »).
+const FOOLS_TRACKING = 0.9;
+const FOOLS_SX = (69 - 4 * FOOLS_TRACKING) / measure(B900I, "FOOLS", FOOLS_SIZE);
+layers.dorure.push(T(B900I, "FOOLS", 139, 27.7, FOOLS_SIZE, { anchor: "middle", fill: ROSE, sx: FOOLS_SX, tracking: FOOLS_TRACKING / FOOLS_SX }));
 
 // Les traits roses, posés comme sur la maquette
 for (const [x1, y1, x2, y2] of [
@@ -107,13 +108,21 @@ const photo = readFileSync(resolve(OUT, "sources/bouffon-detoure.png")).toString
 layers.photo.push(`<image href="data:image/png;base64,${photo}" x="102.6" y="19.6" width="70.24" height="87.8" preserveAspectRatio="none"/>`);
 
 // Les trois étiquettes de dosage, leur trait et leur point
-function callout(text, x, y, w, h, from, to) {
-  layers.blanc.push(`<path d="M${from[0]} ${from[1]}L${to[0]} ${to[1]}" stroke="${BLANC}" stroke-width="0.25" fill="none"/><circle cx="${to[0]}" cy="${to[1]}" r="0.55" fill="${NOIR}" stroke="${BLANC}" stroke-width="0.25"/>
+function callout(text, x, y, w, h, from, to, plein = false) {
+  const trait = `<path d="M${from[0]} ${from[1]}L${to[0]} ${to[1]}" stroke="${BLANC}" stroke-width="0.25" fill="none"/><circle cx="${to[0]}" cy="${to[1]}" r="0.55" fill="${NOIR}" stroke="${BLANC}" stroke-width="0.25"/>`;
+  // `plein` : le total de caféine, mis en évidence — cartouche rose (dorure), texte noir en gras
+  if (plein) {
+    layers.blanc.push(trait);
+    layers.dorure.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.1" fill="${ROSE}"/>`);
+    layers.noirSurRose.push(T(B800, text, x + w / 2, y + h / 2 + 1.75, 4.9, { anchor: "middle", fill: NOIR, tracking: 0.08 }));
+    return;
+  }
+  layers.blanc.push(`${trait}
     <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="0.9" fill="${NOIR}" stroke="${BLANC}" stroke-width="0.3"/>${T(B600, text, x + w / 2, y + h / 2 + 1.28, 3.6, { anchor: "middle", tracking: 0.14 })}`);
 }
 callout(`CITRULLINE ${dose("L-citrulline")}`, 82.6, 43.5, 28.5, 5.3, [105.6, 48.8], [113.8, 57.3]);
 callout(`BÊTA-ALANINE ${dose("Bêta-alanine")}`, 156.0, 42.4, 34.4, 5.7, [156.0, 47.0], [143.8, 56.4]);
-callout(`CAFÉINE ${shortDose(F.cafeineTotale)}`, 159.1, 69.9, 31.3, 5.9, [159.1, 72.9], [143.8, 79.2]);
+callout(`CAFÉINE ${shortDose(F.cafeineTotale)}`, 154.5, 68.9, 32.5, 7.4, [154.5, 74.6], [143.8, 79.2], true);
 
 // Le bandeau du bas : tout le tour, le type de produit et le poids net en noir
 layers.dorure.push(`<rect x="${-BLEED}" y="101.4" width="${W + 2 * BLEED}" height="10.9" fill="${ROSE}"/>`);
@@ -136,7 +145,7 @@ for (const a of F.actifs) {
   y += 3.95;
 }
 layers.texteRose.push(T(B700, F.complexe.nom, X1, y + 2.4, 2.75, { fill: ROSE }) + T(B700, F.complexe.quantite, X1 + COL, y + 2.4, 2.75, { anchor: "end", fill: ROSE }));
-y = put("blanc", P(B500, F.complexe.ingredients.map((i) => i.nom).join(", ") + ".", X1, y + 3.6, 2.25, COL, { fill: GRIS }));
+y = put("blanc", P(B500, F.complexe.ingredients.map((i) => (i.quantite ? `${i.nom} ${i.quantite}` : i.nom)).join(", ") + ".", X1, y + 3.6, 2.25, COL, { fill: GRIS }));
 y = put("blanc", P(B700, `Poids net : ${F.poids} · ${F.doses} doses · Saveur ${GOUT.nom.toLowerCase()}`, X1, y + 2.4, 2.5, COL));
 const bottom1 = y;
 
@@ -161,9 +170,9 @@ const label = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-BLEED} ${-BLE
   ${group("rose-texte", "Rose : titres et mention caféine du dos", layers.texteRose)}
 </svg>`;
 if (/<text[\s>]/.test(label)) throw new Error("il reste du texte non converti en tracés");
-const stamp = (what, size) => `<?xml version="1.0" encoding="UTF-8"?>\n<!-- SCULT · ${what} · ${size} + fond perdu ${BLEED} mm · textes en tracés · couleurs RVB · dessin, pas bon à tirer -->\n`;
-writeFileSync(resolve(OUT, "SCULT-etiquette-pot.svg"), stamp("étiquette du pot pré-workout", `${W.toFixed(2)} × ${H.toFixed(1)} mm`) + label);
-console.log(`écrit SCULT-etiquette-pot.svg — dos : bas du texte à ${Math.max(bottom1, y).toFixed(1)} mm (bandeau à 101,4)`);
+const stamp = (what, size) => `<?xml version="1.0" encoding="UTF-8"?>\n<!-- FOOLS · ${what} · ${size} + fond perdu ${BLEED} mm · textes en tracés · couleurs RVB · dessin, pas bon à tirer -->\n`;
+writeFileSync(resolve(OUT, "FOOLS-etiquette-pot.svg"), stamp("étiquette du pot pré-workout", `${W.toFixed(2)} × ${H.toFixed(1)} mm`) + label);
+console.log(`écrit FOOLS-etiquette-pot.svg — dos : bas du texte à ${Math.max(bottom1, y).toFixed(1)} mm (bandeau à 101,4)`);
 
 // ——— Le dessus du couvercle : le sourire ———
 const D = 88, smile = readFileSync("public/brand/sourire.svg", "utf8");
@@ -174,13 +183,13 @@ const lid = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-BLEED} ${-BLEED
   <g id="fond"><title>Fond noir, fond perdu compris</title><circle cx="${D / 2}" cy="${D / 2}" r="${D / 2 + BLEED}" fill="${NOIR}"/></g>
   <g id="rose-metallise"><title>Rose métallisé : le sourire</title><path fill="${ROSE}" fill-rule="evenodd" d="${smileD}" transform="translate(${(D - SW) / 2} ${(D - sh * k) / 2}) scale(${k.toFixed(5)})"/></g>
 </svg>`;
-writeFileSync(resolve(OUT, "SCULT-couvercle.svg"), stamp("dessus du couvercle", `diamètre ${D} mm`) + lid);
-console.log("écrit SCULT-couvercle.svg");
+writeFileSync(resolve(OUT, "FOOLS-couvercle.svg"), stamp("dessus du couvercle", `diamètre ${D} mm`) + lid);
+console.log("écrit FOOLS-couvercle.svg");
 // La bouche seule, sans le disque : le logo à poser où l'on veut (60 mm de large ici, mais c'est un tracé : il s'agrandit sans perte).
 const SH = sh * k;
 const mouth = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SW} ${SH.toFixed(3)}" width="${SW}mm" height="${SH.toFixed(2)}mm"><g id="rose-metallise"><title>Rose métallisé : le sourire</title><path fill="${ROSE}" fill-rule="evenodd" d="${smileD}" transform="scale(${k.toFixed(5)})"/></g></svg>`;
-writeFileSync(resolve(OUT, "SCULT-sourire.svg"), `<?xml version="1.0" encoding="UTF-8"?>\n<!-- SCULT · le sourire du couvercle, seul · tracé · couleur RVB -->\n` + mouth);
-console.log("écrit SCULT-sourire.svg");
+writeFileSync(resolve(OUT, "FOOLS-sourire.svg"), `<?xml version="1.0" encoding="UTF-8"?>\n<!-- FOOLS · le sourire du couvercle, seul · tracé · couleur RVB -->\n` + mouth);
+console.log("écrit FOOLS-sourire.svg");
 
 // ——— Les PDF ———
 const browser = await chromium.launch({ channel: "chrome", headless: true });
@@ -191,9 +200,9 @@ const toPdf = async (svg, w, h, name) => {
   await page.close();
   console.log("écrit", name);
 };
-await toPdf(label, WB, HB, "SCULT-etiquette-pot.pdf");
-await toPdf(lid, D + 2 * BLEED, D + 2 * BLEED, "SCULT-couvercle.pdf");
-await toPdf(mouth, SW, SH, "SCULT-sourire.pdf");
+await toPdf(label, WB, HB, "FOOLS-etiquette-pot.pdf");
+await toPdf(lid, D + 2 * BLEED, D + 2 * BLEED, "FOOLS-couvercle.pdf");
+await toPdf(mouth, SW, SH, "FOOLS-sourire.pdf");
 
 // ——— La fiche technique ———
 const ZONES = [["Dos, côté gauche : ingrédients, conseils, précautions", 0, 58], ["Face", 76, 196], ["Dos, côté droit : composition par dose", 213.5, W]];
@@ -220,7 +229,7 @@ await fiche.setContent(`<!doctype html><meta charset="utf-8"><style>
   table { border-collapse: collapse; font-size: 9.5pt; } td { padding: 1mm 5mm 1mm 0; vertical-align: top; }
 </style>
 <div class="page">
-  <h1>SCULT · étiquette du pot pré-workout · à plat, échelle 1</h1>
+  <h1>FOOLS · étiquette du pot pré-workout · à plat, échelle 1</h1>
   <p class="sous">Trait bleu : format fini (le tour du pot × la hauteur du corps). Au-delà : fond perdu de ${BLEED} mm. Pointillé : centre de la face. Les étiquettes bleues nomment les zones, elles ne s'impriment pas.</p>
   <div class="plat">${label}${overlay}</div>
   <div class="bas">
@@ -231,14 +240,14 @@ await fiche.setContent(`<!doctype html><meta charset="utf-8"><style>
   </div>
 </div>
 <div class="page">
-  <h1>SCULT · étiquette du pot · ce qu'il faut savoir avant de chiffrer</h1>
+  <h1>FOOLS · étiquette du pot · ce qu'il faut savoir avant de chiffrer</h1>
   <p class="sous">Document de travail du ${today}. Ce n'est pas un bon à tirer.</p>
   <div class="cols">
     <div>
       <h2>Les fichiers</h2>
       <ul>
-        <li><strong>SCULT-etiquette-pot.pdf</strong> et <strong>.svg</strong> : l'étiquette à l'échelle 1. Tous les textes sont en tracés : aucune police à fournir.</li>
-        <li><strong>SCULT-couvercle.pdf</strong> et <strong>.svg</strong> : le dessus du couvercle, avec le sourire. <strong>SCULT-sourire</strong> : le sourire seul, sans fond.</li>
+        <li><strong>FOOLS-etiquette-pot.pdf</strong> et <strong>.svg</strong> : l'étiquette à l'échelle 1. Tous les textes sont en tracés : aucune police à fournir.</li>
+        <li><strong>FOOLS-couvercle.pdf</strong> et <strong>.svg</strong> : le dessus du couvercle, avec le sourire. <strong>FOOLS-sourire</strong> : le sourire seul, sans fond.</li>
         <li>Une seule image : le bouffon, photo détourée en noir et blanc, à 400 points par pouce à la taille imprimée. Tout le reste est vectoriel.</li>
         <li>Les éléments sont rangés par groupes nommés (fond, rose métallisé, photo, blanc, noir sur rose, rose texte) pour séparer les passes.</li>
       </ul>
@@ -253,7 +262,7 @@ await fiche.setContent(`<!doctype html><meta charset="utf-8"><style>
       <h2>Corrigé par rapport à la maquette</h2>
       <ul>
         <li>La maquette (les images du site) portait « BÊTA-ALANINE 4 G », « CAFÉINE 150 MG » et « 400 G ». Ce fichier porte la formule actuelle : <strong>${dose("Bêta-alanine").toLowerCase()} de bêta-alanine, ${F.cafeineTotale} de caféine, pot de ${F.poids}</strong>.</li>
-        <li>Le lettrage « SCULT » est recomposé avec une police proche (Barlow Condensed) : la maquette n'en donnait qu'une image.</li>
+        <li>Le lettrage « FOOLS » est recomposé avec une police proche (Barlow Condensed) : la maquette n'en donnait qu'une image.</li>
       </ul>
     </div>
     <div>
@@ -275,8 +284,8 @@ await fiche.setContent(`<!doctype html><meta charset="utf-8"><style>
     </div>
   </div>
 </div>`);
-await fiche.pdf({ path: resolve(OUT, "SCULT-pot-fiche-technique.pdf"), format: "A4", landscape: true, printBackground: true, preferCSSPageSize: true });
-console.log("écrit SCULT-pot-fiche-technique.pdf");
+await fiche.pdf({ path: resolve(OUT, "FOOLS-pot-fiche-technique.pdf"), format: "A4", landscape: true, printBackground: true, preferCSSPageSize: true });
+console.log("écrit FOOLS-pot-fiche-technique.pdf");
 
 // Aperçus de contrôle
 const view = await browser.newPage({ viewport: { width: 1800, height: 820 } });

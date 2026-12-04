@@ -73,9 +73,9 @@ function back() {
     <text font-size="2.5" font-weight="600"><tspan x="211" y="60">À reprendre de l'étiquette du pot :</tspan><tspan x="211" y="64">dénomination, ingrédients,</tspan><tspan x="211" y="68">composition par dose, précautions,</tspan><tspan x="211" y="72">mention caféine, poids net,</tspan><tspan x="211" y="76">lot et date, responsable.</tspan></text></g>`;
 }
 
-/** La face du faux pot rose : le cœur, SCULT en lettres rondes, PRE-WORKOUT, la pastille, « tout doux ». */
+/** La face du faux pot rose : le cœur, FOOLS en lettres rondes, PRE-WORKOUT, la pastille, « tout doux ». */
 function faceRose() {
-  const scult = (dy, fill, o) => `<text x="${CX}" y="${82 + dy}" text-anchor="middle" font-family="Quicksand" font-weight="700" font-size="25" textLength="60" lengthAdjust="spacingAndGlyphs" fill="${fill}" stroke="${fill}" stroke-width="4.6" stroke-linejoin="round" opacity="${o}">SCULT</text>`;
+  const scult = (dy, fill, o) => `<text x="${CX}" y="${82 + dy}" text-anchor="middle" font-family="Quicksand" font-weight="700" font-size="21" letter-spacing="2.6" fill="${fill}" stroke="${fill}" stroke-width="2.6" stroke-linejoin="round" opacity="${o}">FOOLS</text>`;
   return `<path d="${HEART}" transform="translate(${CX} 50.5) scale(0.62)" fill="#fff"/>
     ${scult(1.3, "#e8479a", 0.55)}${scult(0, "#fff", 1)}
     <text x="${CX}" y="94.5" text-anchor="middle" font-family="Quicksand" font-weight="700" font-size="4.6" letter-spacing="1.7" fill="#fff">PRE-WORKOUT</text>
@@ -86,7 +86,7 @@ function faceRose() {
 
 /** La face « fenêtre » : le nom en lettres liées, la fenêtre en cœur cousue de blanc, le reste dessous. */
 function faceCoeur() {
-  return `<text x="${CX}" y="52.5" text-anchor="middle" font-family="Pacifico" font-size="16" fill="#fff">Scult</text>
+  return `<text x="${CX}" y="52.5" text-anchor="middle" font-family="Pacifico" font-size="16" fill="#fff">Fools</text>
     <path d="${HEART}" transform="translate(${CX} ${Y_MASK + 2}) scale(2.72)" fill="none" stroke="#fff" stroke-width="0.2" stroke-dasharray="0.55 0.45"/>
     <text x="${CX}" y="106" text-anchor="middle" font-family="Quicksand" font-weight="700" font-size="4.6" letter-spacing="1.7" fill="#fff">PRE-WORKOUT</text>
     <text x="${CX}" y="123" text-anchor="middle" font-family="Pacifico" font-size="12" fill="#fff">tout doux</text>`;
@@ -107,7 +107,7 @@ function tear() {
   const left = [], right = [];
   for (let y = -2; y <= H + 2; y += 3.1) {
     const t = Math.min(1, Math.max(0, y / H));
-    const half = 4 + 19 * Math.sin(Math.PI * Math.min(1, t * 1.12)) ** 0.8;   // demi-largeur : le S et le T de « SCULT » restent de part et d'autre
+    const half = 4 + 19 * Math.sin(Math.PI * Math.min(1, t * 1.12)) ** 0.8;   // demi-largeur : le S et le T de « FOOLS » restent de part et d'autre
     const lean = (t - 0.5) * 10;                                               // la déchirure part en biais
     left.push([CX - 3 + lean - half + (rnd() - 0.5) * 5.5, y]);
     right.push([CX - 3 + lean + half + (rnd() - 0.5) * 5.5, y]);

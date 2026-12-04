@@ -8,5 +8,5 @@ export async function GET() {
   // Une cellule qui commence par = + - @ serait lue comme une formule par un tableur : on la désamorce.
   const cell = (v: string) => `"${(/^[=+\-@]/.test(v) ? "'" + v : v).replace(/"/g, '""')}"`;
   const csv = ["email,provenance,appareil,inscrit_le", ...rows.map((r) => [cell(r.email), cell(r.source ?? "direct"), cell(r.device ?? ""), cell(r.created_at.toISOString())].join(","))].join("\r\n");
-  return new Response("﻿" + csv, { headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": 'attachment; filename="scult-liste-attente.csv"', "Cache-Control": "private, no-store" } });
+  return new Response("﻿" + csv, { headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": 'attachment; filename="fools-liste-attente.csv"', "Cache-Control": "private, no-store" } });
 }

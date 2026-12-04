@@ -4,9 +4,9 @@
 //   node scripts/3d/manchon-vectoriel.mjs [dossier de sortie]
 //
 // Écrit, dans docs/3d/manchon/fournisseur/ :
-//   SCULT-manchon-rose.svg             le film à plat, en millimètres, textes convertis en tracés
-//   SCULT-manchon-rose.pdf             le même en PDF, à l'échelle 1, sans aucune police
-//   SCULT-manchon-fiche-technique.pdf  le film coté (zones, repères, bande d'ouverture) et les points à valider
+//   FOOLS-manchon-rose.svg             le film à plat, en millimètres, textes convertis en tracés
+//   FOOLS-manchon-rose.pdf             le même en PDF, à l'échelle 1, sans aucune police
+//   FOOLS-manchon-fiche-technique.pdf  le film coté (zones, repères, bande d'ouverture) et les points à valider
 //
 // Le dessin est celui de manchon-dessin.mjs, le même que sur les rendus 3D. Deux choses changent pour l'impression :
 //   - les textes deviennent des tracés. Le navigateur compose le texte (position de chaque lettre), puis chaque
@@ -60,7 +60,7 @@ const { svg, letters, missing } = await page.evaluate(({ fonts, heart, bleed, W,
       g.setAttribute("stroke-linejoin", cs.strokeLinejoin);
     }
     if (t.getAttribute("opacity")) g.setAttribute("opacity", t.getAttribute("opacity"));
-    // Un texte resserré lettres comprises (`lengthAdjust="spacingAndGlyphs"`, le « SCULT » rond) : le navigateur
+    // Un texte resserré lettres comprises (`lengthAdjust="spacingAndGlyphs"`, le « FOOLS » rond) : le navigateur
     // écrase chaque lettre dans la largeur demandée. Même rapport ici : largeur voulue ÷ largeur naturelle du mot.
     const natural = chars.reduce((sum, ch) => sum + ((font.charToGlyph(ch)?.advanceWidth ?? 0) / font.unitsPerEm) * size, 0);
     const squeeze = t.getAttribute("lengthAdjust") === "spacingAndGlyphs" && natural > 0 ? parseFloat(t.getAttribute("textLength")) / natural : 1;
@@ -105,15 +105,15 @@ const { svg, letters, missing } = await page.evaluate(({ fonts, heart, bleed, W,
 }, { fonts: { pacifico: b64("pacifico-latin-400-normal.woff"), q700: b64("quicksand-latin-700-normal.woff"), q600: b64("quicksand-latin-600-normal.woff") }, heart: HEART, bleed: BLEED, W, H, roseVif: ROSE_VIF, yBody: Y_BODY });
 
 if (/<text[\s>]/.test(svg)) throw new Error("il reste du texte non converti en tracés");
-const header = `<?xml version="1.0" encoding="UTF-8"?>\n<!-- SCULT · manchon rétractable « tout rose » · format ${W.toFixed(2)} × ${H.toFixed(1)} mm + fond perdu ${BLEED} mm · textes en tracés · couleurs RVB · dessin, pas bon à tirer -->\n`;
-writeFileSync(resolve(OUT, "SCULT-manchon-rose.svg"), header + svg);
-console.log(`écrit SCULT-manchon-rose.svg — ${letters} lettres converties en tracés${missing.length ? `, ${missing.length} signe(s) hors police remplacé(s) par le cœur du dessin` : ""}`);
+const header = `<?xml version="1.0" encoding="UTF-8"?>\n<!-- FOOLS · manchon rétractable « tout rose » · format ${W.toFixed(2)} × ${H.toFixed(1)} mm + fond perdu ${BLEED} mm · textes en tracés · couleurs RVB · dessin, pas bon à tirer -->\n`;
+writeFileSync(resolve(OUT, "FOOLS-manchon-rose.svg"), header + svg);
+console.log(`écrit FOOLS-manchon-rose.svg — ${letters} lettres converties en tracés${missing.length ? `, ${missing.length} signe(s) hors police remplacé(s) par le cœur du dessin` : ""}`);
 
 // 2. Le PDF à l'échelle 1 : une page au format du film, fond perdu compris.
 const pdf = await browser.newPage();
 await pdf.setContent(`<!doctype html><meta charset="utf-8"><style>@page { size: ${WB}mm ${HB}mm; margin: 0 } html, body { margin: 0 } svg { display: block; width: ${WB}mm; height: ${HB}mm }</style>${svg}`);
-await pdf.pdf({ path: resolve(OUT, "SCULT-manchon-rose.pdf"), width: `${WB}mm`, height: `${HB}mm`, printBackground: true, preferCSSPageSize: true });
-console.log("écrit SCULT-manchon-rose.pdf");
+await pdf.pdf({ path: resolve(OUT, "FOOLS-manchon-rose.pdf"), width: `${WB}mm`, height: `${HB}mm`, printBackground: true, preferCSSPageSize: true });
+console.log("écrit FOOLS-manchon-rose.pdf");
 
 // 3. La fiche technique : le film coté, puis ce que le fournisseur doit savoir et ce qui reste à valider.
 const ZONES = [
@@ -152,13 +152,13 @@ await fiche.setContent(`<!doctype html><meta charset="utf-8"><style>
   table { border-collapse: collapse; font-size: 9.5pt; } td { padding: 1mm 5mm 1mm 0; }
 </style>
 <div class="page">
-  <h1>SCULT · manchon rétractable « tout rose » · film à plat, échelle 1</h1>
+  <h1>FOOLS · manchon rétractable « tout rose » · film à plat, échelle 1</h1>
   <p class="sous">Trait bleu : format fini. Au-delà : fond perdu de ${BLEED} mm. Cadre magenta : bande d'ouverture prédécoupée. Les étiquettes noires nomment les zones du pot, elles ne s'impriment pas.</p>
   <div class="plat">${svg}${overlay}</div>
   <div class="cotes"><span><strong>Format fini :</strong> ${W.toFixed(1).replace(".", ",")} × ${H.toFixed(1).replace(".", ",")} mm (tour du pot × hauteur du film)</span><span><strong>Avec fond perdu :</strong> ${WB.toFixed(1).replace(".", ",")} × ${HB.toFixed(1).replace(".", ",")} mm</span><span><strong>Raccord :</strong> les bords gauche et droit se rejoignent au dos du pot</span></div>
 </div>
 <div class="page">
-  <h1>SCULT · manchon rétractable · ce qu'il faut savoir avant de chiffrer</h1>
+  <h1>FOOLS · manchon rétractable · ce qu'il faut savoir avant de chiffrer</h1>
   <p class="sous">Document de travail du ${new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}. Ce n'est pas un bon à tirer.</p>
   <div class="cols">
     <div>
@@ -171,7 +171,7 @@ await fiche.setContent(`<!doctype html><meta charset="utf-8"><style>
       </ul>
       <h2>Les fichiers</h2>
       <ul>
-        <li><strong>SCULT-manchon-rose.pdf</strong> et <strong>.svg</strong> : le dessin à l'échelle 1, fond perdu compris. Tous les textes sont convertis en tracés : aucune police à fournir.</li>
+        <li><strong>FOOLS-manchon-rose.pdf</strong> et <strong>.svg</strong> : le dessin à l'échelle 1, fond perdu compris. Tous les textes sont convertis en tracés : aucune police à fournir.</li>
         <li>Polices d'origine, pour mémoire : Quicksand et Pacifico (licence libre OFL).</li>
         <li>Le dessin est entièrement vectoriel : aucune image.</li>
       </ul>
@@ -203,8 +203,8 @@ await fiche.setContent(`<!doctype html><meta charset="utf-8"><style>
     </div>
   </div>
 </div>`);
-await fiche.pdf({ path: resolve(OUT, "SCULT-manchon-fiche-technique.pdf"), format: "A4", landscape: true, printBackground: true, preferCSSPageSize: true });
-console.log("écrit SCULT-manchon-fiche-technique.pdf");
+await fiche.pdf({ path: resolve(OUT, "FOOLS-manchon-fiche-technique.pdf"), format: "A4", landscape: true, printBackground: true, preferCSSPageSize: true });
+console.log("écrit FOOLS-manchon-fiche-technique.pdf");
 if (process.env.CONTROLE) {
   // Contrôle à l'œil de la fiche (le PDF ne se relit pas partout) : chaque page, en image.
   await fiche.setViewportSize({ width: 1123, height: 794 });
