@@ -62,15 +62,17 @@ export async function GymDraw({ launch, className = "" }: { launch: Launch; clas
 }
 
 /**
- * Le tirage au sort sur l'accueil (demandé le 2026-12-04) : une bande noire, l'image de la scène du tirage d'un côté
- * (le pot et les clés de la salle sur un banc, le bouffon derrière), l'encart du jeu de l'autre. Disparaît avec le jeu.
+ * Le tirage au sort sur l'accueil (demandé le 2026-12-04) : l'image de la scène du tirage d'un côté (le pot et les
+ * clés de la salle sur un banc, le bouffon assis derrière, dans une pièce blanche), l'encart du jeu de l'autre.
+ * La section est blanche comme l'image (« toute la section doit être blanche ») ; l'encart du jeu, lui, reste noir.
+ * Disparaît avec le jeu.
  */
 export async function GymDrawSection({ launch }: { launch: Launch }) {
   const end = gymDrawEnd(launch.openedAt);
   if (launch.open && end && end.getTime() < Date.now()) return null;
   const c = tr(TIRAGE_SECTION);
   return (
-    <section aria-labelledby="tirage-accueil" className="sombre grid border-b bg-fond text-texte md:grid-cols-2">
+    <section aria-labelledby="tirage-accueil" className="grid border-b bg-fond text-texte md:grid-cols-2">
       {/* L'image va d'un bord à l'autre de sa moitié, sans marge ni arrondi (demandé le 2026-12-04). C'est la scène
           3D du tirage, photographiée et finie en photo, dans une pièce blanche (`tirage-scene-blanc`, voir
           scripts/bouffon-images.mjs ; la version sombre, `tirage-scene`, est sur /apercu/bouffon-3d). */}
