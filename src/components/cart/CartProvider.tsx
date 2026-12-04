@@ -5,6 +5,11 @@ import type { CartItem, CartLine } from "@/lib/types";
 import { packKey } from "@/lib/content/flavours";
 
 const STORAGE_KEY = "scult.cart.v1";
+/**
+ * Un panier enregistré avant le changement de marque (2026-12-04) porte l'ancienne référence du pot. On la traduit
+ * à la lecture : sinon l'article n'est plus reconnu — plus de goût, plus d'encart « pack de 2 », et un refus au paiement.
+ */
+const currentSku = (sku: string) => sku.replace(/^SCULT-CRI-690-/, "FOOLS-PW-400-");
 export const MAX_QUANTITY = 20;
 
 type Ctx = {
@@ -103,7 +108,7 @@ export function CartProvider({ children, bundle }: { children: React.ReactNode; 
       const raw = localStorage.getItem(STORAGE_KEY);
       // eslint-disable-next-line react-hooks/set-state-in-effect -- hydratation one-shot
       // Un panier enregistré reprend le nom, le prix et le goût actuels de chaque article connu.
-      if (raw) setItems((JSON.parse(raw) as CartItem[]).map((i) => (bundle?.known[i.sku] ? { ...bundle.known[i.sku], quantity: i.quantity } : i)));
+      if (raw) setItems((JSON.parse(raw) as CartItem[]).map((i) => ({ ...i, sku: currentSku(i.sku) })).map((i) => (bundle?.known[i.sku] ? { ...bundle.known[i.sku], quantity: i.quantity } : i)));
     } catch { /* stockage corrompu : on repart vide */ }
     setHydrated(true);
   }, []);
