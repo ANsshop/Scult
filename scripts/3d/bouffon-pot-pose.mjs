@@ -41,9 +41,33 @@ const box = { x0: W, y0: H, x1: 0, y1: 0 };
 for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (pot.data[(y * W + x) * 4 + 3] > 128) {
   if (x < box.x0) box.x0 = x; if (x > box.x1) box.x1 = x; if (y < box.y0) box.y0 = y; if (y > box.y1) box.y1 = y;
 }
-const mx = Math.round((box.x1 - box.x0) * 0.12), my = Math.round((box.y1 - box.y0) * 0.1);
+// `MARGE` : à resserrer quand une autre chose rose est tout près du pot (le trousseau posé à côté de lui).
+const mx = Math.round((box.x1 - box.x0) * (process.env.MARGE !== undefined ? Number(process.env.MARGE) : 0.12)), my = Math.round((box.y1 - box.y0) * 0.1);
 box.x0 = Math.max(0, box.x0 - mx); box.x1 = Math.min(W, box.x1 + mx); box.y0 = Math.max(0, box.y0 - my); box.y1 = Math.min(H, box.y1 + my);
 const a = moments(photo, 3, false, box);
+// `CALAGE=boite` : caler sur le cadre du rose (ses bords, sans les 1 % extrêmes) plutôt que sur ses moments, sans
+// rotation. À prendre quand le rose du pot 3D et celui de la photo n'ont pas le même éclat (une bande dans l'ombre) :
+// les moments se trompent alors d'échelle et d'angle, les bords non.
+function frame(buf, ch, alpha, zone) {
+  const xs = [], ys = [];
+  for (let y = zone ? zone.y0 : 0; y < (zone ? zone.y1 : H); y++) for (let x = zone ? zone.x0 : 0; x < (zone ? zone.x1 : W); x++) {
+    const i = (y * W + x) * ch;
+    if (alpha && buf[i + 3] < 128) continue;
+    if (isPink(buf[i], buf[i + 1], buf[i + 2])) { xs.push(x); ys.push(y); }
+  }
+  xs.sort((p, q) => p - q); ys.sort((p, q) => p - q);
+  const at = (arr, f) => arr[Math.round((arr.length - 1) * f)];
+  return { x0: at(xs, 0.01), x1: at(xs, 0.99), y0: at(ys, 0.01), y1: at(ys, 0.99) };
+}
+// `CALAGE=aucun` : le pot reste où le guide l'a mis (la finition l'a laissé en place) ; `SCALE`, `DX`, `DY` règlent le reste.
+if (process.env.CALAGE === "aucun") { a.mx = b.mx; a.my = b.my; a.size = b.size; a.angle = b.angle; }
+const BOITE = process.env.CALAGE === "boite";
+if (BOITE) {
+  const fa = frame(photo, 3, false, box), fb = frame(pot.data, 4, true, null);
+  a.mx = (fa.x0 + fa.x1) / 2; a.my = (fa.y0 + fa.y1) / 2; b.mx = (fb.x0 + fb.x1) / 2; b.my = (fb.y0 + fb.y1) / 2;
+  a.size = ((fa.x1 - fa.x0) / (fb.x1 - fb.x0) + (fa.y1 - fa.y0) / (fb.y1 - fb.y0)) / 2; b.size = 1;
+  a.angle = b.angle = 0;
+}
 let rot = a.angle - b.angle;
 if (rot > Math.PI / 2) rot -= Math.PI;
 if (rot < -Math.PI / 2) rot += Math.PI;

@@ -56,6 +56,16 @@
       1170
     ]
   },
+  "tirage-scene": {
+    "width": 1792,
+    "height": 2240,
+    "widths": [
+      480,
+      800,
+      1200,
+      1792
+    ]
+  },
   "bouffon-cles": {
     "width": 1792,
     "height": 2240,

@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { ButtonLink } from "@/components/ui/Button";
+import { imageSize, imageSrcSet, imageUrl } from "@/lib/content/images";
 import { TIRAGE_SECTION } from "@/lib/content/site";
 import { GYM_DRAW, gymDrawEnd } from "@/lib/content/tirage";
 import { getGymDrawStats } from "@/lib/store/tirage";
 import type { Launch } from "@/lib/launch";
 import { Countdown } from "./Countdown";
-import { TirageScene } from "./TirageScene";
 import { lp, money, t, tr } from "@/lib/i18n/server";
 
 const DATE = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" });
@@ -62,8 +62,8 @@ export async function GymDraw({ launch, className = "" }: { launch: Launch; clas
 }
 
 /**
- * Le tirage au sort sur l'accueil (demandé le 2026-12-04) : une bande noire, la scène 3D du tirage d'un côté (le
- * bouffon, le pot et les clés de la salle : TirageScene), l'encart du jeu de l'autre. Disparaît avec le jeu.
+ * Le tirage au sort sur l'accueil (demandé le 2026-12-04) : une bande noire, l'image de la scène du tirage d'un côté
+ * (le pot et les clés de la salle sur un banc, le bouffon derrière), l'encart du jeu de l'autre. Disparaît avec le jeu.
  */
 export async function GymDrawSection({ launch }: { launch: Launch }) {
   const end = gymDrawEnd(launch.openedAt);
@@ -71,9 +71,12 @@ export async function GymDrawSection({ launch }: { launch: Launch }) {
   const c = tr(TIRAGE_SECTION);
   return (
     <section aria-labelledby="tirage-accueil" className="sombre grid border-b bg-fond text-texte md:grid-cols-2">
-      {/* La scène 3D va d'un bord à l'autre de sa moitié, sans marge ni arrondi. Elle remplace depuis le 2026-12-04
-          la photo du bouffon sur son banc (`bouffon-cles`, toujours dans public/bouffon). */}
-      <TirageScene alt={c.alt} hint={c.hint} className="min-h-[30rem] md:min-h-[38rem]" />
+      {/* L'image va d'un bord à l'autre de sa moitié, sans marge ni arrondi (demandé le 2026-12-04). C'est la scène
+          3D du tirage, photographiée et finie en photo (`tirage-scene`, voir scripts/bouffon-images.mjs). */}
+      <picture className="relative block min-h-[30rem] md:min-h-0">
+        <source type="image/avif" srcSet={imageSrcSet("tirage-scene", "avif")} sizes="(min-width: 768px) 50vw, 100vw" />
+        <img src={imageUrl("tirage-scene", 1200)} srcSet={imageSrcSet("tirage-scene", "webp")} sizes="(min-width: 768px) 50vw, 100vw" width={imageSize("tirage-scene").width} height={imageSize("tirage-scene").height} loading="lazy" alt={c.alt} className="block h-full w-full object-cover md:absolute md:inset-0" />
+      </picture>
       <div className="px-5 py-14 md:px-12 md:py-20 lg:px-16">
         <div className="max-w-[36rem]">
           <p className="label text-rose">{c.eyebrow}</p>

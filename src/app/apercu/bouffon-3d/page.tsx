@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Container } from "@/components/ui/Container";
 import { ModelPreview } from "@/components/site/ModelPreview";
+import { TirageScene } from "@/components/site/TirageScene";
 
 export const metadata: Metadata = { title: "Essai : le bouffon en 3D", robots: { index: false, follow: false } };
 
@@ -65,6 +66,11 @@ export default function Page() {
           <p className="label border-b px-4 py-2.5 text-doux">Les deux modèles 3D réunis : le pot dans le poing</p>
           <ModelPreview src="/models/bouffon-fools-pot-essai.glb" alt="Le bouffon de FOOLS avec le pot dans la main droite, modèle 3D d'essai" className="h-[60vh] min-h-[24rem]" />
         </div>
+        {/* La scène du tirage, en vraie 3D (scripts/3d/scene_tirage.py) : essayée dans la section de l'accueil le
+            2026-12-04, remplacée le jour même par son image finie en photo. */}
+        <h2 id="scene" className="display mt-14 scroll-mt-6 text-[clamp(1.6rem,3.6vw,2.6rem)] !leading-[0.95]">La scène du tirage, à faire tourner.</h2>
+        <p className="mt-3 max-w-2xl text-[1rem] leading-relaxed text-doux">Le bouffon, un banc, le pot et les clés de la salle, dans une vraie scène 3D. C&apos;est elle qui sert de guide à l&apos;image de la section du tirage, sur l&apos;accueil.</p>
+        <TirageScene alt="Scène 3D : le bouffon debout derrière un banc ; sur le banc, le pot FOOLS Pre-Workout et un trousseau de clés à l'étiquette rose" hint="Scène 3D · fais-la tourner" className="mt-6 h-[80vh] min-h-[30rem] rounded-card border" />
       </Container>
     </main>
   );

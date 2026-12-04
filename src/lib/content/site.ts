@@ -75,14 +75,13 @@ export const HERO_TIRAGE = {
   alt: "Le bouffon tend le pot FOOLS Pre-Workout vers l'objectif et tient dans l'autre main un trousseau de clés à l'étiquette rose, dans la salle de sport en sous-sol",
 };
 
-/** La section du tirage au sort sur l'accueil : la scène 3D (le bouffon, le pot, les clés), à côté de l'encart du jeu. */
+/** La section du tirage au sort sur l'accueil : l'image de la scène du tirage (le pot, les clés, le bouffon), à côté de l'encart du jeu. */
 export const TIRAGE_SECTION = {
   eyebrow: "Tirage au sort",
   heading: "Les clés de la salle.",
   text: "Un an d'abonnement dans la salle de ton choix, pour un gagnant tiré au sort. Chaque pot acheté pendant le jeu compte pour une participation ; le pack de 2 en compte deux.",
   cta: { label: "Voir le produit", href: "/produits/pre-workout" },
-  alt: "Scène 3D : le bouffon debout derrière un banc de musculation ; sur le banc, le pot FOOLS Pre-Workout et un trousseau de clés à l'étiquette rose",
-  hint: "Scène 3D · fais-la tourner",
+  alt: "Sur un banc de musculation, le pot FOOLS Pre-Workout et un trousseau de clés à l'étiquette rose ; le bouffon debout derrière, dans la salle de sport en sous-sol",
 };
 
 /**
