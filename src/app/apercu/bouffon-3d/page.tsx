@@ -35,6 +35,11 @@ export default function Page() {
           {/* eslint-disable-next-line @next/next/no-img-element -- idem */}
           <img src="/apercu/bouffon-3d-crea-banniere.jpg" alt="Le bouffon à droite d'un cadre large, la gauche laissée noire pour un titre" loading="lazy" className="block w-full self-start rounded-card border" />
         </div>
+        {/* La méthode retenue pour les créas : le rendu 3D fixe la pose, l'angle et la lumière ; l'IA lui donne la matière du hero */}
+        <h2 className="display mt-14 text-[clamp(1.6rem,3.6vw,2.6rem)] !leading-[0.95]">Le rendu 3D, fini en photo.</h2>
+        <p className="mt-3 max-w-2xl text-[1rem] leading-relaxed text-doux">Le rendu large ci-dessus a servi de guide : même pose, même angle, même lumière. Le sous-sol, le grain et la matière sont ceux du hero.</p>
+        {/* eslint-disable-next-line @next/next/no-img-element -- image d'essai, fichier fixe */}
+        <img src="/apercu/bouffon-3d-crea-finition.jpg" alt="Le bouffon debout dans la salle de sport en sous-sol, à droite du cadre, poings serrés" loading="lazy" className="mt-6 block w-full rounded-card border" />
       </Container>
     </main>
   );
