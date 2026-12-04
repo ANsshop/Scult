@@ -3,30 +3,47 @@ import localFont from "next/font/local";
 import { CartProvider, type BundleRule } from "@/components/cart/CartProvider";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { getFlavourOffer, type FlavourOffer } from "@/lib/catalog/queries";
-import { JsonLd } from "@/components/site/JsonLd";
-import { organizationJsonLd, siteOrigin } from "@/lib/seo";
+import { Suivi } from "@/components/site/Suivi";
+import { INDEXNOW_KEY, indexable, siteOrigin } from "@/lib/seo";
+import { INTRO_HEAD_SCRIPT } from "@/components/site/intro/script";
+import { LaunchProvider } from "@/components/site/LaunchContext";
+import { ScratchTicket } from "@/components/site/ScratchTicket";
+import { getLaunch } from "@/lib/launch";
 import "./globals.css";
 
-// Polices auto-hébergées (fichiers Fontsource, licence OFL) : le build ne
-// dépend d'aucun appel réseau, ce qui vaut sur le VPS comme en CI.
-const display = localFont({ src: "../fonts/archivo-black-latin-400-normal.woff2", variable: "--font-display", weight: "400", display: "swap" });
-const inter = localFont({ src: "../fonts/inter-latin-wght-normal.woff2", variable: "--font-inter", weight: "100 900", display: "swap" });
-const mono = localFont({ src: "../fonts/jetbrains-mono-latin-wght-normal.woff2", variable: "--font-mono", weight: "100 800", display: "swap" });
+// Polices auto-hébergées (fichiers Fontsource, licence OFL) : aucun appel à
+// Google Fonts, ni au build ni à l'exécution. Les trois polices de l'ancien
+// site, gardées telles quelles : Archivo Black (titres), Inter (texte),
+// JetBrains Mono (étiquettes). Les deux polices du faux site rose (Pacifico,
+// Quicksand) sont dans public/fonts/ et ne se chargent que si l'intro joue.
+const display = localFont({ src: "../fonts/archivo-black-latin-400-normal.woff2", variable: "--police-titre", weight: "400", display: "swap" });
+// Le titre du hero de l'accueil : Barlow Condensed extra-gras italique (Fontsource, licence OFL), choisi sur planche le 2026-11-26.
+const affiche = localFont({ src: "../fonts/barlow-condensed-latin-800-italic.woff2", variable: "--police-affiche", weight: "800", style: "italic", display: "swap" });
+const inter = localFont({ src: "../fonts/inter-latin-wght-normal.woff2", variable: "--police", weight: "100 900", display: "swap" });
+const mono = localFont({ src: "../fonts/jetbrains-mono-latin-wght-normal.woff2", variable: "--police-mono", weight: "100 800", display: "swap" });
 
 export const metadata: Metadata = {
-  title: { default: "SCULT — CRI, le pré-workout aux dosages écrits sur le pot", template: "%s — SCULT" },
+  title: { default: "FOOLS — Pre workout fortement dosé : 520 mg de caféine, 8 g de citrulline", template: "%s — FOOLS" },
   description:
-    "CRI, le pré-workout SCULT : citrulline 8 g, bêta-alanine 3,2 g, créatine 3 g, 390 mg de caféine par dose. 690 g, 30 doses, trois goûts. Fabriqué dans l'Union européenne, lots numérotés.",
+    "FOOLS Pre-Workout, un pre workout puissant en caféine : 520 mg par dose, avec 8 g de citrulline, 3,2 g de bêta-alanine et 1 g de tyrosine. Sans créatine. Pot de 400 g, 20 doses, goût fraise piquante.",
   metadataBase: new URL(siteOrigin()),
-  applicationName: "SCULT",
-  openGraph: { siteName: "SCULT", type: "website", locale: "fr_FR", title: "SCULT — CRI, le pré-workout.", description: "Rien ne se sculpte en silence. Créatine 3 g, citrulline 8 g, bêta-alanine 3,2 g, 390 mg de caféine par dose. 30 doses, trois goûts." },
-  twitter: { card: "summary_large_image", title: "SCULT — CRI, le pré-workout.", description: "Rien ne se sculpte en silence. Créatine 3 g, citrulline 8 g, bêta-alanine 3,2 g, 390 mg de caféine par dose. 30 doses, trois goûts." },
-  // Les aperçus Vercel se partagent par lien mais ne doivent pas sortir dans les moteurs de recherche.
-  robots: process.env.VERCEL ? { index: false, follow: false } : { index: true, follow: true },
+  applicationName: "FOOLS",
+  openGraph: { siteName: "FOOLS", type: "website", locale: "fr_FR", title: "FOOLS — le pre workout. T'as cru quoi ?", description: "520 mg de caféine, 8 g de citrulline, 3,2 g de bêta-alanine, 1 g de tyrosine par dose. Pot de 400 g, 20 doses, goût fraise piquante." },
+  twitter: { card: "summary_large_image", title: "FOOLS — le pre workout. T'as cru quoi ?", description: "520 mg de caféine, 8 g de citrulline, 3,2 g de bêta-alanine, 1 g de tyrosine par dose. Pot de 400 g, 20 doses, goût fraise piquante." },
+  // Une adresse de démonstration se partage par lien mais ne sort pas dans les moteurs. En production : indexable,
+  // avec le droit d'afficher de grandes images et des extraits entiers (c'est aussi ce que lisent les moteurs de réponse).
+  robots: indexable() ? { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } } : { index: false, follow: false },
+  // Les jetons de propriété de Google Search Console et de Bing Webmaster Tools, quand ils sont renseignés.
+  // La clé IndexNow, lue par scripts/indexnow.mjs (le fichier public/<clé>.txt la confirme aux moteurs).
+  other: { "indexnow-key": INDEXNOW_KEY },
+  verification: {
+    ...(process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : {}),
+    ...(process.env.BING_SITE_VERIFICATION ? { other: { "msvalidate.01": process.env.BING_SITE_VERIFICATION } } : {}),
+  },
 };
 
 /**
- * L'offre de CRI (un pot par goût, packs de deux), lue dans le catalogue. Le
+ * L'offre de FOOLS (un pot par goût, packs de deux), lue dans le catalogue. Le
  * panier s'en sert pour regrouper deux pots en pack et pour proposer le 2ᵉ pot.
  */
 async function cartOffer(): Promise<FlavourOffer | null> {
@@ -47,15 +64,26 @@ function bundleRule(offer: FlavourOffer | null): BundleRule | null {
 }
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const offer = await cartOffer();
+  const [offer, launch] = await Promise.all([cartOffer(), getLaunch()]);
   return (
-    <html lang="fr" className={`${display.variable} ${inter.variable} ${mono.variable} h-full`}>
+    // `data-intro` est posé sur <html> par le script du <head>, avant l'hydratation : d'où suppressHydrationWarning.
+    <html lang="fr" className={`${display.variable} ${affiche.variable} ${inter.variable} ${mono.variable} h-full`} suppressHydrationWarning>
+      <head>
+        {/* Avant le premier affichage : l'intro rose joue-t-elle ? (voir components/site/intro/script.ts) */}
+        <script dangerouslySetInnerHTML={{ __html: INTRO_HEAD_SCRIPT }} />
+      </head>
       <body className="min-h-full flex flex-col">
-        <JsonLd data={organizationJsonLd()} />
-        <CartProvider bundle={bundleRule(offer)}>
-          {children}
-          <CartDrawer offer={offer} />
-        </CartProvider>
+        {/* Avant la sortie, le site ne vend pas : l'en-tête, le slider et la fiche le lisent ici (lib/launch.ts) */}
+        <LaunchProvider value={launch}>
+          <CartProvider bundle={bundleRule(offer)}>
+            {children}
+            <CartDrawer offer={offer} />
+          </CartProvider>
+          {/* Le ticket à gratter de l'arrivée (2026-12-04) ; `TICKET_OFF=1` le retire */}
+          {process.env.TICKET_OFF !== "1" && <ScratchTicket />}
+        </LaunchProvider>
+        {/* Mesure d'audience sans cookie, pour le taux de conversion de l'admin */}
+        <Suivi />
       </body>
     </html>
   );

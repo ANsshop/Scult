@@ -5,7 +5,7 @@ import { useCart } from "./CartProvider";
 import { Button } from "@/components/ui/Button";
 import type { CartLine } from "@/lib/types";
 import { getFlavour } from "@/lib/content/flavours";
-import { formatPrice } from "@/lib/utils";
+import { useI18n } from "@/lib/i18n/client";
 
 const FLY_SIZE = 84;
 const FLIGHT_MS = 700;
@@ -23,8 +23,9 @@ const FLIGHT_MS = 700;
  */
 export function AddToCart({ item, inStock = true, preorderEta = null, className }: { item: CartLine; inStock?: boolean; preorderEta?: string | null; className?: string }) {
   const { add, openCart } = useCart();
+  const { t, money } = useI18n();
   const [state, setState] = useState<"idle" | "flying" | "added">("idle");
-  if (!inStock) return <Button disabled className={className}>Rupture</Button>;
+  if (!inStock) return <Button disabled className={className}>{t("Rupture")}</Button>;
 
   const settle = () => {
     setState("added");
@@ -90,10 +91,10 @@ export function AddToCart({ item, inStock = true, preorderEta = null, className 
     flight.oncancel = land;
   };
 
-  const label = preorderEta ? `Précommander · ${preorderEta}` : `Ajouter · ${formatPrice(item.priceCents)}`;
+  const label = preorderEta ? `${t("Précommander")} · ${t(preorderEta)}` : `${t("Ajouter")} · ${money(item.priceCents)}`;
   return (
     <Button className={`${className ?? ""} ${state === "idle" ? "" : "!bg-klein"}`} onClick={onClick} aria-live="polite">
-      {state === "idle" ? label : "Ajouté ✓"}
+      {state === "idle" ? label : t("Ajouté ✓")}
     </Button>
   );
 }

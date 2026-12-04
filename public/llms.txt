@@ -1,34 +1,63 @@
-# SCULT
+# FOOLS
 
-> SCULT est une marque européenne de compléments alimentaires en poudre,
+> FOOLS est une marque européenne de compléments alimentaires en poudre,
 > fabriqués dans l'Union européenne chez un fabricant certifié. Elle vend un
-> seul produit : CRI, un pré-workout en trois goûts dont chaque dosage est
-> écrit sur le pot. Site : https://scult.eu — contact : hello@scult.eu.
+> seul produit : FOOLS Pre-Workout, un pré-workout goût fraise piquante dont chaque dosage
+> est écrit sur le pot. Site : https://foolslabs.com — contact : contact@foolslabs.com.
 
 ## Produit
 
-- CRI (pré-workout) — 49 € : poudre avec édulcorant, en trois goûts (fruits
-  rouges, cassis framboise, ice tea pêche) ; même formule, seuls l'arôme et le
-  colorant changent. Par dose de 23 g : L-citrulline 8 g, bêta-alanine 3,2 g, créatine 3 g,
-  L-théanine 400 mg, dicaféine malate 300 mg, caféine anhydre 170 mg (environ
-  390 mg de caféine au total), théacrine 100 mg, sodium 300 mg, extrait de
-  poivre noir 4,8 mg, capsaïcine 3 mg, et un complexe Focus de 5 523 mg (DMAE
-  bitartrate, Hericium erinaceus, extrait de genévrier, Mucuna pruriens,
-  N-phénéthyl diméthylamine, hordénine, Huperzia serrata). Pot de 690 g = 30
-  doses. Réservé à l'adulte. Contient de la caféine : déconseillé aux enfants,
-  aux adolescents et aux femmes enceintes ou allaitantes. Une dose par jour
-  maximum. Contient des stimulants interdits en compétition par l'antidopage.
-  URL : /produits/cri
-- CRI, pack de 2 pots — 83,30 € au lieu de 98 € (−15 %) : 2 × 690 g, soit 60
-  doses, livraison offerte. Deux pots du même goût ou de deux goûts différents,
-  au même prix. Se choisit sur la fiche de CRI. URL : /produits/cri
+- FOOLS Pre-Workout (pré-workout en poudre) — 49 € le pot de 400 g, soit 122,50 € le kilo et 2,45 € la dose : poudre avec édulcorant, goût fraise piquante.
+  Par dose de 20 g : L-citrulline 8 g, bêta-alanine 3,2 g, L-tyrosine 1 g,
+  extrait de guarana (22 % de caféine) 1 g, L-théanine 400 mg, caféine anhydre
+  300 mg (environ 520 mg de caféine au total, guarana compris), sodium 300 mg,
+  extrait de thé vert 200 mg, théacrine 100 mg, extrait de poivre noir 5 mg,
+  capsaïcine 3 mg, et un complexe Focus de 3 000 mg (DMAE bitartrate 1 200 mg,
+  Hericium erinaceus 1 000 mg, extrait de genévrier 500 mg, Mucuna pruriens
+  280 mg, Huperzia serrata 20 mg). Pot de 400 g = 20 doses. Sans créatine.
+  Réservé à l'adulte. Contient de la caféine, au-dessus des repères de l'EFSA
+  (200 mg en une prise, 400 mg par jour) : déconseillé aux enfants, aux
+  adolescents et aux femmes enceintes ou allaitantes. Une dose par jour
+  maximum. Sportifs soumis aux contrôles antidopage : vérifier chaque ingrédient.
+  URL : /produits/pre-workout
+- FOOLS Pre-Workout, pack de 2 pots — 83,30 € au lieu de 98 € (−15 %) : 2 × 400 g, soit 40
+  doses, livraison offerte. Deux pots goût fraise piquante. Se choisit sur la
+  fiche du pré-workout. URL : /produits/pre-workout
 
-## Bénéfices
+## Formule
 
-- Créatine, 3 g par dose : « améliore les capacités physiques en cas de séries
-  successives d'exercices très intenses de courte durée » (règlement (UE)
-  n° 432/2012).
+- Aucune allégation de santé : aucun ingrédient de FOOLS n'en porte d'autorisée
+  dans l'Union européenne. Le site donne des doses, ligne par ligne.
 Détails : /methode
+
+## Comprendre
+
+- Guide du pré-workout : ce que c'est, composition, lire une étiquette, caféine, précautions. URL : /guide/pre-workout
+- Pré-workout, dangers et effets secondaires : caféine et repères de l'EFSA, picotements de la bêta-alanine, poudre avalée à sec, substances interdites, pour qui c'est déconseillé. URL : /guide/pre-workout-danger
+- DMAA (1,3-diméthylamylamine) : ce que c'est, ses autres noms, pourquoi il est interdit. FOOLS n'en contient pas, ni de DMHA. URL : /guide/dmaa
+- Meilleur pre workout, comment choisir : cinq critères vérifiables sur l'étiquette (doses écrites, caféine totale, forme des ingrédients, créatine ou non, prix à la dose). Aucun classement de marques. URL : /guide/choisir-pre-workout
+- Tous les ingrédients, avec leur dose : /ingredients
+- Citrulline (L-citrulline ou citrulline malate, comment comparer) : /ingredients/citrulline
+- Bêta-alanine (picotements) : /ingredients/beta-alanine
+- Caféine (repères de l'EFSA : 200 mg en une prise, 400 mg par jour ; FOOLS en apporte environ 520 mg par dose) : /ingredients/cafeine
+- L-théanine : /ingredients/l-theanine
+- L-tyrosine (L-tyrosine ou N-acétyl-tyrosine ; 1 g par dose dans FOOLS) : /ingredients/tyrosine
+- Guarana (extrait titré à 22 % de caféine : 1 g apporte environ 220 mg de caféine) : /ingredients/guarana
+- Lion's mane, hericium, crinière de lion (1 000 mg par dose dans le complexe Focus) : /ingredients/lions-mane
+- Capsaïcine, la molécule du piment (3 mg par dose) : /ingredients/capsaicine
+- Mucuna pruriens (extrait titré à 99 % de L-DOPA, 280 mg par dose) : /ingredients/mucuna-pruriens
+- DMAE bitartrate (1 200 mg par dose ; à ne pas confondre avec le DMAA) : /ingredients/dmae
+- Huperzine A (20 mg d'extrait d'Huperzia serrata à 1 %, soit environ 200 µg) : /ingredients/huperzine-a
+
+## Réponses courtes
+
+- Un pre workout, c'est quoi ? Un complément alimentaire en poudre, pris avant une séance de sport.
+- FOOLS contient-il de la créatine ? Non : c'est un pre workout sans créatine.
+- FOOLS contient-il du DMAA ? Non : ni DMAA ni DMHA ; ses stimulants sont la caféine et la théacrine.
+- Combien de caféine ? Environ 520 mg par dose (300 mg de caféine anhydre, 220 mg apportés par le guarana), soit six à sept expressos.
+- Quand le prendre ? 20 à 30 minutes avant l'entraînement, une dose de 20 g dans 400 ml d'eau ; une demi-dose les premières prises ; une dose par jour au plus.
+- Combien de doses ? 20 par pot de 400 g, à 2,45 € la dose.
+Toutes les questions : /faq
 
 ## Livraison (Europe)
 
@@ -39,7 +68,7 @@ Détails : /methode
 
 ## Service
 
-- Retours : 14 jours après réception, pot scellé (pastille rouge intacte)
+- Retours : 14 jours après réception, pot scellé (opercule intact)
 - Paiement : Stripe (carte bancaire, Apple Pay, Google Pay)
 - Fabrication : Union européenne, lots numérotés sur le pot
 - FAQ : /faq — Livraison : /livraison-retours

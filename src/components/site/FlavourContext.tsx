@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { DEFAULT_FLAVOUR, getFlavour, isFlavourId, type FlavourId } from "@/lib/content/flavours";
+import { useI18n } from "@/lib/i18n/client";
 import type { PpImage } from "@/lib/pp/client";
 import { ProductGallery } from "./ProductGallery";
 
@@ -41,20 +42,21 @@ export function useFlavour(): Ctx {
   return useContext(FlavourContext) ?? { flavour: DEFAULT_FLAVOUR, setFlavour: () => {} };
 }
 
-/** La galerie du goût choisi. `fallback` : les images du catalogue, si le goût n'a pas les siennes. */
+/** La galerie du goût choisi : le pot en 3D d'abord (le même quel que soit le goût), puis ses photos. `fallback` : les images du catalogue, si le goût n'a pas les siennes. */
 export function FlavourGallery({ fallback }: { fallback: PpImage[] }) {
   const { flavour } = useFlavour();
   const images = getFlavour(flavour).images;
-  return <ProductGallery images={images.length ? images : fallback} />;
+  return <ProductGallery pot3d images={images.length ? images : fallback} />;
 }
 
 /** La liste d'ingrédients du goût choisi. */
 export function FlavourIngredients() {
   const { flavour } = useFlavour();
-  return <p>{getFlavour(flavour).ingredients}</p>;
+  const { t } = useI18n();
+  return <p>{t(getFlavour(flavour).ingredients)}</p>;
 }
 
-/** La référence du pot du goût choisi (« SCULT-CRI-690-CF »). */
+/** La référence du pot du goût choisi (« FOOLS-PW-400-CF »). */
 export function FlavourSku({ skus, fallback }: { skus: Partial<Record<FlavourId, string>>; fallback: string }) {
   const { flavour } = useFlavour();
   return <>{skus[flavour] ?? fallback}</>;

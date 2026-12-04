@@ -1,0 +1,177 @@
+{
+  "hero-rose-desktop": {
+    "width": 2688,
+    "height": 1520,
+    "widths": [
+      960,
+      1440,
+      1920,
+      2688
+    ]
+  },
+  "hero-rose-mobile": {
+    "width": 1520,
+    "height": 2688,
+    "widths": [
+      480,
+      780,
+      1170
+    ]
+  },
+  "hero-dark-desktop": {
+    "width": 2688,
+    "height": 1520,
+    "widths": [
+      960,
+      1440,
+      1920,
+      2688
+    ]
+  },
+  "hero-dark-mobile": {
+    "width": 1520,
+    "height": 2688,
+    "widths": [
+      480,
+      780,
+      1170
+    ]
+  },
+  "hero-tirage-desktop": {
+    "width": 2688,
+    "height": 1520,
+    "widths": [
+      960,
+      1440,
+      1920,
+      2688
+    ]
+  },
+  "hero-tirage-mobile": {
+    "width": 1520,
+    "height": 2688,
+    "widths": [
+      480,
+      780,
+      1170
+    ]
+  },
+  "bouffon-cles": {
+    "width": 1792,
+    "height": 2240,
+    "widths": [
+      480,
+      800,
+      1200,
+      1792
+    ]
+  },
+  "bouffon-face": {
+    "width": 1792,
+    "height": 2240,
+    "widths": [
+      480,
+      800,
+      1200,
+      1792
+    ]
+  },
+  "bouffon-applaudit": {
+    "width": 1792,
+    "height": 2240,
+    "widths": [
+      480,
+      800,
+      1200,
+      1792
+    ]
+  },
+  "slide-pots": {
+    "width": 2688,
+    "height": 1520,
+    "widths": [
+      960,
+      1440,
+      1920
+    ]
+  },
+  "pre-workout-fools-detail-nom": {
+    "width": 1600,
+    "height": 2000,
+    "widths": [
+      400,
+      800,
+      1200,
+      1600
+    ]
+  },
+  "pre-workout-fools-detail-dos": {
+    "width": 1600,
+    "height": 2000,
+    "widths": [
+      400,
+      800,
+      1200,
+      1600
+    ]
+  },
+  "pre-workout-fools-face": {
+    "width": 1600,
+    "height": 2000,
+    "widths": [
+      400,
+      800,
+      1200,
+      1600
+    ]
+  },
+  "pre-workout-fools-detoure": {
+    "width": 942,
+    "height": 1626,
+    "widths": [
+      200,
+      400,
+      800
+    ]
+  },
+  "pre-workout-fools-trois-quarts": {
+    "width": 1600,
+    "height": 2000,
+    "widths": [
+      400,
+      800,
+      1200,
+      1600
+    ]
+  },
+  "pre-workout-fools-trois-quarts-droit": {
+    "width": 1600,
+    "height": 2000,
+    "widths": [
+      400,
+      800,
+      1200,
+      1600
+    ]
+  },
+  "pre-workout-fools-dos": {
+    "width": 1600,
+    "height": 2000,
+    "widths": [
+      400,
+      800,
+      1200,
+      1600
+    ]
+  },
+  "pre-workout-fools-couvercle": {
+    "width": 1600,
+    "height": 2000,
+    "widths": [
+      400,
+      800,
+      1200,
+      1600
+    ]
+  }
+}

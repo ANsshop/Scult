@@ -57,3 +57,12 @@ next-env.d.ts
 docs/3d/renders/*.png
 docs/3d/turntable/
 docs/3d/*.blend1
+
+# sources des visuels bouffon (re-téléchargées par scripts/bouffon-images.mjs)
+/.bouffon-src/
+
+# base locale de développement (npm run db:local)
+/.db-local/
+
+# Les images intermédiaires de la vidéo du manchon (le MP4 final, lui, est gardé)
+/docs/3d/manchon/film/
