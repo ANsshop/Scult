@@ -44,6 +44,14 @@ const IMAGES = {
   // La section de l'accueil garde le bouffon sur son banc, les clés à la main (GPT Image, d'après le hero).
   "hero-tirage-desktop": { local: "docs/refonte-bouffon/sources/hero-tirage-desktop.jpg", widths: [960, 1440, 1920, 2688] },
   "hero-tirage-mobile": { local: "docs/refonte-bouffon/sources/hero-tirage-mobile.jpg", widths: [480, 780, 1170] },
+  // La même bannière dans la pièce blanche de la section du tirage (2026-12-05, « même pour la deuxième image du
+  // slider, on peut essayer une salle blanche ») : c'est elle qui est dans le slider, la slide passe en clair
+  // (Hero.tsx, `clair`). La finition part de la bannière sombre (seul le lieu change), puis le vrai pot est reposé :
+  //   node scripts/3d/bouffon-pot-pose.mjs docs/3d/mascotte/pot-avant/tirage-<format>-blanc-photo.jpg \
+  //     docs/3d/mascotte/pot-avant/tirage-<format>-pot.png <sortie>     (téléphone : rogné de 120 px à gauche, comme la sombre)
+  // La version sombre ci-dessus reste générée : pour y revenir, remettre ses deux noms dans Hero.tsx et retirer `clair`.
+  "hero-tirage-blanc-desktop": { local: "docs/refonte-bouffon/sources/hero-tirage-blanc-desktop.jpg", widths: [960, 1440, 1920, 2688] },
+  "hero-tirage-blanc-mobile": { local: "docs/refonte-bouffon/sources/hero-tirage-blanc-mobile.jpg", widths: [480, 780, 1170] },
   // L'image de la section du tirage, sur l'accueil (2026-12-04, « j'attends la scène 3D image de la section du tirage
   // au sort », puis « j'aimerais qu'il soit assis sur le banc ») : la scène 3D du tirage (scripts/3d/scene_tirage.py)
   // photographiée de près sans la statue (SANS_BOUFFON=1, scripts/3d/tirage_image.py) ; la finition photo assoit le

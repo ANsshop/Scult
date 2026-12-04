@@ -56,6 +56,25 @@
       1170
     ]
   },
+  "hero-tirage-blanc-desktop": {
+    "width": 2688,
+    "height": 1520,
+    "widths": [
+      960,
+      1440,
+      1920,
+      2688
+    ]
+  },
+  "hero-tirage-blanc-mobile": {
+    "width": 1400,
+    "height": 2688,
+    "widths": [
+      480,
+      780,
+      1170
+    ]
+  },
   "tirage-scene": {
     "width": 1792,
     "height": 2240,

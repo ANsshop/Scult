@@ -35,6 +35,8 @@ type Affiche = {
   text: string;
   cta: { label: string; href: string };
   secondary?: { label: string; href: string };
+  /** Visuel clair (la pièce blanche) : le texte passe en noir, les voiles noirs en blanc. */
+  clair?: boolean;
 };
 
 /**
@@ -53,15 +55,16 @@ export async function Hero() {
   const hero = tr(HERO);
   const pre: Affiche = { ...hero, images: { desktop: "hero-dark-desktop", mobile: "hero-dark-mobile" } };
   // La deuxième affiche : le tirage au sort « 1 an de salle », tant que le jeu n'est pas fini.
+  // Depuis le 2026-12-05 dans la pièce blanche, comme la section du tirage plus bas : slide claire.
   const launch = await getLaunch();
   const end = gymDrawEnd(launch.openedAt);
-  const tirage: Affiche | null = launch.open && end && end.getTime() < Date.now() ? null : { ...tr(HERO_TIRAGE), images: { desktop: "hero-tirage-desktop", mobile: "hero-tirage-mobile" } };
+  const tirage: Affiche | null = launch.open && end && end.getTime() < Date.now() ? null : { ...tr(HERO_TIRAGE), images: { desktop: "hero-tirage-blanc-desktop", mobile: "hero-tirage-blanc-mobile" }, clair: true };
   return (
     <HeroSlider
       legal={hero.legal}
       slides={[
         { id: "pre-workout", label: t("le pré-workout"), node: <SlideAffiche first {...pre} /> },
-        ...(tirage ? [{ id: "tirage", label: t("le tirage au sort"), node: <SlideAffiche {...tirage} /> }] : []),
+        ...(tirage ? [{ id: "tirage", label: t("le tirage au sort"), clair: tirage.clair, node: <SlideAffiche {...tirage} /> }] : []),
       ]}
     />
   );
@@ -88,7 +91,7 @@ export async function Hero() {
  * le plus grand élément de la page (LCP) — est préchargée en priorité haute.
  * Les autres slides ne sont pas visibles à l'arrivée : image en basse priorité.
  */
-function SlideAffiche({ first = false, images, alt, eyebrow, badge, title, text, cta, secondary }: Affiche & { first?: boolean }) {
+function SlideAffiche({ first = false, clair = false, images, alt, eyebrow, badge, title, text, cta, secondary }: Affiche & { first?: boolean }) {
   const desktop = imageSize(images.desktop);
   const mobile = imageSize(images.mobile);
   const Title = first ? "h1" : "h2";
@@ -97,7 +100,7 @@ function SlideAffiche({ first = false, images, alt, eyebrow, badge, title, text,
     ? "text-[min(14vw,6.6svh,5.25rem)] lg:text-[clamp(3.75rem,8vw,7.75rem)]"
     : "text-[min(18.5vw,8.4svh,6.75rem)] lg:text-[clamp(4.5rem,10.5vw,10.25rem)]";
   return (
-    <div className={`sombre relative isolate h-full overflow-hidden bg-fond lg:flex lg:flex-col lg:justify-center lg:pb-[6svh] ${first ? "lg:min-h-[max(100svh,40rem)]" : ""}`}>
+    <div className={`${clair ? "" : "sombre "}relative isolate h-full overflow-hidden bg-fond lg:flex lg:flex-col lg:justify-center lg:pb-[6svh] ${first ? "lg:min-h-[max(100svh,40rem)]" : ""}`}>
       {first && (
         <>
           <link rel="preload" as="image" type="image/avif" media={MOBILE} imageSrcSet={imageSrcSet(images.mobile, "avif")} imageSizes={SIZES_MOBILE} fetchPriority="high" />
@@ -137,11 +140,11 @@ function SlideAffiche({ first = false, images, alt, eyebrow, badge, title, text,
             className="hero-affiche"
           />
         </picture>
-        {/* Voile de lisibilité : noir à gauche, transparent vers 62 % (ordinateur) */}
-        <div aria-hidden className="pointer-events-none absolute inset-0 hidden bg-[linear-gradient(90deg,rgb(0_0_0/0.72)_0%,rgb(0_0_0/0.5)_30%,transparent_62%)] lg:block" />
-        {/* Voile du haut, sous la navigation */}
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/75 to-transparent lg:h-44" />
-        {/* Mobile : le bas de l'affiche se fond dans le noir, derrière le titre et le bouton */}
+        {/* Voile de lisibilité : noir à gauche, transparent vers 62 % (ordinateur) ; blanc sur un visuel clair */}
+        <div aria-hidden className={`pointer-events-none absolute inset-0 hidden lg:block ${clair ? "bg-[linear-gradient(90deg,rgb(255_255_255/0.78)_0%,rgb(255_255_255/0.5)_30%,transparent_58%)]" : "bg-[linear-gradient(90deg,rgb(0_0_0/0.72)_0%,rgb(0_0_0/0.5)_30%,transparent_62%)]"}`} />
+        {/* Voile du haut, sous la navigation (visuel clair : l'en-tête prend son fond noir, pas de voile) */}
+        {!clair && <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/75 to-transparent lg:h-44" />}
+        {/* Mobile : le bas de l'affiche se fond dans le fond (noir, ou blanc sur un visuel clair), derrière le titre et le bouton */}
         <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-80 bg-gradient-to-t from-fond via-fond/80 via-45% to-transparent lg:hidden" />
       </div>
 
