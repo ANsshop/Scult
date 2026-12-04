@@ -33,10 +33,15 @@ const IMAGES = {
   // Refaite le 2026-11-25 sur Higgsfield à partir de l'affiche d'origine (hf_20261125_110717_0e6ecaeb-…) : le pot
   // poussé vers l'objectif, et un cadrage fait pour le téléphone — du noir en haut pour le titre, en bas pour le bouton.
   "hero-dark-mobile": { file: "hf_20261204_013220_a61fa35a-b1eb-4e63-af28-ad5b1d0e4372.png", widths: [480, 780, 1170] },
-  // Le tirage au sort « 1 an de salle » (2026-12-04) : le bouffon tend les clés de la salle (bannière du hero, deux
-  // formats), et trône sur son banc, les clés à la main (section de l'accueil). GPT Image, d'après le hero.
-  "hero-tirage-desktop": { file: "hf_20261204_101402_479d9b2a-47b3-433d-9e7e-0aa26b9697d7.png", widths: [960, 1440, 1920, 2688] },
-  "hero-tirage-mobile": { file: "hf_20261204_101403_58a5c81a-ba59-432c-b8a5-46003f23450e.png", widths: [480, 780, 1170] },
+  // Le tirage au sort « 1 an de salle ». Bannière du hero refaite le 2026-12-04 (« il faut faire pareil pour la
+  // bannière du tirage ») avec la méthode du pot en avant : le vrai pot 3D au premier plan dans la main droite, les
+  // clés de la salle dans la gauche. Ce sont des assemblages (scripts/3d/bouffon_pot_avant.py puis
+  // bouffon-pot-pose.mjs, sources dans docs/3d/mascotte/pot-avant/) : les fichiers sont versionnés. Le format
+  // téléphone est rogné de 120 px à gauche pour que les clés restent dans l'écran. Les premières bannières (les
+  // clés seules, hf_20261204_101402_479d9b2a-… et hf_20261204_101403_58a5c81a-…) sont dans l'historique.
+  // La section de l'accueil garde le bouffon sur son banc, les clés à la main (GPT Image, d'après le hero).
+  "hero-tirage-desktop": { local: "docs/refonte-bouffon/sources/hero-tirage-desktop.jpg", widths: [960, 1440, 1920, 2688] },
+  "hero-tirage-mobile": { local: "docs/refonte-bouffon/sources/hero-tirage-mobile.jpg", widths: [480, 780, 1170] },
   "bouffon-cles": { file: "hf_20261204_101403_9bb7c593-e5f7-40f4-9d15-063cf1258228.png", widths: [480, 800, 1200, 1792] },
   "bouffon-face": { file: "hf_20261124_211831_7a9d9a94-9fbc-4c83-877d-2edd84efc413.png", widths: [480, 800, 1200, 1792] },
   "bouffon-applaudit": { file: "hf_20261124_211828_c2cae7e6-464b-4dbd-ad49-57ebb026a115.png", widths: [480, 800, 1200, 1792] },

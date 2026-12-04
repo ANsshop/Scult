@@ -22,9 +22,9 @@ const N = W * H;
 
 // --- 1. Le calage : les moments du rose (centre, étalement, direction) des deux images.
 const isPink = (r, g, b) => r > 105 && r - g > 55 && b > g + 8 && r > b;
-function moments(buf, ch, alpha) {
+function moments(buf, ch, alpha, box) {
   let n = 0, sx = 0, sy = 0, sxx = 0, sxy = 0, syy = 0;
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+  for (let y = box ? box.y0 : 0; y < (box ? box.y1 : H); y++) for (let x = box ? box.x0 : 0; x < (box ? box.x1 : W); x++) {
     const i = (y * W + x) * ch;
     if (alpha && buf[i + 3] < 128) continue;
     if (!isPink(buf[i], buf[i + 1], buf[i + 2])) continue;
@@ -34,7 +34,16 @@ function moments(buf, ch, alpha) {
   const cxx = sxx / n - mx * mx, cxy = sxy / n - mx * my, cyy = syy / n - my * my;
   return { n, mx, my, size: Math.sqrt(cxx + cyy), angle: 0.5 * Math.atan2(2 * cxy, cxx - cyy) };
 }
-const a = moments(photo, 3, false), b = moments(pot.data, 4, true);
+const b = moments(pot.data, 4, true);
+// Dans la photo, on ne cherche le rose qu'autour de l'endroit où le guide a mis le pot : une autre chose rose dans
+// l'image (l'étiquette des clés du tirage) ne doit pas tirer le calage vers elle.
+const box = { x0: W, y0: H, x1: 0, y1: 0 };
+for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (pot.data[(y * W + x) * 4 + 3] > 128) {
+  if (x < box.x0) box.x0 = x; if (x > box.x1) box.x1 = x; if (y < box.y0) box.y0 = y; if (y > box.y1) box.y1 = y;
+}
+const mx = Math.round((box.x1 - box.x0) * 0.12), my = Math.round((box.y1 - box.y0) * 0.1);
+box.x0 = Math.max(0, box.x0 - mx); box.x1 = Math.min(W, box.x1 + mx); box.y0 = Math.max(0, box.y0 - my); box.y1 = Math.min(H, box.y1 + my);
+const a = moments(photo, 3, false, box);
 let rot = a.angle - b.angle;
 if (rot > Math.PI / 2) rot -= Math.PI;
 if (rot < -Math.PI / 2) rot += Math.PI;

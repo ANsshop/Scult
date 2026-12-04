@@ -72,7 +72,7 @@ export const HERO_TIRAGE = {
   text: "Chaque pot acheté = 1 participation. Un an d'abonnement dans la salle de ton choix.",
   cta: { label: "Je participe", href: "/produits/pre-workout#tirage" },
   secondary: { label: "Voir le règlement", href: "/jeu#salle" },
-  alt: "Le bouffon tend vers l'objectif un trousseau de clés à l'étiquette rose, dans la salle de sport en sous-sol",
+  alt: "Le bouffon tend le pot FOOLS Pre-Workout vers l'objectif et tient dans l'autre main un trousseau de clés à l'étiquette rose, dans la salle de sport en sous-sol",
 };
 
 /** La section du tirage au sort sur l'accueil : le bouffon sur son banc, les clés à la main, à côté de l'encart du jeu. */

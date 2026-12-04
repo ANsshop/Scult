@@ -78,7 +78,7 @@ export const HOME: Record<string, string> = {
   "Chaque pot acheté = 1 participation. Un an d'abonnement dans la salle de ton choix.": "Every tub you buy = 1 entry. A one-year membership at the gym of your choice.",
   "Je participe": "Enter the draw",
   "Voir le règlement": "See the rules",
-  "Le bouffon tend vers l'objectif un trousseau de clés à l'étiquette rose, dans la salle de sport en sous-sol": "The jester holds out a keyring with a pink tag towards the camera, in the basement gym",
+  "Le bouffon tend le pot FOOLS Pre-Workout vers l'objectif et tient dans l'autre main un trousseau de clés à l'étiquette rose, dans la salle de sport en sous-sol": "The jester holds the FOOLS Pre-Workout tub out towards the camera and a keyring with a pink tag in his other hand, in the basement gym",
   "Les clés de la salle.": "The keys to the gym.",
   "Un an d'abonnement dans la salle de ton choix, pour un gagnant tiré au sort. Chaque pot acheté pendant le jeu compte pour une participation ; le pack de 2 en compte deux.": "A one-year membership at the gym of your choice, for one winner drawn at random. Every tub bought during the game counts as one entry; the 2-pack counts as two.",
   "Le bouffon assis sur un banc de musculation, sous une lampe, un trousseau de clés à l'étiquette rose dans la main": "The jester sitting on a weight bench under a lamp, a keyring with a pink tag in his hand",

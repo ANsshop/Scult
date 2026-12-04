@@ -194,3 +194,9 @@ def shot(name, w, h, lens, pot_at, tilt, cam_off, aim_off, shift_x=0.0, shift_y=
 shot("pot-avant-serre", 1792, 2240, 24, pot_at=(-0.12, -0.52, 0.63), tilt=(-10, 5, 0), cam_off=(0.04, -0.25, -0.08), aim_off=(0.0, 0.0, -0.01))
 # 2. Bannière : le pot au premier plan, le bouffon derrière lui à droite, la gauche libre pour un titre.
 shot("pot-avant-banniere", 2688, 1520, 24, pot_at=(-0.34, -0.55, 0.60), tilt=(-8, -5, 0), cam_off=(-0.06, -0.36, -0.06), aim_off=(0.0, 0.0, 0.05), shift_x=-0.08)
+# 3 et 4. La bannière du tirage au sort « 1 an de salle » (hero de l'accueil, deux formats) : même pot au premier
+# plan, tenu de la main droite ; la finition photo ajoute les clés de la salle dans l'autre main.
+# Ordinateur : le texte occupe la gauche, le pot est un peu plus à droite que dans la bannière d'essai.
+shot("tirage-desktop", 2688, 1520, 24, pot_at=(-0.34, -0.55, 0.60), tilt=(-8, -5, 0), cam_off=(-0.06, -0.36, -0.06), aim_off=(0.0, 0.0, 0.05), shift_x=-0.11)
+# Téléphone : le bonnet sous l'en-tête, le pot au milieu, le bas laissé au titre et au bouton.
+shot("tirage-mobile", 1520, 2688, 24, pot_at=(-0.08, -0.52, 0.58), tilt=(-9, 4, 0), cam_off=(0.02, -0.29, -0.05), aim_off=(0.0, 0.0, 0.03))
