@@ -105,7 +105,14 @@ export function ScratchTicket() {
         aria-labelledby="ticket-titre"
         className="ticket-fenetre m-auto w-[min(27rem,calc(100vw-1.5rem))] max-w-none overflow-visible rounded-[1.6rem] p-[3px] text-white backdrop:bg-black/80 backdrop:backdrop-blur-[3px]"
       >
-        <div className="ticket-fond relative overflow-hidden rounded-[1.45rem] p-5 sm:p-7">
+        {/* Le gros lot, en grand, HORS de la fenêtre et glissé derrière elle (demandé le 2026-12-04) : à sa droite sur
+            ordinateur ; sur téléphone, où il n'y a pas de place à droite, il dépasse par le haut, côté droit. */}
+        <div aria-hidden className={`ticket-gros-lot pointer-events-none absolute -top-[7.2rem] right-1 z-[-1] h-[13.5rem] w-[10.4rem] transition-[opacity,filter] duration-500 sm:left-[calc(100%-5.5rem)] sm:right-auto sm:top-[calc(50%-13rem)] sm:h-[26rem] sm:w-[20rem] ${revealed && draw?.ok ? (draw.prize === "pot" ? "ticket-gros-lot-gagne" : "opacity-45 grayscale") : ""}`}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- fichier fixe, déjà détouré */}
+          <img src={POT_BIG} alt="" className="h-full w-full object-contain drop-shadow-[0_18px_30px_rgb(0_0_0/0.6)]" />
+          <span className="ticket-ruban absolute left-1/2 top-[24%] -translate-x-1/2 -rotate-12 whitespace-nowrap rounded-[4px] px-2.5 py-1 text-[0.72rem] font-black uppercase text-noir sm:left-[62%] sm:top-[42%] sm:px-4 sm:py-1.5 sm:text-[1.05rem]">{PRIZES.pot.big}</span>
+        </div>
+        <div className="ticket-fond relative rounded-[1.45rem] p-5 sm:p-7">
           {/* Les paillettes et les confettis volent par-dessus tout, sans gêner les clics */}
           <Confetti ref={confetti} />
           <div className="flex items-start justify-between gap-4">
@@ -118,21 +125,24 @@ export function ScratchTicket() {
             {revealed && prize ? <>{TICKET.titleWon[0]} <span className="ticket-or">{TICKET.titleWon[1]}</span></> : <>{TICKET.title[0]} <span className="ticket-or">{TICKET.title[1]}</span></>}
           </h2>
 
-          {/* Ce qu'il y a à gagner : les trois lots en vignettes, celui qu'on a gagné s'allume */}
-          <ul aria-label={TICKET.toWin} className="mt-4 grid grid-cols-3 gap-2">
-            {(Object.keys(PRIZES) as Prize[]).map((k) => {
-              const mine = revealed && draw?.ok && draw.prize === k;
-              return (
-                <li key={k} className={`relative grid justify-items-center gap-1 rounded-xl px-1.5 pb-2 pt-2.5 text-center transition-all duration-300 ${mine ? "ticket-jeton-gagne bg-[#ffe066] text-noir" : revealed ? "bg-black/25 opacity-45" : "bg-black/30"}`}>
-                  <PrizeArt prize={k} className="h-14 w-14" />
-                  <span className="label !text-[0.62rem] font-bold leading-tight">{k === "pot" ? PRIZES[k].big : PRIZES[k].small}</span>
-                </li>
-              );
-            })}
-          </ul>
+          {/* Ce qu'il y a à gagner : les deux remises en vignettes. Le gros lot, lui, est le pot en grand, hors de la
+              fenêtre (voir plus haut) : sa ligne n'est là que pour les lecteurs d'écran. */}
+          <div className="relative mt-4">
+            <ul aria-label={TICKET.toWin} className="relative grid grid-cols-2 gap-2">
+              {(Object.keys(PRIZES) as Prize[]).map((k) => {
+                const mine = revealed && draw?.ok && draw.prize === k;
+                if (k === "pot") return <li key={k} className="sr-only">{PRIZES[k].big} {PRIZES[k].small}</li>;
+                return (
+                  <li key={k} className={`relative grid justify-items-center gap-1 rounded-xl px-1.5 pb-2 pt-2.5 text-center transition-all duration-300 ${mine ? "ticket-jeton-gagne bg-[#ffe066] text-noir" : revealed ? "bg-black/25 opacity-45" : "bg-black/30"}`}>
+                    <PrizeArt prize={k} className="h-14 w-14" />
+                    <span className="label !text-[0.62rem] font-bold leading-tight">{PRIZES[k].small}</span>
+                  </li>
+                );
+              })}
+            </ul>
 
           {/* Le ticket : le lot en dessous, le film doré à gratter par-dessus */}
-          <div className={`ticket-carte relative mt-4 overflow-hidden rounded-2xl bg-noir ${revealed ? "ticket-carte-gagnee" : ""}`}>
+          <div className={`ticket-carte relative z-[1] mt-4 overflow-hidden rounded-2xl bg-noir ${revealed ? "ticket-carte-gagnee" : ""}`}>
             <div className="flex items-center justify-between border-b border-dashed border-[#ffe066]/50 px-4 py-2">
               <span className="label !text-[0.62rem] text-[#ffe066]">FOOLS · N°001</span>
               <span className="label !text-[0.62rem] text-[#ffe066]">★ ★ ★</span>
@@ -156,6 +166,8 @@ export function ScratchTicket() {
                 <ScratchLayer ready={Boolean(prize)} label={TICKET.scratch} onDone={reveal} onFlake={(x, y) => confetti.current?.flake(x, y)} />
               )}
             </div>
+          </div>
+
           </div>
 
           {!revealed && prize && (
@@ -194,6 +206,7 @@ export function ScratchTicket() {
 /** Une cocarde à pointes (étoile à 16 branches), tracée une fois. */
 const BURST = Array.from({ length: 32 }, (_, k) => { const a = (k * Math.PI) / 16, r = k % 2 ? 41 : 50; return `${(50 + Math.cos(a) * r).toFixed(1)},${(50 + Math.sin(a) * r).toFixed(1)}`; }).join(" ");
 const POT = "/bouffon/pre-workout-fools-detoure-400.webp";
+const POT_BIG = "/bouffon/pre-workout-fools-detoure-800.webp";
 
 /**
  * Le visuel d'un lot (demandé le 2026-12-04 : « des créas pour les lots ») : une cocarde rose pour −5 %, une
