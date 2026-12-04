@@ -72,10 +72,11 @@ export async function GymDrawSection({ launch }: { launch: Launch }) {
   return (
     <section aria-labelledby="tirage-accueil" className="sombre grid border-b bg-fond text-texte md:grid-cols-2">
       {/* L'image va d'un bord à l'autre de sa moitié, sans marge ni arrondi (demandé le 2026-12-04). C'est la scène
-          3D du tirage, photographiée et finie en photo (`tirage-scene`, voir scripts/bouffon-images.mjs). */}
+          3D du tirage, photographiée et finie en photo, dans une pièce blanche (`tirage-scene-blanc`, voir
+          scripts/bouffon-images.mjs ; la version sombre, `tirage-scene`, est sur /apercu/bouffon-3d). */}
       <picture className="relative block min-h-[30rem] md:min-h-0">
-        <source type="image/avif" srcSet={imageSrcSet("tirage-scene", "avif")} sizes="(min-width: 768px) 50vw, 100vw" />
-        <img src={imageUrl("tirage-scene", 1200)} srcSet={imageSrcSet("tirage-scene", "webp")} sizes="(min-width: 768px) 50vw, 100vw" width={imageSize("tirage-scene").width} height={imageSize("tirage-scene").height} loading="lazy" alt={c.alt} className="block h-full w-full object-cover md:absolute md:inset-0" />
+        <source type="image/avif" srcSet={imageSrcSet("tirage-scene-blanc", "avif")} sizes="(min-width: 768px) 50vw, 100vw" />
+        <img src={imageUrl("tirage-scene-blanc", 1200)} srcSet={imageSrcSet("tirage-scene-blanc", "webp")} sizes="(min-width: 768px) 50vw, 100vw" width={imageSize("tirage-scene-blanc").width} height={imageSize("tirage-scene-blanc").height} loading="lazy" alt={c.alt} className="block h-full w-full object-cover md:absolute md:inset-0" />
       </picture>
       <div className="px-5 py-14 md:px-12 md:py-20 lg:px-16">
         <div className="max-w-[36rem]">

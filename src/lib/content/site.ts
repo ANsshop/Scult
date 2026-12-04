@@ -81,7 +81,7 @@ export const TIRAGE_SECTION = {
   heading: "Les clés de la salle.",
   text: "Un an d'abonnement dans la salle de ton choix, pour un gagnant tiré au sort. Chaque pot acheté pendant le jeu compte pour une participation ; le pack de 2 en compte deux.",
   cta: { label: "Voir le produit", href: "/produits/pre-workout" },
-  alt: "Sur un banc de musculation, le pot FOOLS Pre-Workout et un trousseau de clés à l'étiquette rose ; le bouffon assis au bout du banc, dans la salle de sport en sous-sol",
+  alt: "Sur un banc de musculation, le pot FOOLS Pre-Workout et un trousseau de clés à l'étiquette rose ; le bouffon assis au bout du banc, dans une pièce blanche et vide",
 };
 
 /**

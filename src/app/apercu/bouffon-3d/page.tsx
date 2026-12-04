@@ -70,6 +70,13 @@ export default function Page() {
             2026-12-04, remplacée le jour même par son image finie en photo. */}
         <h2 id="scene" className="display mt-14 scroll-mt-6 text-[clamp(1.6rem,3.6vw,2.6rem)] !leading-[0.95]">La scène du tirage, à faire tourner.</h2>
         <p className="mt-3 max-w-2xl text-[1rem] leading-relaxed text-doux">Le bouffon, un banc, le pot et les clés de la salle, dans une vraie scène 3D. C&apos;est elle qui sert de guide à l&apos;image de la section du tirage, sur l&apos;accueil.</p>
+        <p className="label mt-8 text-doux">L&apos;image de la section, en deux décors : la pièce blanche (en place) et le sous-sol</p>
+        <div className="mt-3 grid gap-6 md:grid-cols-2">
+          {/* eslint-disable-next-line @next/next/no-img-element -- images d'essai, fichiers fixes */}
+          <img src="/bouffon/tirage-scene-blanc-1200.webp" alt="Le pot et les clés sur le banc, le bouffon assis derrière, dans une pièce blanche" loading="lazy" className="block w-full rounded-card border" />
+          {/* eslint-disable-next-line @next/next/no-img-element -- idem */}
+          <img src="/bouffon/tirage-scene-1200.webp" alt="Le pot et les clés sur le banc, le bouffon assis derrière, dans le sous-sol" loading="lazy" className="block w-full rounded-card border" />
+        </div>
         <TirageScene alt="Scène 3D : le bouffon debout derrière un banc ; sur le banc, le pot FOOLS Pre-Workout et un trousseau de clés à l'étiquette rose" hint="Scène 3D · fais-la tourner" className="mt-6 h-[80vh] min-h-[30rem] rounded-card border" />
       </Container>
     </main>
