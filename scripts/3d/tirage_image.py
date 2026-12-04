@@ -156,9 +156,14 @@ cam.rotation_euler = (mathutils.Vector((0, math.cos(axis), math.sin(axis)))).to_
 cam.data.dof.focus_distance = 0.36
 cam.data.dof.aperture_fstop = 2.8
 
-# 1. Tout sauf le pot.
+# 1. Tout sauf le pot. `SANS_BOUFFON=1` : sans la statue non plus — le guide ne montre alors que le banc, le pot et
+# les clés, et c'est la finition photo qui installe le bouffon (assis sur le banc : la statue, elle, ne s'assoit pas).
 for o in rest + [sol] + decor_lights:
     o.hide_render = False
+if os.environ.get("SANS_BOUFFON") == "1":
+    for o in rest:
+        if not o.name.startswith(("CLES_", "BANC_")):
+            o.hide_render = True
 for o in pot + pot_lights:
     o.hide_render = True
 bg.inputs[0].default_value, bg.inputs[1].default_value = (0.004, 0.004, 0.005, 1), 1.0

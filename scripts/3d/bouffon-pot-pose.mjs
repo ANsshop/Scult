@@ -65,7 +65,9 @@ const BOITE = process.env.CALAGE === "boite";
 if (BOITE) {
   const fa = frame(photo, 3, false, box), fb = frame(pot.data, 4, true, null);
   a.mx = (fa.x0 + fa.x1) / 2; a.my = (fa.y0 + fa.y1) / 2; b.mx = (fb.x0 + fb.x1) / 2; b.my = (fb.y0 + fb.y1) / 2;
-  a.size = ((fa.x1 - fa.x0) / (fb.x1 - fb.x0) + (fa.y1 - fa.y0) / (fb.y1 - fb.y0)) / 2; b.size = 1;
+  // L'échelle se lit en hauteur : du liseré du couvercle au bandeau du bas, deux repères sûrs. En largeur, le rose
+  // dépend de ce que la finition a dessiné sur l'étiquette.
+  a.size = (fa.y1 - fa.y0) / (fb.y1 - fb.y0); b.size = 1;
   a.angle = b.angle = 0;
 }
 let rot = a.angle - b.angle;

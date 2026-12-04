@@ -45,10 +45,11 @@ const IMAGES = {
   "hero-tirage-desktop": { local: "docs/refonte-bouffon/sources/hero-tirage-desktop.jpg", widths: [960, 1440, 1920, 2688] },
   "hero-tirage-mobile": { local: "docs/refonte-bouffon/sources/hero-tirage-mobile.jpg", widths: [480, 780, 1170] },
   // L'image de la section du tirage, sur l'accueil (2026-12-04, « j'attends la scène 3D image de la section du tirage
-  // au sort ») : la scène 3D du tirage (scripts/3d/scene_tirage.py) photographiée de près (scripts/3d/tirage_image.py),
-  // finie en photo, le vrai pot reposé dessus. Sources : docs/3d/mascotte/pot-avant/tirage-scene-*. Pour refaire :
-  //   CALAGE=aucun SCALE=1.03 DX=-4 CONTRASTE=1.3 NOIRS=0.05 node scripts/3d/bouffon-pot-pose.mjs <photo> <pot> <sortie>
-  // (la finition a laissé le pot à sa place : on ne le recale pas, on l'agrandit d'un rien pour couvrir l'ancien).
+  // au sort », puis « j'aimerais qu'il soit assis sur le banc ») : la scène 3D du tirage (scripts/3d/scene_tirage.py)
+  // photographiée de près sans la statue (SANS_BOUFFON=1, scripts/3d/tirage_image.py) ; la finition photo assoit le
+  // bouffon sur le banc ; le vrai pot est reposé dessus. Sources : docs/3d/mascotte/pot-avant/tirage-scene-*.
+  // Pour refaire :  CALAGE=boite CONTRASTE=1.3 NOIRS=0.05 node scripts/3d/bouffon-pot-pose.mjs <photo> <pot> <sortie>
+  // (la finition a remonté le pot : on le recale sur les bords de son rose).
   "tirage-scene": { local: "docs/refonte-bouffon/sources/tirage-scene.jpg", widths: [480, 800, 1200, 1792] },
   // La photo d'avant de cette section (le bouffon sur son banc, les clés à la main) : plus affichée, gardée.
   "bouffon-cles": { file: "hf_20261204_101403_9bb7c593-e5f7-40f4-9d15-063cf1258228.png", widths: [480, 800, 1200, 1792] },
