@@ -49,6 +49,7 @@ const IMAGES = {
   // (Hero.tsx, `clair`). La finition part de la bannière sombre (seul le lieu change), puis le vrai pot est reposé :
   //   node scripts/3d/bouffon-pot-pose.mjs docs/3d/mascotte/pot-avant/tirage-<format>-blanc-photo.jpg \
   //     docs/3d/mascotte/pot-avant/tirage-<format>-pot.png <sortie>     (téléphone : rogné de 120 px à gauche, comme la sombre)
+  // Le bouffon y est net de la tête aux bras (« la tête du fou est floue, règle ça ») : pas de flou d'arrière-plan sur lui.
   // La version sombre ci-dessus reste générée : pour y revenir, remettre ses deux noms dans Hero.tsx et retirer `clair`.
   "hero-tirage-blanc-desktop": { local: "docs/refonte-bouffon/sources/hero-tirage-blanc-desktop.jpg", widths: [960, 1440, 1920, 2688] },
   "hero-tirage-blanc-mobile": { local: "docs/refonte-bouffon/sources/hero-tirage-blanc-mobile.jpg", widths: [480, 780, 1170] },
