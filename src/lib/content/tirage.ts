@@ -1,5 +1,5 @@
 /**
- * Le tirage au sort « un an de salle » (demandé le 2026-12-04) : sur la fiche produit, sous le bloc d'achat.
+ * Le tirage au sort « un an de salle » (demandé le 2026-12-04) : un encart dans la colonne d'achat de la fiche produit.
  * Pour participer, il faut acheter : chaque pot acheté pendant les 30 jours qui suivent l'ouverture de la boutique
  * vaut une chance. Décidé avec le fondateur : 30 jours après la sortie, lot plafonné à 600 €, tous les pays livrés,
  * une chance par pot. Ce fichier est lu par la section du site, par le règlement (/jeu) et par l'outil de tirage
@@ -15,13 +15,13 @@ export const GYM_DRAW = {
   /** Délai laissé au gagnant pour répondre, en jours, avant de passer au suivant. */
   answerDays: 15,
   eyebrow: "Tirage au sort",
-  heading: ["1 an de salle", "offert."],
-  sub: "Dans la salle de muscu de ton choix.",
-  steps: [
-    { title: "1 pot acheté", text: "= 1 chance. Rien à remplir : ta commande t'inscrit." },
-    { title: "Le pack de 2", text: "= 2 chances." },
-  ],
-  rules: "Règlement",
+  /** La règle, en une phrase (en gras), puis ce qu'on gagne. */
+  rule: "Chaque pot acheté = 1 participation",
+  prize: "pour gagner 1 an de salle de sport.",
+  /** Sous la photo du lot : son nom, et ce qu'il couvre. */
+  name: "1 an de salle",
+  detail: "La salle de ton choix",
+  rules: "Voir le règlement du jeu.",
   rulesPath: "/jeu#salle",
 };
 

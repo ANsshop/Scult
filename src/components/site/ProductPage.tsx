@@ -110,6 +110,8 @@ export function ProductPage({ product, offer, launch }: { product: Product; offe
           {info?.caffeineWarning && (
             <p className="mt-4 rounded-chip border border-rose px-4 py-3 text-sm">{info.caffeineWarning}</p>
           )}
+          {/* Le tirage au sort « 1 an de salle », en encart sous le bouton d'achat, à la façon des fiches d'Arntreal (2026-12-04) */}
+          {isCri && <GymDraw launch={launch} className="mt-5" />}
           {/* L'essentiel en une liste, comme sur les fiches de BioTechUSA : les chiffres d'une dose, le complexe Focus en tête d'affiche */}
           {product.slug === "cri" && <KeyFacts link className="mt-5" />}
           <Reassurance className="mt-7" />
@@ -143,9 +145,6 @@ export function ProductPage({ product, offer, launch }: { product: Product; offe
           )}
         </Container>
       </section>
-
-      {/* Le tirage au sort « un an de salle », juste sous le bloc d'achat et la phrase du produit (2026-12-04) */}
-      {isCri && <GymDraw launch={launch} />}
 
       {/* 2. La formule : le tableau d'une dose, et le complexe à côté */}
       {info && (
