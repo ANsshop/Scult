@@ -22,6 +22,12 @@ export const GYM_DRAW = {
   big: "1 AN",
   name: "de salle offert",
   detail: "La salle de ton choix",
+  /** Au-dessus du compte à rebours : avant le départ, puis pendant le jeu. */
+  timerIdle: "Le chrono démarre à la sortie",
+  timerRunning: "Fin du jeu dans",
+  /** À la place du nombre de participants quand il n'y en a pas : avant la sortie, puis boutique ouverte. */
+  notYet: "Participations ouvertes à la sortie",
+  nobody: "Personne encore : sois le premier",
   rules: "Voir le règlement du jeu.",
   rulesPath: "/jeu#salle",
 };
