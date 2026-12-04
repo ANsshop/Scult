@@ -41,5 +41,6 @@ fi
 node scripts/3d/pot-bouffon-metal.mjs
 
 ls -la public/models/pot-scult.glb
+echo "Reste à refaire l'image fixe du modèle, le site tournant avec ce nouveau pot : node scripts/3d/pot-bouffon-poster.mjs"
 SIZE=$(wc -c < public/models/pot-scult.glb)
 [ "$SIZE" -le 1500000 ] || { echo "pot-scult.glb dépasse 1,5 Mo ($SIZE octets)"; exit 1; }
