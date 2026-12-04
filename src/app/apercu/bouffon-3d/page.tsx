@@ -26,6 +26,15 @@ export default function Page() {
             <img src="/apercu/bouffon-3d-reference.jpg" alt="Le bouffon de face, corps entier, sur fond gris" className="block h-[70vh] min-h-[28rem] w-full object-contain" />
           </div>
         </div>
+        {/* Des créas faites avec le modèle : même bouffon, autre angle, autre lumière (scripts/3d/render_bouffon_crea.py) */}
+        <h2 className="display mt-14 text-[clamp(1.6rem,3.6vw,2.6rem)] !leading-[0.95]">Des créas faites avec le modèle.</h2>
+        <p className="mt-3 max-w-2xl text-[1rem] leading-relaxed text-doux">Deux rendus sortis directement du modèle 3D, dans l&apos;éclairage de la marque. C&apos;est le même bouffon, vu d&apos;où on veut.</p>
+        <div className="mt-6 grid gap-6 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+          {/* eslint-disable-next-line @next/next/no-img-element -- images d'essai, fichiers fixes */}
+          <img src="/apercu/bouffon-3d-crea-contre-plongee.jpg" alt="Le bouffon en contre-plongée, sous une lampe, sur fond noir" loading="lazy" className="block w-full rounded-card border" />
+          {/* eslint-disable-next-line @next/next/no-img-element -- idem */}
+          <img src="/apercu/bouffon-3d-crea-banniere.jpg" alt="Le bouffon à droite d'un cadre large, la gauche laissée noire pour un titre" loading="lazy" className="block w-full self-start rounded-card border" />
+        </div>
       </Container>
     </main>
   );
