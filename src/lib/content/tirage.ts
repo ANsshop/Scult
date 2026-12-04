@@ -18,8 +18,9 @@ export const GYM_DRAW = {
   /** La règle, en une phrase (en gras), puis ce qu'on gagne. */
   rule: "Chaque pot acheté = 1 participation",
   prize: "pour gagner 1 an de salle de sport.",
-  /** Sous la photo du lot : son nom, et ce qu'il couvre. */
-  name: "1 an de salle",
+  /** Le lot : le chiffre en très grand, ce que c'est, et ce qu'il couvre. */
+  big: "1 AN",
+  name: "de salle offert",
   detail: "La salle de ton choix",
   rules: "Voir le règlement du jeu.",
   rulesPath: "/jeu#salle",
