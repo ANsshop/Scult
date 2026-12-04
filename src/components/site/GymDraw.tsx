@@ -73,7 +73,7 @@ export async function GymDrawSection({ launch }: { launch: Launch }) {
     <section aria-labelledby="tirage-accueil" className="sombre grid border-b bg-fond text-texte md:grid-cols-2">
       {/* La scène 3D va d'un bord à l'autre de sa moitié, sans marge ni arrondi. Elle remplace depuis le 2026-12-04
           la photo du bouffon sur son banc (`bouffon-cles`, toujours dans public/bouffon). */}
-      <TirageScene alt={c.alt} hint={c.hint} className="min-h-[26rem] md:min-h-[38rem]" />
+      <TirageScene alt={c.alt} hint={c.hint} className="min-h-[30rem] md:min-h-[38rem]" />
       <div className="px-5 py-14 md:px-12 md:py-20 lg:px-16">
         <div className="max-w-[36rem]">
           <p className="label text-rose">{c.eyebrow}</p>
