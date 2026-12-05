@@ -205,4 +205,7 @@ shot("tirage-mobile", 1520, 2688, 24, pot_at=(-0.08, -0.52, 0.58), tilt=(-9, 4, 
 # dans le cadre que l'affiche d'avant, pour que le titre et le bouton tombent au même endroit.
 shot("hero-desktop", 2688, 1520, 24, pot_at=(0.13, -0.50, 0.78), tilt=(6, -4, 0), cam_off=(0.0, -0.38, 0.10), aim_off=(0.0, 0.0, 0.023), shift_x=-0.22)
 # Téléphone : le bas du pot s'arrête à 70 % de l'image — plus bas, le titre posé en bas de l'écran recouvre « Pre-Workout 400 g ».
-shot("hero-mobile", 1520, 2688, 24, pot_at=(0.0, -0.50, 0.76), tilt=(6, 3, 0), cam_off=(0.0, -0.40, 0.07), aim_off=(0.0, 0.0, 0.029))
+# Recadré le 2026-12-05 (« sur mobile la première image du hero n'est pas une scène 3D ») : le premier cadrage, vu de
+# dessus avec un petit pot, ressemblait à l'affiche d'avant. Maintenant comme la slide du tirage : contre-plongée, le pot
+# gros devant (36 % → 70 % de la hauteur), le bouffon plus petit derrière, le masque juste au-dessus du couvercle.
+shot("hero-mobile", 1520, 2688, 24, pot_at=(0.0, -0.52, 0.60), tilt=(-9, 0, 0), cam_off=(0.0, -0.32, -0.05), aim_off=(0.0, 0.0, 0.016))

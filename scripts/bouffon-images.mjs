@@ -33,6 +33,8 @@ const IMAGES = {
   // haut pour l'en-tête et en bas pour le titre sur téléphone. Assemblages versionnés (scripts/3d/bouffon_pot_avant.py
   // puis bouffon-pot-pose.mjs, sources dans docs/3d/mascotte/pot-avant/). Les affiches d'avant, au pot redessiné
   // (hf_20261204_013221_44ac37e0-… et hf_20261204_013220_a61fa35a-…), sont dans l'historique.
+  // Téléphone, refait le 2026-12-05 (« sur mobile la première image du hero n'est pas une scène 3D ») : même effet
+  // que la slide du tirage — contre-plongée au grand-angle, le pot gros au premier plan, le bouffon net derrière.
   "hero-dark-desktop": { local: "docs/refonte-bouffon/sources/hero-dark-desktop.jpg", widths: [960, 1440, 1920, 2688] },
   "hero-dark-mobile": { local: "docs/refonte-bouffon/sources/hero-dark-mobile.jpg", widths: [480, 780, 1170] },
   // Le tirage au sort « 1 an de salle ». Bannière du hero refaite le 2026-12-04 (« il faut faire pareil pour la
