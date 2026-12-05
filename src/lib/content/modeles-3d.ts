@@ -22,11 +22,12 @@ export const POT: Modele3D = {
 
 /** La boîte de pochons de caféine, dressée sur la tranche, le couvercle de face (scripts/3d/build-pochons.sh). */
 export const BOITE_POCHONS: Modele3D = {
-  src: "/models/boite-pochons.glb",
+  // `?v=` : à changer quand la boîte est reconstruite (ici : « FOOLS » à la place de « SCULT », 2026-12-05).
+  src: "/models/boite-pochons.glb?v=fools",
   metal: {
-    BOITE_couvercle: "/models/boite-pochons-metal-couvercle.jpg",
-    BOITE_bande: "/models/boite-pochons-metal-bande.jpg",
-    BOITE_dessous: "/models/boite-pochons-metal-dessous.jpg",
+    BOITE_couvercle: "/models/boite-pochons-metal-couvercle.jpg?v=fools",
+    BOITE_bande: "/models/boite-pochons-metal-bande.jpg?v=fools",
+    BOITE_dessous: "/models/boite-pochons-metal-dessous.jpg?v=fools",
   },
   width: 900,
   height: 900,

@@ -12,6 +12,10 @@
  *
  *   node scripts/3d/boite-pochons-textures.mjs   (appelé par build-pochons.sh)
  *
+ * La feuille a été refaite le 2026-12-05 (GPT Image, l'ancienne feuille en référence) pour que la boîte porte
+ * « FOOLS » au lieu de « SCULT » : rien d'autre n'y a changé, les cases sont aux mêmes places. L'ancienne est dans
+ * l'historique git.
+ *
  * ⚠ Maquette : la boîte est une proposition d'emballage, pas un fichier
  * d'impression. Voir ASSUMPTIONS.md.
  */
@@ -38,7 +42,7 @@ await sharp(disc).resize(900).webp({ quality: 88 }).toFile("public/models/boite-
 
 // — La bande : un film rose métallisé, le texte de la feuille en noir, deux fois autour de la boîte —
 const BW = 4096, BH = 420;
-const TEXT = ["SCULT", "SANS TABAC", "200 MG CAFÉINE", "SANS NICOTINE", "30 POCHONS"];
+const TEXT = ["FOOLS", "SANS TABAC", "200 MG CAFÉINE", "SANS NICOTINE", "30 POCHONS"];
 // Le film : un rose un peu froissé (des bandes verticales plus claires et plus sombres), comme sur les photos.
 let seed = 7;
 const rand = () => ((seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296);

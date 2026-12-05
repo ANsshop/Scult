@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# La boîte de pochons de caféine SCULT en 3D, d'une seule commande :
+# La boîte de pochons de caféine FOOLS en 3D, d'une seule commande :
 #   1. les textures, tirées de la feuille de référence → docs/3d/pochons/textures/
 #      (et les cartes « métal » + l'image fixe         → public/models/)
 #   2. le modèle web                                    → public/models/boite-pochons.glb
