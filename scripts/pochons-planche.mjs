@@ -4,7 +4,7 @@
  * découpées dans la feuille de référence du produit
  * (docs/refonte-bouffon/sources/planche-pochons.jpg) et détourées.
  *
- *   node scripts/pochons-planche.mjs        → public/pochons/boite-{ouverte,pochon}-{600,1100}.webp
+ *   node scripts/pochons-planche.mjs        → public/pochons/boite-fools-{ouverte,pochon}-{600,1100}.webp
  *
  * Le détourage : le fond de la feuille est un gris uni, plus sombre que le
  * blanc de la boîte même dans l'ombre. On part des bords de la case et on
@@ -79,7 +79,7 @@ for (const [nom, [left, top, width, height]] of Object.entries(VUES)) {
   }
   const net = await sharp(await sharp(rgba, { raw: { width: W, height: H, channels: 4 } }).png().toBuffer()).trim({ threshold: 2 }).png().toBuffer({ resolveWithObject: true });
   for (const w of LARGEURS) {
-    await sharp(net.data).resize({ width: Math.min(w, net.info.width) }).webp({ quality: 88, alphaQuality: 92 }).toFile(`public/pochons/boite-${nom}-${w}.webp`);
+    await sharp(net.data).resize({ width: Math.min(w, net.info.width) }).webp({ quality: 88, alphaQuality: 92 }).toFile(`public/pochons/boite-fools-${nom}-${w}.webp`);
   }
   console.log(`  boite-${nom}`, `${net.info.width} × ${net.info.height}`);
 }

@@ -38,7 +38,7 @@ const mask = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${SIZE}
 const disc = await sharp(crop).composite([{ input: mask, blend: "dest-in" }]).png().toBuffer();
 await sharp({ create: { width: SIZE, height: SIZE, channels: 3, background: "#f7f7f7" } }).composite([{ input: disc }]).jpeg({ quality: 90 }).toFile(`${OUT}/couvercle.jpg`);
 // Le même disque, sans fond : l'image fixe montrée avant la 3D.
-await sharp(disc).resize(900).webp({ quality: 88 }).toFile("public/models/boite-pochons-poster.webp");
+await sharp(disc).resize(900).webp({ quality: 88 }).toFile("public/models/boite-pochons-fools-poster.webp");
 
 // — La bande : un film rose métallisé, le texte de la feuille en noir, deux fois autour de la boîte —
 const BW = 4096, BH = 420;

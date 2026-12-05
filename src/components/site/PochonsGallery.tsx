@@ -7,7 +7,7 @@ import { POCHONS, pochonsImage } from "@/lib/content/pochons";
 import { Pot3D } from "./Pot3D";
 
 const pad = (n: number) => String(n).padStart(2, "0");
-const POSTER = "/models/boite-pochons-poster.webp?v=fools";
+const POSTER = "/models/boite-pochons-fools-poster.webp";
 
 /**
  * La galerie de la fiche des pochons. Comme celle du pot (ProductGallery) :

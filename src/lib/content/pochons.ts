@@ -102,5 +102,8 @@ export const POCHONS = {
   },
 };
 
-/** L'adresse d'une vue de la boîte (public/pochons/), à la largeur voulue. */
-export const pochonsImage = (id: string, width: 600 | 1100) => `/pochons/boite-${id}-${width}.webp`;
+/**
+ * L'adresse d'une vue de la boîte (public/pochons/), à la largeur voulue. « fools » dans le nom : les vues passent
+ * par l'optimiseur d'images, qui garde plusieurs heures une adresse déjà servie — les anciennes portaient « SCULT ».
+ */
+export const pochonsImage = (id: string, width: 600 | 1100) => `/pochons/boite-fools-${id}-${width}.webp`;

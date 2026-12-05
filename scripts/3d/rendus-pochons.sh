@@ -19,7 +19,7 @@ const sharp = require('sharp');
 (async () => {
   for (const vue of ['face', 'tranche', 'dos', 'a-plat']) {
     const t = await sharp('$TMP/boite-pochons-' + vue + '.png').trim({ threshold: 2 }).toBuffer({ resolveWithObject: true });
-    for (const w of [600, 1100]) await sharp(t.data).resize({ width: Math.min(w, t.info.width) }).webp({ quality: 86, alphaQuality: 92 }).toFile('public/pochons/boite-' + vue + '-' + w + '.webp');
+    for (const w of [600, 1100]) await sharp(t.data).resize({ width: Math.min(w, t.info.width) }).webp({ quality: 86, alphaQuality: 92 }).toFile('public/pochons/boite-fools-' + vue + '-' + w + '.webp');
     console.log('  boite-' + vue, t.info.width + ' × ' + t.info.height);
   }
 })();"
