@@ -56,7 +56,10 @@ export default function PochonsPage() {
             <h1 className="display mt-4 text-[clamp(2.2rem,4.4vw,4.4rem)]">
               {POCHONS.name.main}<br /><span className="text-rose">{POCHONS.name.accent}</span>
             </h1>
-            <p className="mt-6"><Todo className="!text-[0.8rem]">{POCHONS.price}</Todo></p>
+            <p className="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <span className="display text-[1.9rem] leading-none">{POCHONS.price.amount}</span>
+              <span className="text-sm text-doux">{POCHONS.price.unit}</span>
+            </p>
             <p className="mt-6 max-w-md leading-relaxed text-doux">{POCHONS.text}</p>
             <p className="mt-6 rounded-chip border border-rose px-4 py-3 text-sm">{POCHONS.warning}</p>
 
@@ -77,7 +80,7 @@ export default function PochonsPage() {
               <div className="border-t p-4">
                 <ButtonLink href={offer.cta.href} className="!h-14 w-full">{offer.cta.label}</ButtonLink>
                 <p className="mt-3 text-[0.85rem] leading-snug text-doux">{offer.note}</p>
-                <p className="mt-3"><Todo>{offer.date}</Todo></p>
+                <p className="label mt-3 text-doux">{offer.date}</p>
               </div>
             </div>
 
@@ -104,18 +107,17 @@ export default function PochonsPage() {
                       ))}
                     </tbody>
                   </table>
-                  <p className="mt-4"><Todo>{composition.todo}</Todo></p>
                 </div>
               </details>
               <details className="group py-5">
                 <summary className={SUMMARY}>{ingredients.title}<ToggleArrow /></summary>
-                <div className={BODY}><Todo>{ingredients.todo}</Todo></div>
+                <div className={BODY}><p>{ingredients.text}</p></div>
               </details>
               <details className="group py-5">
                 <summary className={SUMMARY}>{usage.title}<ToggleArrow /></summary>
                 <div className={BODY}>
                   <p>{usage.text}</p>
-                  <p className="mt-3"><Todo>{usage.todo}</Todo></p>
+                  <p className="mt-3">{usage.pace}</p>
                   <p className="mt-3">{POCHONS.warning} {usage.warnings}</p>
                 </div>
               </details>

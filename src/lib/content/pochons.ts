@@ -7,9 +7,9 @@
  * sans nicotine ni tabac, à glisser contre la gencive.
  *
  * ⚠ Le produit n'est pas au catalogue : on ne peut pas l'acheter, le bouton
- * ouvre un e-mail. Tout ce qui manque est marqué `TODO` et s'affiche tel quel
- * sur la page, exprès : le prix, la date, la composition complète, la liste
- * d'ingrédients, le mode d'emploi, le lieu de fabrication (ASSUMPTIONS.md).
+ * ouvre un e-mail. Ce qui manque est marqué `TODO` et s'affiche tel quel
+ * sur la page, exprès : il ne reste que le lieu de fabrication. Le prix, la
+ * sortie, les ingrédients et le rythme ont été donnés le 2026-12-05 (ASSUMPTIONS.md).
  * Aucune promesse d'effet : les textes passent par scripts/gate.sh.
  */
 import { HERO } from "./site";
@@ -23,7 +23,8 @@ export const POCHONS = {
   eyebrow: "Pochons · N°002",
   name: { main: "Pochons", accent: "de caféine" },
   badge: "Nouveau · bientôt",
-  price: "TODO prix",
+  /** Donné le 2026-12-05 : 8,90 € la boîte. */
+  price: { amount: "8,90 €", unit: `la boîte de ${BOITE} pochons` },
   text: `${BOITE} pochons de caféine, à glisser contre la gencive. ${DOSE} par pochon, goût fraise piquante. Sans nicotine, sans tabac.`,
   warning: `Contient de la caféine (${DOSE} par pochon). Déconseillé aux enfants et aux femmes enceintes ou allaitantes.`,
 
@@ -34,7 +35,8 @@ export const POCHONS = {
     state: "Bientôt",
     cta: { label: "Me prévenir", href: "mailto:contact@foolslabs.com?subject=Pochons%20de%20caf%C3%A9ine%20%3A%20pr%C3%A9venez-moi" },
     note: "Pas encore en vente. Laissez-nous un e-mail, on vous écrit le jour de la sortie.",
-    date: "TODO date de sortie",
+    /** Donné le 2026-12-05 : « pas prévue encore, mais d'ici février ». */
+    date: "Sortie prévue d'ici février 2027.",
   },
 
   /** Les volets sous le bloc d'achat. */
@@ -46,13 +48,14 @@ export const POCHONS = {
       { name: "Nicotine", amount: "0 mg" },
       { name: "Tabac", amount: "Aucun" },
     ],
-    todo: "TODO reste de la composition (support, arôme, édulcorant)",
   },
-  ingredients: { title: "Ingrédients", todo: "TODO liste d'ingrédients" },
+  /** Dictée le 2026-12-05 (« c'est tout simple : saveur fraise et caféine ») : à recopier de l'étiquette du fabricant avant la vente. */
+  ingredients: { title: "Ingrédients", text: "Arôme fraise, caféine." },
   usage: {
     title: "Conseils d'utilisation et précautions",
     text: "Un pochon se glisse entre la gencive et la lèvre.",
-    todo: "TODO durée d'utilisation et nombre de pochons par jour",
+    /** Donné le 2026-12-05 : « la durée est de 1 mois » — lu comme : une boîte de 30 pochons, un par jour. */
+    pace: `Une boîte de ${BOITE} pochons dure un mois, à raison d'un pochon par jour.`,
     warnings: "Réservé à l'adulte. Tenir hors de portée des enfants.",
   },
   delivery: { title: "Livraison" },
