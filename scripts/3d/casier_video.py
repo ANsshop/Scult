@@ -19,6 +19,7 @@ Le film est assemblé par scripts/3d/casier-film.mjs.
 """
 import math
 import os
+import re
 import sys
 
 import bpy
@@ -26,6 +27,7 @@ import mathutils
 
 argv = sys.argv[sys.argv.index("--") + 1:]
 SCENE, POT_HD, OUT = (os.path.abspath(a) for a in argv[:3])
+LOGO = os.path.join(os.path.dirname(os.path.dirname(SCENE)), "brand", "logo.svg")   # public/brand/logo.svg : le vrai logo, en rectangles
 ONLY = [int(x) for x in argv[3].split(",")] if len(argv) > 3 else None
 os.makedirs(OUT, exist_ok=True)
 PREVIEW = os.environ.get("PREVIEW") == "1"
@@ -121,10 +123,19 @@ ACIER = material("acier", (0.5, 0.5, 0.52, 1), 1.0, 0.32)
 FONTE = material("fonte", (0.02, 0.02, 0.022, 1), 0.6, 0.5)
 BLANC = material("mur-blanc", (0.82, 0.82, 0.83, 1), 0.0, 0.8)
 SOL_CLAIR = material("sol-clair", (0.42, 0.42, 0.43, 1), 0.0, 0.55)
-BETON = material("beton", (0.022, 0.022, 0.024, 1), 0.0, 0.85)
-SOL_SALLE = material("sol-salle", (0.02, 0.02, 0.022, 1), 0.0, 0.5)
+BETON = material("beton", (0.024, 0.024, 0.026, 1), 0.0, 0.8)
+# Le béton des murs a du grain : un bruit en relief, pour que la lumière rose l'accroche.
+_nt = BETON.node_tree
+_noise, _bump = _nt.nodes.new("ShaderNodeTexNoise"), _nt.nodes.new("ShaderNodeBump")
+_noise.inputs["Scale"].default_value, _noise.inputs["Detail"].default_value = 9.0, 10.0
+_bump.inputs["Strength"].default_value = 0.55
+_nt.links.new(_noise.outputs["Fac"], _bump.inputs["Height"])
+_nt.links.new(_bump.outputs["Normal"], _nt.nodes["Principled BSDF"].inputs["Normal"])
+# Le sol de la salle : sombre et brillant — il reflète les néons.
+SOL_SALLE = material("sol-salle", (0.012, 0.012, 0.014, 1), 0.0, 0.17)
 PLAQUE = material("plaque-rose", ROSE, 0.0, 0.3, emission=0.25)
-NEON = material("neon", ROSE, 0.0, 0.3, emission=11.0)
+NEON = material("neon", ROSE, 0.0, 0.3, emission=3.5)
+FENTE_ROSE = material("fente-rose", ROSE, 0.0, 0.3, emission=2.4)   # les fentes du casier 001 : la salle luit derrière
 
 
 def box(name, size, loc, mat, bevel=0.0, parent=None):
@@ -171,7 +182,7 @@ YW = pot_mid.y - 1.15            # le devant des casiers
 DEEP = 0.45                      # la profondeur d'un casier
 LW, LH, LZ = 0.40, 1.75, 0.10    # la porte : largeur, hauteur, bas
 PITCH = 0.42
-X0, X1, YB, ZC = -2.1, 2.1, 1.7, 2.8   # la salle : murs de côté, mur du fond, plafond
+X0, X1, YB, ZC = -2.3, 2.3, 1.7, 3.75   # la salle : murs de côté, mur du fond, plafond
 YIN = YW + DEEP
 
 # --- La salle : sol, murs et plafond en béton sombre ; un néon rose au mur du fond.
@@ -180,8 +191,19 @@ box("salle-fond", (X1 - X0, 0.05, ZC), ((X0 + X1) / 2, YB, ZC / 2), BETON)
 for x in (X0, X1):
     box("salle-cote", (0.05, YB - YIN, ZC), (x, (YB + YIN) / 2, ZC / 2), BETON)
 box("salle-plafond", (X1 - X0, YB - YIN, 0.05), ((X0 + X1) / 2, (YB + YIN) / 2, ZC), BETON)
-box("neon", (2.3, 0.03, 0.035), (0, YB - 0.05, 2.28), NEON, bevel=0.01)
-box("neon-bas", (0.035, 0.03, 1.5), (-1.55, YB - 0.05, 1.35), NEON, bevel=0.01)
+# Le logo FOOLS en néon rose, sur le mur du fond (« en fond de la salle, le logo FOOLS en néons rose, avec la même
+# police que le vrai logo ») : ce sont les rectangles du vrai logo, un tube par rectangle. Grand et haut, pour
+# dépasser de part et d'autre du bouffon quand l'appareil est à ses pieds.
+LOGO_W, LOGO_Z = 2.7, 3.32                      # largeur du mot, hauteur de son bord haut
+svg = open(LOGO, encoding="utf-8").read()
+vb = [float(v) for v in re.search(r'viewBox="([^"]+)"', svg).group(1).split()]
+k = LOGO_W / vb[2]
+for x, y, w, h in ((float(a), float(b), float(c), float(d)) for a, b, c, d in re.findall(r'<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"', svg)):
+    box("logo-neon", (w * k, 0.04, h * k), ((x + w / 2 - vb[2] / 2) * k, YB - 0.06, LOGO_Z - (y + h / 2) * k), NEON, bevel=0.012)
+# Deux tubes debout de chaque côté, et un filet au ras du sol le long du mur du fond.
+for x in (-1.95, 1.95):
+    box("neon-debout", (0.035, 0.03, 1.9), (x, YB - 0.05, 1.25), NEON, bevel=0.01)
+box("neon-sol", (X1 - X0 - 0.3, 0.02, 0.02), (0, YB - 0.04, 0.03), NEON)
 
 # Du matériel, en silhouettes : un râtelier et sa barre chargée à droite, des kettlebells à gauche.
 for x in (1.15, 1.75):
@@ -197,6 +219,18 @@ for x, y, r in ((-1.2, 0.5, 0.11), (-1.5, 0.75, 0.13), (-0.95, 0.9, 0.09)):
     bpy.ops.mesh.primitive_torus_add(major_radius=r * 0.55, minor_radius=r * 0.16, location=(x, y, r * 2.1), rotation=(math.pi / 2, 0, 0))
     bpy.ops.object.shade_smooth()
     bpy.context.object.data.materials.append(FONTE)
+
+# Un râtelier d'haltères contre le mur de gauche.
+for z in (0.42, 0.82):
+    box("halteres-tablette", (0.34, 1.5, 0.03), (X0 + 0.24, 0.55, z), FONTE, bevel=0.004)
+    for j in range(5):
+        y = -0.05 + j * 0.3
+        cyl("haltere-barre", 0.014, 0.26, (X0 + 0.24, y, z + 0.085), (0, math.pi / 2, 0), ACIER, verts=12)
+        for sx in (-0.11, 0.11):
+            cyl("haltere-poids", 0.06 + 0.006 * j, 0.07, (X0 + 0.24 + sx, y, z + 0.085), (0, math.pi / 2, 0), FONTE, verts=24)
+for z in (0.0,):
+    for y in (-0.15, 1.25):
+        box("halteres-pied", (0.34, 0.04, 0.86), (X0 + 0.24, y, 0.43), FONTE)
 
 # --- Le vestiaire, côté appareil : un mur blanc, cinq casiers, un sol clair.
 box("vest-sol", (8, 4, 0.02), (0, YW - 2.0, -0.01), SOL_CLAIR)
@@ -220,7 +254,7 @@ def door(i, hinge):
     box("porte", (LW, 0.018, LH), (x, YW - 0.009, LZ + LH / 2), TOLE, bevel=0.004, parent=hinge)
     for z0 in (LZ + LH - 0.20, LZ + 0.12):
         for k in range(5):
-            box("fente", (0.24, 0.004, 0.011), (x, YW - 0.019, z0 + k * 0.026), SOMBRE, parent=hinge)
+            box("fente", (0.24, 0.004, 0.011), (x, YW - 0.019, z0 + k * 0.026), FENTE_ROSE if i == 0 else SOMBRE, parent=hinge)
     box("plaque", (0.10, 0.004, 0.05), (x, YW - 0.020, 1.52), PLAQUE if i == 0 else ACIER, bevel=0.002, parent=hinge)
     return cyl("serrure", 0.021, 0.014, (x + 0.145, YW - 0.024, 1.02), (math.pi / 2, 0, 0), ACIER, parent=hinge)
 
@@ -275,6 +309,11 @@ torse = V((0, 0, 1.28))
 light("lampe", "SPOT", torse + V((-0.2, -1.0, 1.4)), torse + V((0, -0.4, -0.3)), 170, 0.09, spot=75)
 light("contre", "AREA", torse + V((1.5, 1.4, 0.4)), torse, 85, 0.9)
 light("debouche", "AREA", torse + V((-1.6, -1.6, -0.6)), torse, 7, 2.4)
+# Deux contre-jours roses derrière le bouffon : ils ourlent ses épaules et ses bras, comme le néon du fond.
+ROSE_L = (1.0, 0.08, 0.38)
+light("rose-g", "AREA", (-1.5, 1.2, 1.5), torse, 60, 0.7, color=ROSE_L)
+light("rose-d", "AREA", (1.5, 1.2, 1.7), torse, 60, 0.7, color=ROSE_L)
+light("rose-sol", "AREA", (0.0, 1.3, 0.25), (0, -0.6, 0.0), 14, 1.6, color=ROSE_L)
 # Le pot : la lumière de la fiche produit, et la réglette basse pour sa bande rose.
 base = V((pot_mid.x, pot_mid.y, p_lo.z))
 for n, loc, e, s in (("pot-cle", (-0.45, -0.55, 0.5), 11, 0.7), ("pot-contre", (0.35, 0.55, 0.4), 6, 0.5), ("pot-debouche", (0.6, -0.45, 0.2), 3.5, 0.9)):
