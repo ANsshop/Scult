@@ -35,6 +35,13 @@ check(`fiche : Product avec prix, devise, stock (${closed ? "boutique fermée : 
 check("fiche : prix au kilo (0,4 kg rapporté à 1 kg)", p.offers.priceSpecification?.referenceQuantity?.value === "0.4" && p.offers.priceSpecification.referenceQuantity.valueReference.unitCode === "KGM");
 check("fiche : le prix au kilo et à la dose est écrit sur la page", prod.text.includes("122,50") && prod.text.includes("le kilo") && prod.text.includes("2,45"));
 check("fiche : ni note ni avis inventés", !("aggregateRating" in p) && !("review" in p));
+// Demandé par la Search Console (fiches de marchand) : les retours et la livraison dans l'offre, aux chiffres de la page Livraison & retours.
+const ret = p.offers.hasMerchantReturnPolicy, ship = p.offers.shippingDetails ?? [];
+const fr = ship.find((d) => [].concat(d.shippingDestination).some((r) => r.addressCountry === "FR"));
+check("fiche : retours dans l'offre (14 jours, frais à la charge du client, lien vers la page)", ret?.merchantReturnDays === 14 && ret.returnFees?.endsWith("ReturnFeesCustomerResponsibility") && ret.merchantReturnLink === `${base}/livraison-retours`);
+check("fiche : livraison dans l'offre (France 5,90 €, 2 à 4 jours, expédié sous un jour ouvré)", fr?.shippingRate?.value === 5.9 && fr.shippingRate.currency === "EUR" && fr.deliveryTime?.transitTime?.minValue === 2 && fr.deliveryTime.transitTime.maxValue === 4 && fr.deliveryTime.handlingTime?.maxValue === 1 && ship.length === 3);
+const shipPage = await get("/livraison-retours");
+check("fiche : ces chiffres sont bien ceux de la page Livraison & retours", shipPage.text.includes("5,90") && shipPage.text.includes("2–4 j ouvrés") && shipPage.text.includes("14 jours") && shipPage.text.includes("Frais de retour à votre charge"));
 const imgs = await Promise.all(p.image.map(async (u) => (await fetch(u)).status));
 check("fiche : images nommées avec le mot-clé, en WebP, toutes servies", p.image.length >= 3 && p.image.every((u) => /pre-workout-fools-[a-z-]+-\d+\.webp$/.test(u)) && imgs.every((s) => s === 200), p.image[0].split("/").pop());
 check("fiche : la composition est dans le HTML servi (lisible sans JavaScript)", prod.text.includes("L-citrulline") && prod.text.includes("8 000 mg") && prod.text.includes("Bêta-alanine"));

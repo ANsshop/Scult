@@ -73,6 +73,27 @@ function shippingService() {
   };
 }
 
+/**
+ * La livraison d'un produit acheté seul, zone par zone (`OfferShippingDetails`) : le tarif de la zone, ou zéro si
+ * son prix atteint à lui seul le seuil de la livraison offerte. Mêmes chiffres que la page /livraison-retours
+ * (lib/shipping.ts) : expédié sous 24 h ouvrées, puis le délai de la zone.
+ * Demandé par la Search Console le 2026-12-06 (« fiches de marchand » : `shippingDetails` et
+ * `hasMerchantReturnPolicy` manquants dans `offers`) — la boutique les déclarait déjà, mais sur l'accueil seulement.
+ */
+function offerShipping(priceCents: number) {
+  const free = priceCents >= FREE_SHIPPING_THRESHOLD_CENTS;
+  return SHIPPING_ZONES.map((zone) => ({
+    "@type": "OfferShippingDetails",
+    shippingRate: { "@type": "MonetaryAmount", value: free ? 0 : money(zone.rateCents), currency: "EUR" },
+    shippingDestination: zone.countries.map((c) => ({ "@type": "DefinedRegion", addressCountry: c })),
+    deliveryTime: {
+      "@type": "ShippingDeliveryTime",
+      handlingTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: 1, unitCode: "DAY" },
+      transitTime: { "@type": "QuantitativeValue", minValue: zone.delayDays[0], maxValue: zone.delayDays[1], unitCode: "DAY" },
+    },
+  }));
+}
+
 /** La boutique et le site : sur la page d'accueil seulement (c'est là que Google les lit). */
 export function organizationJsonLd() {
   const origin = siteOrigin();
@@ -144,6 +165,9 @@ export function productJsonLd(p: Product, extra: { label?: string; netGrams?: nu
       availability: extra.sold === false ? "https://schema.org/OutOfStock" : p.inStock ? (p.preorderEta ? "https://schema.org/PreOrder" : "https://schema.org/InStock") : "https://schema.org/OutOfStock",
       itemCondition: "https://schema.org/NewCondition",
       seller: { "@type": "Organization", name: SITE_NAME, url: origin },
+      // Les retours et la livraison, tels que la page /livraison-retours les écrit. Ni note ni avis : il n'y en a pas.
+      hasMerchantReturnPolicy: returnPolicy(origin),
+      shippingDetails: offerShipping(p.priceCents),
     },
   };
 }
