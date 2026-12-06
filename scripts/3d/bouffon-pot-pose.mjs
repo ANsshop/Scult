@@ -170,7 +170,10 @@ const shadow = await toPng(morph(matte, Math.round(potW * 0.02), true)).blur(Mat
 // --- 3. L'assemblage.
 // Ce qui dépasse du pot de la photo autour du pot 3D : du rose hors du pot, seule couleur possible à cet endroit.
 // On le remplace par ce qu'il y a juste derrière, en s'éloignant du pot.
-const halo = morph(inside, Math.round(potW * 0.06), true);
+// `HALO` : la largeur de cette bande, en fraction du pot (0 : on n'efface rien). À mettre à 0 quand la scène est
+// elle-même éclairée en rose (un néon, un reflet au sol) : ce rose-là n'est pas un reste du pot, et le griser fait
+// des taches. On couvre alors le pot de la photo en posant le pot 3D un peu plus grand (`SCALE`).
+const halo = morph(inside, Math.round(potW * env("HALO", 0.06)), true);
 const tinted = (i) => { const r = photo[i * 3], g = photo[i * 3 + 1], bl = photo[i * 3 + 2]; return r - g > 22 && bl - g > 4; };
 let cleaned = 0;
 for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
