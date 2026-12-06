@@ -61,7 +61,20 @@ for (const t of TITRES) {
 }
 await browser.close();
 
-// 2. Chaque image, son titre par-dessus (plus ou moins opaque pendant qu'il apparaît).
+// 2. Chaque image : le noir du pot redescendu, puis son titre par-dessus (plus ou moins opaque pendant qu'il apparaît).
+// Le rendu sort trop clair (« le pot est trop clair », 2026-12-06) : sur fond noir, la lumière de la fiche produit et
+// les contre-jours roses grisent le noir du pot. On retire le voile (`NOIR`) et on creuse les ombres (`GAMMA`) sur la
+// luminosité seule, les trois couleurs ensemble : le rose garde sa teinte.
+const NOIR = Number(process.env.NOIR ?? 0.1), GAMMA = Number(process.env.GAMMA ?? 1.35);
+const GAIN = Float64Array.from({ length: 256 }, (_, i) => (i ? (255 * Math.pow(Math.max(0, (i / 255 - NOIR) / (1 - NOIR)), GAMMA)) / i : 0));
+async function grade(file) {
+  const { data, info } = await sharp(file).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  for (let i = 0; i < data.length; i += 3) {
+    const k = GAIN[Math.max(data[i], data[i + 1], data[i + 2])];
+    data[i] = data[i] * k; data[i + 1] = data[i + 1] * k; data[i + 2] = data[i + 2] * k;
+  }
+  return sharp(data, { raw: { width: info.width, height: info.height, channels: 3 } });
+}
 const work = resolve(tmpdir(), "fools-pot-video");
 rmSync(work, { recursive: true, force: true });
 mkdirSync(work, { recursive: true });
@@ -77,7 +90,7 @@ for (let f = 1; f <= COUNT; f++) {
     if (a < 1) for (let i = 3; i < buf.length; i += 4) buf[i] = Math.round(buf[i] * a);
     layers.push({ input: buf, raw: { width: W, height: H, channels: 4 } });
   }
-  await sharp(resolve(FRAMES, file)).composite(layers).png({ compressionLevel: 3 }).toFile(resolve(work, file));
+  await (await grade(resolve(FRAMES, file))).composite(layers).png({ compressionLevel: 3 }).toFile(resolve(work, file));
 }
 console.log(`  ${COUNT} images titrées`);
 
