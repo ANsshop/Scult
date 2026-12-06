@@ -3,7 +3,8 @@
 // intégré : la machine n'a pas d'autre outil).
 //
 //   1. Blender --background --python scripts/3d/casier_video.py -- public/models/scene-tirage-fools.glb docs/3d/bouffon/pot-scult.blend <dossier>
-//   2. node scripts/3d/casier-film.mjs <dossier>     → public/casier/fools-casier.mp4 et .jpg (la dernière image)
+//      (une fois par format : FORMAT=paysage, puis FORMAT=portrait)
+//   2. node scripts/3d/casier-film.mjs <dossier> paysage|portrait   → public/casier/fools-casier-<format>.mp4 et .jpg (la dernière image)
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -13,9 +14,12 @@ import sharp from "sharp";
 
 const ROOT = resolve(fileURLToPath(import.meta.url), "../../..");
 const FRAMES = resolve(process.argv[2]);
+const FORMAT = process.argv[3];
+if (FORMAT !== "paysage" && FORMAT !== "portrait") throw new Error("format attendu : paysage ou portrait");
 const OUT = resolve(ROOT, "public/casier");
 const BLENDER = process.env.BLENDER || "/Applications/Blender.app/Contents/MacOS/Blender";
-const W = 1080, H = 1350, COUNT = 144;
+const [W, H] = FORMAT === "paysage" ? [1600, 900] : [900, 1600];
+const COUNT = 144;
 
 // Le rendu sort un peu voilé (lumière diffuse dans une pièce fermée) : on retire le voile et on creuse les ombres,
 // sur la luminosité seule — le rose garde sa teinte. Mêmes réglages de principe que la vidéo du pot.
@@ -38,7 +42,7 @@ for (let f = 1; f <= COUNT; f++) {
 console.log(`  ${COUNT} images reprises`);
 
 mkdirSync(OUT, { recursive: true });
-const mp4 = resolve(OUT, "fools-casier.mp4");
+const mp4 = resolve(OUT, `fools-casier-${FORMAT}.mp4`);
 const py = resolve(tmpdir(), "fools-casier-montage.py");
 writeFileSync(py, `
 import bpy, os
@@ -70,6 +74,6 @@ print("FILM_OK")
 const log = execFileSync(BLENDER, ["--background", "--factory-startup", "--python", py], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
 if (!log.includes("FILM_OK")) throw new Error(log.slice(-1500));
 rmSync(py);
-await sharp(resolve(work, `f${String(COUNT).padStart(4, "0")}.png`)).jpeg({ quality: 86, mozjpeg: true }).toFile(resolve(OUT, "fools-casier.jpg"));
+await sharp(resolve(work, `f${String(COUNT).padStart(4, "0")}.png`)).jpeg({ quality: 86, mozjpeg: true }).toFile(resolve(OUT, `fools-casier-${FORMAT}.jpg`));
 rmSync(work, { recursive: true, force: true });
 console.log(`✓ ${mp4}`);

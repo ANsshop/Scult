@@ -12,8 +12,10 @@ de la fiche produit à la place du pot allégé ; le casier, les murs et le mat�
 
   Blender --background --python scripts/3d/casier_video.py -- <scene-tirage.glb> <pot-scult.blend> <dossier des images> [images : « 1,40,90 »]
 
-6 secondes, 144 images, 1080 × 1350 (4:5 : tient dans une fenêtre sur ordinateur comme sur téléphone).
-Le film est assemblé par scripts/ads/casier-video.mjs.
+6 secondes, 144 images. Le film passe en plein écran (« la scène doit être en plein écran ») : deux cadrages, choisis
+par `FORMAT` — `paysage` (1600 × 900, ordinateur : la salle large, le pot et le bouffon à droite, la gauche laissée au
+texte) et `portrait` (900 × 1600, téléphone : le bouffon en haut, le pot au milieu, le bas laissé au texte).
+Le film est assemblé par scripts/3d/casier-film.mjs.
 """
 import math
 import os
@@ -28,6 +30,8 @@ ONLY = [int(x) for x in argv[3].split(",")] if len(argv) > 3 else None
 os.makedirs(OUT, exist_ok=True)
 PREVIEW = os.environ.get("PREVIEW") == "1"
 FRAMES = 144
+FORMAT = os.environ.get("FORMAT", "paysage")
+assert FORMAT in ("paysage", "portrait"), FORMAT
 V = mathutils.Vector
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -83,7 +87,7 @@ try:
     scene.cycles.device = "GPU"
 except Exception:
     pass
-scene.render.resolution_x, scene.render.resolution_y = 1080, 1350
+scene.render.resolution_x, scene.render.resolution_y = (1600, 900) if FORMAT == "paysage" else (900, 1600)
 scene.render.resolution_percentage = 50 if PREVIEW else 100
 scene.render.image_settings.file_format = "PNG"
 scene.render.image_settings.color_mode = "RGB"
@@ -290,11 +294,16 @@ lerp = lambda a, b, t: a + (b - a) * t
 vec = lambda a, b, t: V(a).lerp(V(b), t)
 
 # L'appareil : d'abord devant la porte, à hauteur de serrure ; puis il entre par le casier et descend se poser devant
-# le pot, en bas, au grand-angle — le cadrage de l'image de la section du tirage.
-CAM_A, AIM_A = (0.03, YW - 1.30, 1.08), (0.04, YW, 1.06)
-CAM_B, AIM_B = (0.04, YW - 1.08, 1.06), (0.05, YW, 1.04)
-axis = math.radians(11)
-CAM_C = (0.03, pot_mid.y - 0.40, 0.60)
+# le pot, en bas, au grand-angle. `LENS` : la focale au départ et à l'arrivée ; `SHIFT` : le décentrement à l'arrivée
+# (x, y), qui pousse le pot et le bouffon hors du milieu pour laisser sa place au texte.
+if FORMAT == "paysage":
+    CAM_A, AIM_A = (0.0, YW - 1.45, 1.10), (0.0, YW, 1.08)
+    CAM_B, AIM_B = (0.03, YW - 1.15, 1.07), (0.04, YW, 1.05)
+    CAM_C, axis, LENS, SHIFT = (0.03, pot_mid.y - 0.40, 0.61), math.radians(12.5), (24, 14), (-0.15, 0.0)
+else:
+    CAM_A, AIM_A = (0.03, YW - 1.30, 1.08), (0.05, YW, 1.06)
+    CAM_B, AIM_B = (0.04, YW - 1.08, 1.06), (0.05, YW, 1.04)
+    CAM_C, axis, LENS, SHIFT = (0.03, pot_mid.y - 0.44, 0.58), math.radians(14), (32, 21), (0.0, -0.125)
 AIM_C = tuple(V(CAM_C) + V((0, math.cos(axis), math.sin(axis))))
 
 
@@ -306,17 +315,18 @@ def pose(f):
     loc = vec(vec(CAM_A, CAM_B, push), CAM_C, enter)
     aim = vec(vec(AIM_A, AIM_B, push), AIM_C, enter)
     drift = clamp((f - 130) / 14) * 0.012             # à la fin, il avance encore un peu
-    return key_turn, door_open, loc + V((0, drift, 0)), aim + V((0, drift, 0)), lerp(32, 24, enter)
+    return key_turn, door_open, loc + V((0, drift, 0)), aim + V((0, drift, 0)), lerp(LENS[0], LENS[1], enter), enter
 
 
 frames = ONLY or range(1, FRAMES + 1)
 for f in frames:
-    key_turn, door_open, loc, aim, lens = pose(f)
+    key_turn, door_open, loc, aim, lens, enter = pose(f)
     turn.rotation_euler = (0, math.radians(90) * key_turn, 0)
     hinge.rotation_euler = (0, 0, -math.radians(108) * door_open)
     cam.location = loc
     cam.rotation_euler = (aim - loc).to_track_quat("-Z", "Y").to_euler()
     cam.data.lens = lens
+    cam.data.shift_x, cam.data.shift_y = SHIFT[0] * enter, SHIFT[1] * enter
     scene.render.filepath = os.path.join(OUT, f"f{f:04d}.png")
     bpy.ops.render.render(write_still=True)
 print("CASIER_OK", len(list(frames)))
