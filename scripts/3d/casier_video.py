@@ -90,6 +90,11 @@ try:
 except Exception:
     pass
 scene.render.resolution_x, scene.render.resolution_y = (1600, 900) if FORMAT == "paysage" else (900, 1600)
+# `TAILLE=2688x1520` : une image fixe plus grande (un guide pour la finition photo). `POT_SEUL=1` : le pot seul, sans
+# fond, dans la lumière de la fiche produit — celui que scripts/3d/bouffon-pot-pose.mjs repose sur la photo finie.
+if os.environ.get("TAILLE"):
+    scene.render.resolution_x, scene.render.resolution_y = (int(v) for v in os.environ["TAILLE"].split("x"))
+POT_SEUL = os.environ.get("POT_SEUL") == "1"
 scene.render.resolution_percentage = 50 if PREVIEW else 100
 scene.render.image_settings.file_format = "PNG"
 scene.render.image_settings.color_mode = "RGB"
@@ -357,6 +362,15 @@ def pose(f):
     return key_turn, door_open, loc + V((0, drift, 0)), aim + V((0, drift, 0)), lerp(LENS[0], LENS[1], enter), enter
 
 
+if POT_SEUL:
+    for o in scene.objects:
+        if (o.type == "MESH" and o not in hd) or (o.type == "LIGHT" and not o.name.startswith("pot-")):
+            o.hide_render = True
+    bgn = world.node_tree.nodes["Background"]
+    bgn.inputs[0].default_value, bgn.inputs[1].default_value = (0.6, 0.6, 0.62, 1), 0.12
+    scene.render.film_transparent = True
+    scene.render.image_settings.color_mode = "RGBA"
+
 frames = ONLY or range(1, FRAMES + 1)
 for f in frames:
     key_turn, door_open, loc, aim, lens, enter = pose(f)
@@ -366,6 +380,6 @@ for f in frames:
     cam.rotation_euler = (aim - loc).to_track_quat("-Z", "Y").to_euler()
     cam.data.lens = lens
     cam.data.shift_x, cam.data.shift_y = SHIFT[0] * enter, SHIFT[1] * enter
-    scene.render.filepath = os.path.join(OUT, f"f{f:04d}.png")
+    scene.render.filepath = os.path.join(OUT, f"f{f:04d}{'-pot' if POT_SEUL else ''}.png")
     bpy.ops.render.render(write_still=True)
 print("CASIER_OK", len(list(frames)))
