@@ -1,11 +1,13 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { ButtonLink } from "@/components/ui/Button";
 import { imageSize, imageSrcSet, imageUrl, type ImageName } from "@/lib/content/images";
 import { HERO, HERO_TIRAGE } from "@/lib/content/site";
 import { gymDrawEnd } from "@/lib/content/tirage";
-import { t, tr } from "@/lib/i18n/server";
+import { lp, t, tr } from "@/lib/i18n/server";
 import { getLaunch } from "@/lib/launch";
 import { HeroSlider } from "./HeroSlider";
+import { KeysEgg } from "./KeysEgg";
 
 /** Les mêmes `sizes` pour le préchargement et pour l'image, sinon le navigateur télécharge deux fichiers. */
 const SIZES_MOBILE = "100vw";
@@ -37,6 +39,8 @@ type Affiche = {
   secondary?: { label: string; href: string };
   /** Visuel clair (la pièce blanche) : le texte passe en noir, les voiles noirs en blanc. */
   clair?: boolean;
+  /** Un élément posé sur l'image, cliquable (les clés de l'affiche du tirage : KeysEgg). */
+  extra?: ReactNode;
 };
 
 /**
@@ -58,7 +62,15 @@ export async function Hero() {
   // Depuis le 2026-12-05 dans la pièce blanche, comme la section du tirage plus bas : slide claire.
   const launch = await getLaunch();
   const end = gymDrawEnd(launch.openedAt);
-  const tirage: Affiche | null = launch.open && end && end.getTime() < Date.now() ? null : { ...tr(HERO_TIRAGE), images: { desktop: "hero-tirage-blanc-desktop", mobile: "hero-tirage-blanc-mobile" }, clair: true };
+  const jeu = tr(HERO_TIRAGE);
+  // Les clés de l'affiche sont un bouton caché : il ouvre le film du casier. Leur place dans chaque image, en fractions.
+  const egg = (
+    <KeysEgg
+      boxes={{ desktop: [0.842, 0.415, 0.955, 0.65], mobile: [0.7, 0.272, 0.895, 0.405] }}
+      texts={{ label: jeu.egg.label, badge: jeu.badge, title: jeu.egg.title, text: jeu.text, cta: { label: jeu.cta.label, href: lp(jeu.cta.href) }, rules: { label: jeu.secondary.label, href: lp(jeu.secondary.href) }, close: jeu.egg.close, alt: jeu.egg.alt }}
+    />
+  );
+  const tirage: Affiche | null = launch.open && end && end.getTime() < Date.now() ? null : { ...jeu, images: { desktop: "hero-tirage-blanc-desktop", mobile: "hero-tirage-blanc-mobile" }, clair: true, extra: egg };
   return (
     <HeroSlider
       legal={hero.legal}
@@ -91,7 +103,7 @@ export async function Hero() {
  * le plus grand élément de la page (LCP) — est préchargée en priorité haute.
  * Les autres slides ne sont pas visibles à l'arrivée : image en basse priorité.
  */
-function SlideAffiche({ first = false, clair = false, images, alt, eyebrow, badge, title, text, cta, secondary }: Affiche & { first?: boolean }) {
+function SlideAffiche({ first = false, clair = false, extra, images, alt, eyebrow, badge, title, text, cta, secondary }: Affiche & { first?: boolean }) {
   const desktop = imageSize(images.desktop);
   const mobile = imageSize(images.mobile);
   const Title = first ? "h1" : "h2";
@@ -148,6 +160,8 @@ function SlideAffiche({ first = false, clair = false, images, alt, eyebrow, badg
         {/* Mobile : le bas de l'affiche se fond dans le fond (noir, ou blanc sur un visuel clair), derrière le titre et le bouton */}
         <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-80 bg-gradient-to-t from-fond via-fond/80 via-45% to-transparent lg:hidden" />
       </div>
+
+      {extra}
 
       {/* Texte et boutons. Mobile : le bouton seul, en bas de l'écran. */}
       <div className={`absolute inset-x-0 bottom-10 px-5 lg:static lg:w-[min(46rem,45vw)] lg:pr-0 lg:pt-8 ${COLONNE}`}>

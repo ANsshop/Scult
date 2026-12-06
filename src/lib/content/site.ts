@@ -73,6 +73,13 @@ export const HERO_TIRAGE = {
   cta: { label: "Je participe", href: "/produits/pre-workout#tirage" },
   secondary: { label: "Voir le règlement", href: "/jeu#salle" },
   alt: "Le bouffon tend le pot FOOLS Pre-Workout vers l'objectif et tient dans l'autre main un trousseau de clés à l'étiquette rose, dans une pièce blanche et vide",
+  /** L'œuf de Pâques : un clic sur les clés ouvre le film du casier (KeysEgg), puis ce texte. */
+  egg: {
+    label: "Les clés de la salle : ouvrir le casier",
+    title: { main: "1 an de salle", accent: "à gagner." },
+    close: "Fermer",
+    alt: "Un casier de vestiaire s'ouvre avec la clé à l'étiquette rose ; derrière la porte, une salle de sport : le pot FOOLS Pre-Workout et les clés sur un banc, le bouffon debout sous un néon rose",
+  },
 };
 
 /** La section du tirage au sort sur l'accueil : l'image de la scène du tirage (le pot, les clés, le bouffon), à côté de l'encart du jeu. */

@@ -55,6 +55,13 @@ export function HeroSlider({ slides, legal }: { slides: HeroSlide[]; legal: stri
     since.current = performance.now();
   }, [index]);
 
+  // Une fenêtre ouverte depuis une affiche (les clés du tirage : KeysEgg) arrête le défilement pour de bon.
+  useEffect(() => {
+    const pause = () => setAuto(false);
+    window.addEventListener("fools:hero-pause", pause);
+    return () => window.removeEventListener("fools:hero-pause", pause);
+  }, []);
+
   useEffect(() => {
     if (!auto || count < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const reset = () => { since.current = performance.now(); };

@@ -451,3 +451,16 @@ body:has(.admin) { background: #f4f3f0; }
   animation: tirage-chiffre 2.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
 @media (prefers-reduced-motion: reduce) { .tirage-chiffre { animation: none; } }
+
+/* L'œuf de Pâques des clés (KeysEgg, deuxième affiche du hero) : pas de cadre, juste un éclat rose qui passe sur
+   l'étiquette de temps en temps, et qui reste au survol. */
+.cles-oeuf { -webkit-tap-highlight-color: transparent; }
+.cles-eclat {
+  position: absolute; left: 50%; top: 58%; width: 62%; aspect-ratio: 1; translate: -50% -50%;
+  border-radius: 50%; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle, rgb(255 46 147 / 0.55) 0%, rgb(255 46 147 / 0.18) 38%, transparent 68%);
+  animation: cles-eclat 5.5s ease-in-out 2.5s infinite;
+}
+.cles-oeuf:hover .cles-eclat, .cles-oeuf:focus-visible .cles-eclat { opacity: 1; scale: 1.25; animation: none; }
+@keyframes cles-eclat { 0%, 78%, 100% { opacity: 0; scale: 0.6; } 86% { opacity: 0.9; scale: 1.15; } 94% { opacity: 0; scale: 1.5; } }
+@media (prefers-reduced-motion: reduce) { .cles-eclat { animation: none; } }

@@ -75,6 +75,10 @@ export const HOME: Record<string, string> = {
   "le tirage au sort": "the prize draw",
   "1 an de salle": "1 year of gym",
   "offert.": "on us.",
+  // l'œuf de Pâques des clés (KeysEgg) : le film du casier
+  "à gagner.": "to win.",
+  "Les clés de la salle : ouvrir le casier": "The gym keys: open the locker",
+  "Un casier de vestiaire s'ouvre avec la clé à l'étiquette rose ; derrière la porte, une salle de sport : le pot FOOLS Pre-Workout et les clés sur un banc, le bouffon debout sous un néon rose": "A changing-room locker opens with the pink-tagged key; behind the door, a gym: the FOOLS Pre-Workout tub and the keys on a bench, the jester standing under a pink neon light",
   "Chaque pot acheté = 1 participation. Un an d'abonnement dans la salle de ton choix.": "Every tub you buy = 1 entry. A one-year membership at the gym of your choice.",
   "Je participe": "Enter the draw",
   "Voir le règlement": "See the rules",
