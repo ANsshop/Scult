@@ -62,7 +62,25 @@ export default function Page() {
       <Container className="py-10 md:py-14">
         <p className="label text-rose">Page de travail · hors site</p>
         <h1 className="display mt-3 text-[clamp(2rem,5vw,3.6rem)] !leading-[0.92]">Créas Meta et TikTok.</h1>
-        <p className="mt-4 max-w-2xl text-[1rem] leading-relaxed text-doux">Premier lot : trois idées, chacune en trois formats. Le pot est le vrai modèle 3D, les textes sont ceux du site. Clique sur « Télécharger » sous une image pour récupérer le fichier.</p>
+        <p className="mt-4 max-w-2xl text-[1rem] leading-relaxed text-doux">Une vidéo et trois idées d'images, chacune en trois formats. Le pot est le vrai modèle 3D, les textes sont ceux du site. Clique sur « Télécharger » sous une image pour récupérer le fichier.</p>
+
+        {/* La vidéo : un rendu direct du pot 3D (scripts/3d/pot_video.py), titrée et assemblée par scripts/ads/pot-video.mjs */}
+        <section className="mt-14">
+          <h2 className="display text-[clamp(1.5rem,3.4vw,2.4rem)] !leading-[0.95]">Vidéo · le pot se dévoile.</h2>
+          <p className="mt-2 max-w-2xl text-doux">8 secondes, format vertical. Le pot est le modèle 3D de la fiche produit, filmé tel quel : gros plan sur le nom, sur la caféine, puis le pot entier qui se retourne. Sans son : il se choisit dans TikTok au moment de publier.</p>
+          <div className="mt-6 grid items-start gap-6 sm:grid-cols-3">
+            <figure>
+              <video src="/ads/fools-pot-devoile.mp4" poster="/ads/fools-pot-devoile.jpg" controls muted loop playsInline preload="metadata" style={{ aspectRatio: "9 / 16" }} className="block w-full rounded-card border bg-black" />
+              <figcaption className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+                <span className="label text-doux">9:16 · TikTok, Reels, Stories</span>
+                <a href="/ads/fools-pot-devoile.mp4" download className="label underline decoration-rose decoration-2 underline-offset-4 hover:text-rose">Télécharger</a>
+              </figcaption>
+            </figure>
+            <div className="sm:col-span-2">
+              <Texte label="Légende (TikTok, Reels)">{`FOOLS Pre-Workout. ${HERO.badge}. ${SORTIE}.`}</Texte>
+            </div>
+          </div>
+        </section>
 
         {CREAS.map((c) => (
           <section key={c.id} className="mt-14">
