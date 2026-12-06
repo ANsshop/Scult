@@ -42,7 +42,7 @@ check("fiche : retours dans l'offre (14 jours, frais à la charge du client, lie
 check("fiche : livraison dans l'offre (France 5,90 €, 2 à 4 jours, expédié sous un jour ouvré)", shipFr?.shippingRate?.value === 5.9 && shipFr.shippingRate.currency === "EUR" && shipFr.deliveryTime?.transitTime?.minValue === 2 && shipFr.deliveryTime.transitTime.maxValue === 4 && shipFr.deliveryTime.handlingTime?.maxValue === 1 && ship.length === 3);
 const shipPage = await get("/livraison-retours");
 const shipText = shipPage.text.replace(/<!-- -->/g, ""); // React coupe « 2–4 » par des commentaires vides
-check("fiche : ces chiffres sont bien ceux de la page Livraison & retours", shipText.includes("5,90") && shipText.includes("2–4 j ouvrés") && shipText.includes("14 jours") && shipText.includes("Frais de retour à votre charge"));
+check("fiche : ces chiffres sont bien ceux de la page Livraison & retours", shipText.includes("5,90") && shipText.includes("2–4 j ouvrés") && shipText.includes("14 jours") && shipText.includes("Frais de retour à votre charge") && shipText.includes("par colis postal") && shipText.includes("remboursement intégral"));
 const imgs = await Promise.all(p.image.map(async (u) => (await fetch(u)).status));
 check("fiche : images nommées avec le mot-clé, en WebP, toutes servies", p.image.length >= 3 && p.image.every((u) => /pre-workout-fools-[a-z-]+-\d+\.webp$/.test(u)) && imgs.every((s) => s === 200), p.image[0].split("/").pop());
 check("fiche : la composition est dans le HTML servi (lisible sans JavaScript)", prod.text.includes("L-citrulline") && prod.text.includes("8 000 mg") && prod.text.includes("Bêta-alanine"));

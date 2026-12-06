@@ -25,7 +25,7 @@ export default function Page() {
           </section>
           <section>
             <h2>Retours</h2>
-            <p>14 jours après réception pour changer d&apos;avis, tant que le pot est scellé (opercule intact). Un pot ouvert ne peut pas être repris pour des raisons d&apos;hygiène. Frais de retour à votre charge ; remboursement sous 14 jours après réception.</p>
+            <p>14 jours après réception pour changer d&apos;avis, tant que le pot est scellé (opercule intact). Un pot ouvert ne peut pas être repris pour des raisons d&apos;hygiène. Le retour se fait par colis postal. Frais de retour à votre charge ; remboursement intégral du pot sous 14 jours après réception.</p>
           </section>
         </LegalPage>
       </main>
