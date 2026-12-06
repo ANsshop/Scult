@@ -25,8 +25,8 @@ import { useI18n } from "@/lib/i18n/client";
  */
 const KEY = "fools-ticket";
 export const PROMO_KEY = "fools-promo";
-/** Là où le ticket n'a rien à faire : l'admin, le paiement, le règlement lui-même — et leurs adresses anglaises. */
-const NOWHERE = /^(\/en)?\/(admin|checkout|panier|cart|desinscription|jeu|rules)(\/|$)/;
+/** Là où le ticket n'a rien à faire : l'admin, le paiement, le règlement lui-même, les pages de travail — et leurs adresses anglaises. */
+const NOWHERE = /^(\/en)?\/(admin|checkout|panier|cart|desinscription|jeu|rules|apercu)(\/|$)/;
 
 const read = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
 const write = (v: string) => { try { localStorage.setItem(KEY, v); } catch { /* navigation privée : tant pis */ } };
