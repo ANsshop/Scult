@@ -115,15 +115,18 @@ export function KeysEgg({ boxes, texts }: { boxes: { desktop: Box; mobile: Box }
             />
           )}
           {/* Le voile sous le texte : à gauche sur le film large, en bas sur le film haut. Il arrive avec lui. */}
-          <div aria-hidden className={`pointer-events-none absolute inset-0 transition-opacity duration-700 ${revealed ? "opacity-100" : "opacity-0"} ${portrait ? "bg-[linear-gradient(0deg,rgb(0_0_0/0.94)_0%,rgb(0_0_0/0.78)_26%,transparent_52%)]" : "bg-[linear-gradient(90deg,rgb(0_0_0/0.82)_0%,rgb(0_0_0/0.5)_32%,transparent_56%)]"}`} />
+          <div aria-hidden className={`pointer-events-none absolute inset-0 transition-opacity duration-700 ${revealed ? "opacity-100" : "opacity-0"} ${portrait ? "bg-[linear-gradient(0deg,rgb(0_0_0/0.94)_0%,rgb(0_0_0/0.8)_18%,transparent_34%)]" : "bg-[linear-gradient(90deg,rgb(0_0_0/0.82)_0%,rgb(0_0_0/0.5)_32%,transparent_56%)]"}`} />
           <button ref={closer} type="button" onClick={close} aria-label={texts.close} className="label absolute right-4 top-4 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-black/60 text-[1.1rem] text-white hover:border-rose hover:bg-rose hover:text-noir">×</button>
-          <div className={`absolute ${portrait ? "inset-x-0 bottom-0 px-5 pb-[max(2rem,env(safe-area-inset-bottom))] text-center" : "left-[max(2.5rem,calc((100vw-1360px)/2+2.5rem))] top-1/2 w-[min(34rem,42vw)] -translate-y-1/2 text-left"}`}>
+          <div className={`absolute ${portrait ? "inset-x-0 bottom-0 px-5 pb-[max(1.4rem,env(safe-area-inset-bottom))] text-center" : "left-[max(2.5rem,calc((100vw-1360px)/2+2.5rem))] top-1/2 w-[min(34rem,42vw)] -translate-y-1/2 text-left"}`}>
           <div className={`transition-[opacity,transform] duration-700 ${revealed ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0"}`}>
             <p className="label inline-block rounded-full bg-rose px-4 py-1.5 !text-[0.8rem] font-bold text-noir">{texts.badge}</p>
-            <h2 className={`affiche mt-4 ${portrait ? "text-[min(15vw,7svh,5rem)]" : "text-[clamp(3.4rem,7.4vw,7.2rem)]"}`}>{texts.title.main}<br /><span className="text-rose">{texts.title.accent}</span></h2>
-            <p className="mt-4 text-balance text-[1.05rem] leading-relaxed text-doux">{texts.text}</p>
-            <div className={`mt-7 flex items-center ${portrait ? "flex-col gap-4" : "flex-row gap-7"}`}>
-              <Link href={texts.cta.href} onClick={close} className={`label inline-flex h-14 items-center justify-center rounded-full bg-rose px-10 !text-[0.85rem] font-bold text-noir transition-transform hover:scale-[1.03] ${portrait ? "w-full" : ""}`}>{texts.cta.label}</Link>
+            {/* Écran debout : le pot occupe le milieu du film, le texte n'a que le bas — le titre tient sur une ligne, sans la phrase. */}
+            {portrait
+              ? <h2 className="affiche mt-3 whitespace-nowrap text-[min(9.4vw,3rem)]">{texts.title.main} <span className="text-rose">{texts.title.accent}</span></h2>
+              : <h2 className="affiche mt-4 text-[clamp(3.4rem,7.4vw,7.2rem)]">{texts.title.main}<br /><span className="text-rose">{texts.title.accent}</span></h2>}
+            {!portrait && <p className="mt-4 text-balance text-[1.05rem] leading-relaxed text-doux">{texts.text}</p>}
+            <div className={`flex items-center ${portrait ? "mt-4 flex-col gap-3" : "mt-7 flex-row gap-7"}`}>
+              <Link href={texts.cta.href} onClick={close} className={`label inline-flex items-center justify-center rounded-full bg-rose px-10 !text-[0.85rem] font-bold text-noir transition-transform hover:scale-[1.03] ${portrait ? "h-[3.25rem] w-full" : "h-14"}`}>{texts.cta.label}</Link>
               <Link href={texts.rules.href} onClick={close} className="label underline decoration-rose decoration-2 underline-offset-[6px] hover:text-rose">{texts.rules.label}</Link>
             </div>
           </div>
