@@ -84,7 +84,7 @@ export async function GymDrawSection({ launch }: { launch: Launch }) {
         <source type="image/avif" srcSet={imageSrcSet("tirage-scene-blanc", "avif")} sizes="(min-width: 768px) 50vw, 100vw" />
         <img src={imageUrl("tirage-scene-blanc", 1200)} srcSet={imageSrcSet("tirage-scene-blanc", "webp")} sizes="(min-width: 768px) 50vw, 100vw" width={imageSize("tirage-scene-blanc").width} height={imageSize("tirage-scene-blanc").height} loading="lazy" alt={c.alt} className="block h-full w-full object-cover md:absolute md:inset-0" />
       </picture>
-      <TirageLoop src="/tirage/fools-tirage-boucle.mp4" />
+      <TirageLoop src="/tirage/fools-tirage-hyper.mp4" />
       </div>
       <div className="px-5 py-14 md:px-12 md:py-20 lg:px-16">
         <div className="max-w-[36rem]">
