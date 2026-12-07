@@ -177,7 +177,8 @@ await sharp({ create: { width: W, height: H, channels: 3, background: "#050505" 
   .composite([{ input: await sharp(resolve(ROOT, "public/brand/bouche/fools-bouche-chrome.png")).resize({ width: 860 }).toBuffer() }]).png().toFile(BOUCHE);
 /** Une image des casiers (900 × 1600, déjà finie), mise à la taille et durcie. */
 async function casierFrame(n) {
-  const file = resolve(CASIERS, `f${String(Math.max(1, Math.min(44, n))).padStart(4, "0")}.jpg`);
+  // (pas au-delà de la 38e : ensuite la porte laisse voir la salle 3D et son bouffon, refusés)
+  const file = resolve(CASIERS, `f${String(Math.max(1, Math.min(38, n))).padStart(4, "0")}.jpg`);
   if (!existsSync(file)) throw new Error(`image manquante : ${file}`);
   return sharp(file).resize(W, H, { fit: "cover", kernel: "lanczos3" }).linear(1.3, -42).removeAlpha().raw().toBuffer();
 }

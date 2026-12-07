@@ -49,7 +49,7 @@ const PLANS = [
   { id: "actifs", src: "pot", frames: range(193, 264) },
   { id: "focus", src: "pot", frames: range(325, 420) },
   { id: "couvercle", src: "pot", frames: range(265, 324) },
-  { id: "casiers", src: "salle", frames: range(1, 44), flash: 6 },
+  { id: "casiers", src: "salle", frames: range(1, 38), flash: 6 },   // pas au-delà : à partir de la 40e, la porte laisse voir la salle 3D refusée
   { id: "tirage", src: "photo", frames: range(1, 66), flash: 6 },
   { id: "fin", src: "pot", frames: range(111, 192) },
 ];
@@ -103,7 +103,7 @@ const TITRES = [
   { from: at("couvercle") + 4, to: at("couvercle") + 59, fade: 8, html: `<div class="bloc" style="top:240px"><p class="pill" style="font-size:34px">Goût fraise piquante</p></div>
     <div class="bloc" style="top:336px"><p class="label" style="font-size:24px">Pot de ${FORMULE.poids} · ${FORMULE.doses} doses</p></div>` },
   // HERO_TIRAGE : badge, titre, texte — sur les casiers, puis dans la salle
-  { from: at("casiers"), to: at("casiers") + 43, fade: 8, out: 6, html: `<div class="bloc" style="top:560px"><p class="pill" style="font-size:30px">Tirage au sort</p></div>
+  { from: at("casiers"), to: at("casiers") + 37, fade: 8, out: 6, html: `<div class="bloc" style="top:560px"><p class="pill" style="font-size:30px">Tirage au sort</p></div>
     <div class="bloc ombre" style="top:650px"><h1 class="affiche" style="font-size:132px">1 an de salle<br><span class="rose">offert.</span></h1></div>
     <div class="bloc ombre" style="top:920px"><p class="label" style="font-size:21px">Règlement sur foolslabs.com</p></div>` },
   { from: at("tirage") + 8, to: at("tirage") + 60, fade: 10, out: 5, html: `<div class="bloc" style="top:238px"><p class="pill noir" style="font-size:25px">Chaque pot acheté = 1 participation</p></div>` },
