@@ -219,6 +219,17 @@ for (let i = 0; i < N; i++) {
   }
 }
 await sharp(out, { raw: { width: W, height: H, channels: 3 } }).jpeg({ quality: 90, mozjpeg: true }).toFile(outPath);
+// `CALQUE=<fichier.png>` : le pot posé, seul, sans fond — à reposer tel quel sur chaque image d'un plan vidéo à
+// caméra fixe (scripts/3d/casier-film.mjs), puisque le pot n'y bouge pas.
+if (process.env.CALQUE) {
+  const layer = Buffer.alloc(N * 4);
+  for (let i = 0; i < N; i++) {
+    const keep = Math.min(1, P[i * 4 + 3]) * (1 - matteSoft[i] / 255);
+    if (keep <= 0) continue;
+    layer[i * 4] = out[i * 3]; layer[i * 4 + 1] = out[i * 3 + 1]; layer[i * 4 + 2] = out[i * 3 + 2]; layer[i * 4 + 3] = Math.round(255 * keep);
+  }
+  await sharp(layer, { raw: { width: W, height: H, channels: 4 } }).png().toFile(process.env.CALQUE);
+}
 console.log(`✓ ${outPath}  ${W} × ${H}`);
 
 if (debugDir) {

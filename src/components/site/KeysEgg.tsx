@@ -10,9 +10,10 @@ import Link from "next/link";
  *
  * Les clés que tient le bouffon sont un bouton, sans cadre : seul un éclat rose passe dessus de temps en temps.
  * Un clic ouvre le film du casier en plein écran (« la scène doit être en plein écran ») : la clé tourne, la porte
- * s'ouvre, l'appareil entre dans la salle en 3D jusqu'au pot (scripts/3d/casier_video.py). Deux films, un large pour
- * un écran couché, un haut pour un écran debout ; à la fin, le texte du tirage se pose dessus — à gauche sur le
- * premier, en bas sur le second, là où le cadrage lui a laissé la place.
+ * du casier 001 s'ouvre sur un flot de lumière rose, puis on est dans la salle blanche — le néon FOOLS, le bouffon
+ * qui bouge, le pot et les clés sur le banc (scripts/3d/casier-film.mjs). Deux films, un large pour un écran couché,
+ * un haut pour un écran debout ; le texte du tirage se pose dessus une fois dans la salle — à gauche sur le premier
+ * (en noir, sur le mur blanc), en bas sur le second (en clair, sur le banc noir).
  *
  * Le bouton suit les clés : l'affiche est recadrée par le navigateur (`object-fit: cover`) selon la taille de
  * l'écran, on refait donc le même calcul que lui pour retrouver où elles tombent. `boxes` donne leur place dans
@@ -23,8 +24,8 @@ export type KeysEggTexts = { label: string; badge: string; title: { main: string
 
 const film = (portrait: boolean) => `/casier/fools-casier-${portrait ? "portrait" : "paysage"}.mp4`;
 const poster = (portrait: boolean) => `/casier/fools-casier-${portrait ? "portrait" : "paysage"}.jpg`;
-/** Le texte apparaît quand l'appareil est entré dans la salle (le film dure 6 s). */
-const REVEAL = 4.4;
+/** Le texte apparaît une fois dans la salle (le film dure 7 s, la salle arrive à 2,8 s). */
+const REVEAL = 4.3;
 
 export function KeysEgg({ boxes, texts }: { boxes: { desktop: Box; mobile: Box }; texts: KeysEggTexts }) {
   const button = useRef<HTMLButtonElement>(null);
@@ -93,7 +94,7 @@ export function KeysEgg({ boxes, texts }: { boxes: { desktop: Box; mobile: Box }
         <span aria-hidden className="cles-eclat" />
       </button>
       {open && createPortal(
-        <div role="dialog" aria-modal="true" aria-label={`${texts.title.main} ${texts.title.accent}`} className="sombre fixed inset-0 z-[200] overflow-hidden bg-black text-texte">
+        <div role="dialog" aria-modal="true" aria-label={`${texts.title.main} ${texts.title.accent}`} className={`${portrait ? "sombre " : ""}fixed inset-0 z-[200] overflow-hidden bg-black text-texte`}>
           {calm ? (
             // Mouvement réduit : la dernière image du film, sans le film.
             // eslint-disable-next-line @next/next/no-img-element -- image fixe du film, déjà à la bonne taille
@@ -115,7 +116,7 @@ export function KeysEgg({ boxes, texts }: { boxes: { desktop: Box; mobile: Box }
             />
           )}
           {/* Le voile sous le texte : à gauche sur le film large, en bas sur le film haut. Il arrive avec lui. */}
-          <div aria-hidden className={`pointer-events-none absolute inset-0 transition-opacity duration-700 ${revealed ? "opacity-100" : "opacity-0"} ${portrait ? "bg-[linear-gradient(0deg,rgb(0_0_0/0.94)_0%,rgb(0_0_0/0.8)_18%,transparent_34%)]" : "bg-[linear-gradient(90deg,rgb(0_0_0/0.82)_0%,rgb(0_0_0/0.5)_32%,transparent_56%)]"}`} />
+          <div aria-hidden className={`pointer-events-none absolute inset-0 transition-opacity duration-700 ${revealed ? "opacity-100" : "opacity-0"} ${portrait ? "bg-[linear-gradient(0deg,rgb(0_0_0/0.94)_0%,rgb(0_0_0/0.8)_18%,transparent_34%)]" : "bg-[linear-gradient(90deg,rgb(255_255_255/0.93)_0%,rgb(255_255_255/0.8)_30%,transparent_54%)]"}`} />
           <button ref={closer} type="button" onClick={close} aria-label={texts.close} className="label absolute right-4 top-4 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-black/60 text-[1.1rem] text-white hover:border-rose hover:bg-rose hover:text-noir">×</button>
           <div className={`absolute ${portrait ? "inset-x-0 bottom-0 px-5 pb-[max(1.4rem,env(safe-area-inset-bottom))] text-center" : "left-[max(2.5rem,calc((100vw-1360px)/2+2.5rem))] top-1/2 w-[min(34rem,42vw)] -translate-y-1/2 text-left"}`}>
           <div className={`transition-[opacity,transform] duration-700 ${revealed ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0"}`}>
