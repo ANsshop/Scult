@@ -64,13 +64,16 @@ export async function Hero() {
   const end = gymDrawEnd(launch.openedAt);
   const jeu = tr(HERO_TIRAGE);
   // Les clés de l'affiche sont un bouton caché : il ouvre le film du casier. Leur place dans chaque image, en fractions.
+  // L'œuf de Pâques des clés est débranché (2026-12-08) : son film n'est pas validé (la version animée « n'est plus
+  // de la 3D », la salle 3D a été refusée) et le sujet est mis de côté. Le code reste ; `EGG_ON` le rebranche.
+  const EGG_ON = false;
   const egg = (
     <KeysEgg
       boxes={{ desktop: [0.842, 0.415, 0.955, 0.65], mobile: [0.7, 0.272, 0.895, 0.405] }}
       texts={{ label: jeu.egg.label, badge: jeu.badge, title: jeu.egg.title, text: jeu.text, cta: { label: jeu.cta.label, href: lp(jeu.cta.href) }, rules: { label: jeu.secondary.label, href: lp(jeu.secondary.href) }, close: jeu.egg.close, alt: jeu.egg.alt }}
     />
   );
-  const tirage: Affiche | null = launch.open && end && end.getTime() < Date.now() ? null : { ...jeu, images: { desktop: "hero-tirage-blanc-desktop", mobile: "hero-tirage-blanc-mobile" }, clair: true, extra: egg };
+  const tirage: Affiche | null = launch.open && end && end.getTime() < Date.now() ? null : { ...jeu, images: { desktop: "hero-tirage-blanc-desktop", mobile: "hero-tirage-blanc-mobile" }, clair: true, extra: EGG_ON ? egg : undefined };
   return (
     <HeroSlider
       legal={hero.legal}
