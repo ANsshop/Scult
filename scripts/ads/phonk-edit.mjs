@@ -1,9 +1,10 @@
 // L'edit « phonk » pour TikTok (2026-12-07 : « on vise un public bien phonk, trash, gros muscles » → format 2, l'edit
-// calé sur le beat). 16 temps, en boucle : des coupes sèches à chaque temps ou demi-temps, des coups de zoom, des
+// calé sur le beat ; « trop court » → 32 temps, 15 secondes). En boucle : des coupes sèches à chaque temps ou demi-temps, des coups de zoom, des
 // flashs, du grain ; un mot ou une dose par temps. Rien de nouveau n'est fabriqué : les images sont les gros plans du
 // pot 3D (scripts/3d/pot_video.py, images 1 à 420) et les photos du bouffon validées pour le site.
 //
-//   node scripts/ads/phonk-edit.mjs <dossier des images du pot>     → public/ads/fools-phonk.mp4 (+ l'image fixe)
+//   node scripts/ads/phonk-edit.mjs <images du pot> <images des casiers>   → public/ads/fools-phonk.mp4 (+ l'image fixe)
+//     (les casiers : les images finies de la scène 3D, <dossier>/reprise de scripts/3d/casier-rendu.mjs)
 //   BPM=130 : le tempo (130 par défaut, le plus courant en phonk) — à régler sur le son choisi dans TikTok.
 //   IMAGES=1,40,… : seulement ces images, en JPEG, pour juger.
 //
@@ -18,7 +19,7 @@ import { chromium } from "playwright-core";
 import sharp from "sharp";
 
 const ROOT = resolve(fileURLToPath(import.meta.url), "../../..");
-const POT = resolve(process.argv[2]);
+const POT = resolve(process.argv[2]), CASIERS = resolve(process.argv[3]);
 const OUT = resolve(ROOT, "public/ads");
 const NAME = "fools-phonk";
 const BLENDER = process.env.BLENDER || "/Applications/Blender.app/Contents/MacOS/Blender";
@@ -39,6 +40,10 @@ const DOSES = {
   cafeine: [FORMULE.cafeineTotale.toUpperCase(), "Caféine · par dose"],
   dmae: [g(mg(FORMULE.complexe.ingredients, "DMAE")), "DMAE bitartrate · par dose"],
   focus: [g(parseInt(FORMULE.complexe.quantite.replace(/\D/g, ""), 10)), "Complexe Focus · par dose"],
+  lion: [g(mg(FORMULE.complexe.ingredients, "Hericium")), "Lion's mane · par dose"],
+  mucuna: [`${mg(FORMULE.complexe.ingredients, "Mucuna")} MG`, "Mucuna pruriens · par dose"],
+  huperzia: [`${mg(FORMULE.complexe.ingredients, "Huperzia")} MG`, "Huperzia serrata · par dose"],
+  genevrier: [`${mg(FORMULE.complexe.ingredients, "Extrait de genévrier")} MG`, "Extrait de genévrier · par dose"],
 };
 
 // ---------------------------------------------------------------- le montage, en temps (un temps = 60 / BPM s)
@@ -47,31 +52,58 @@ const DOSES = {
 // pixels), flash (« rose », « blanc »), neg (une image en négatif), split (décalage rouge/bleu). `text` : un calque.
 const pot = (from, step = 1, max = 420) => ({ pot: from, step, max });   // `max` : la dernière image du plan, sur laquelle on s'arrête
 const photo = (file, cx, cy, w) => ({ file, cx, cy, w });
+const casier = (from, step = 1) => ({ casier: from, step });            // les casiers de la scène 3D (44 images)
+const BOUCHE = resolve(tmpdir(), "fools-phonk-bouche.png");             // la bouche chromée sur fond noir, fabriquée plus bas
+const faces = [photo(C, 0.5, 0.27, 0.5), photo(A, 0.5, 0.27, 0.46), photo(C, 0.5, 0.27, 0.42)];
 const CLIPS = [
-  // 1re mesure : le pot, le masque, la caféine
-  { at: 0, len: 1, img: pot(18), fx: { punch: 0.16, flash: "rose" }, text: "nom" },
-  { at: 1, len: 0.5, img: photo(C, 0.5, 0.27, 0.5), fx: { punch: 0.1, neg: true, shake: 14 } },
-  { at: 1.5, len: 0.5, img: pot(268), fx: { punch: 0.08, split: true } },
-  { at: 2, len: 1, img: pot(66), fx: { punch: 0.16, flash: "blanc", shake: 10 }, text: "cafeine" },
-  { at: 3, len: 0.5, img: photo(D, 0.58, 0.5, 0.7), fx: { punch: 0.1 } },
-  { at: 3.5, len: 0.5, img: photo(A, 0.5, 0.27, 0.46), fx: { punch: 0.08, split: true, flash: "rose" } },
-  // 2e mesure : une dose par temps
-  { at: 4, len: 1, img: pot(196), fx: { punch: 0.16, flash: "blanc", shake: 12 }, text: "citrulline" },
-  { at: 5, len: 1, img: pot(246), fx: { punch: 0.16, flash: "rose", shake: 12 }, text: "beta" },
-  { at: 6, len: 1, img: pot(328), fx: { punch: 0.16, flash: "blanc", shake: 12 }, text: "dmae" },
-  { at: 7, len: 1, img: pot(398), fx: { punch: 0.16, flash: "rose", shake: 12, split: true }, text: "focus" },
-  // 3e mesure : « T'as / cru / quoi ? », une image par demi-temps, puis le pot qui se retourne d'un coup
-  { at: 8, len: 0.5, img: photo(A, 0.5, 0.5, 0.99), fx: { punch: 0.14, flash: "blanc", shake: 16 }, text: "tas" },
-  { at: 8.5, len: 0.5, img: photo(A, 0.5, 0.52, 0.6), fx: { punch: 0.08 }, text: "tas" },
-  { at: 9, len: 0.5, img: photo(C, 0.5, 0.5, 1), fx: { punch: 0.14, flash: "rose", shake: 16 }, text: "cru" },
-  { at: 9.5, len: 0.5, img: photo(C, 0.7, 0.3, 0.5), fx: { punch: 0.08, split: true }, text: "cru" },
-  { at: 10, len: 0.5, img: photo(D, 0.58, 0.5, 0.7), fx: { punch: 0.14, flash: "blanc", shake: 16 }, text: "quoi" },
-  { at: 10.5, len: 0.5, img: photo(C, 0.5, 0.27, 0.42), fx: { punch: 0.1, neg: true }, text: "quoi" },
-  { at: 11, len: 1, img: pot(112, 4, 176), fx: { punch: 0.06, split: true } },
-  // 4e mesure : le pot de face, le carton
-  { at: 12, len: 4, img: pot(178, 1, 192), fx: { punch: 0.2, flash: "blanc", shake: 18, beats: true }, text: "fin" },
+  // 1re mesure : la bouche qui clignote dans le noir, puis le pot
+  { at: 0, len: 2, img: photo(BOUCHE, 0.5, 0.5, 1), fx: { punch: 0.1, strobe: true, beats: true } },
+  { at: 2, len: 2, img: pot(6), fx: { punch: 0.18, flash: "rose", shake: 12, beats: true }, text: "nom" },
+  // 2e mesure : le bouffon, une image par demi-temps, puis le goût
+  { at: 4, len: 0.5, img: faces[0], fx: { punch: 0.12, neg: true, shake: 14 } },
+  { at: 4.5, len: 0.5, img: photo(A, 0.5, 0.5, 0.99), fx: { punch: 0.1, flash: "blanc" } },
+  { at: 5, len: 0.5, img: photo(D, 0.58, 0.5, 0.7), fx: { punch: 0.12, shake: 12 } },
+  { at: 5.5, len: 0.5, img: pot(268), fx: { punch: 0.08, split: true } },
+  { at: 6, len: 0.5, img: photo(C, 0.5, 0.5, 1), fx: { punch: 0.12, flash: "rose", shake: 12 } },
+  { at: 6.5, len: 0.5, img: faces[1], fx: { punch: 0.08, split: true } },
+  { at: 7, len: 1, img: pot(296), fx: { punch: 0.16, flash: "blanc", shake: 10 }, text: "gout" },
+  // 3e mesure : une dose par temps
+  { at: 8, len: 1, img: pot(66), fx: { punch: 0.16, flash: "blanc", shake: 12 }, text: "cafeine" },
+  { at: 9, len: 1, img: pot(196), fx: { punch: 0.16, flash: "rose", shake: 12 }, text: "citrulline" },
+  { at: 10, len: 1, img: pot(246), fx: { punch: 0.16, flash: "blanc", shake: 12 }, text: "beta" },
+  { at: 11, len: 0.5, img: faces[2], fx: { punch: 0.1, neg: true } },
+  { at: 11.5, len: 0.5, img: photo(BOUCHE, 0.5, 0.5, 0.8), fx: { punch: 0.1, split: true, flash: "rose" } },
+  // 4e mesure : le complexe Focus, puis ses ingrédients par demi-temps
+  { at: 12, len: 1, img: pot(328), fx: { punch: 0.16, flash: "blanc", shake: 12 }, text: "dmae" },
+  { at: 13, len: 1, img: pot(398), fx: { punch: 0.16, flash: "rose", shake: 12, split: true }, text: "focus" },
+  { at: 14, len: 0.5, img: pot(340), fx: { punch: 0.1, flash: "blanc" }, text: "lion" },
+  { at: 14.5, len: 0.5, img: pot(360), fx: { punch: 0.1, split: true }, text: "genevrier" },
+  { at: 15, len: 0.5, img: pot(380), fx: { punch: 0.1, flash: "rose" }, text: "mucuna" },
+  { at: 15.5, len: 0.5, img: pot(404), fx: { punch: 0.1, split: true }, text: "huperzia" },
+  // 5e mesure : le tirage — le casier 001 et sa clé, puis le bouffon aux clés
+  { at: 16, len: 1, img: casier(2), fx: { punch: 0.16, flash: "blanc", shake: 12 }, text: "unan" },
+  { at: 17, len: 1, img: casier(16, 2), fx: { punch: 0.12, shake: 10 }, text: "desalle" },
+  { at: 18, len: 0.5, img: photo(C, 0.5, 0.5, 1), fx: { punch: 0.16, flash: "rose", shake: 16 }, text: "offert" },
+  { at: 18.5, len: 0.5, img: photo(C, 0.7, 0.3, 0.5), fx: { punch: 0.08, split: true }, text: "offert" },
+  { at: 19, len: 1, img: photo(C, 0.58, 0.42, 0.8), fx: { punch: 0.12, flash: "blanc" }, text: "participation" },
+  // 6e mesure : tout repasse, une image par quart de temps
+  ...Array.from({ length: 16 }, (_, q) => ({
+    at: 20 + q * 0.25, len: 0.25,
+    img: [pot(24), faces[0], pot(272), photo(A, 0.5, 0.52, 0.6), pot(80), photo(D, 0.58, 0.5, 0.7), casier(30), faces[1], pot(200), photo(C, 0.7, 0.3, 0.5), pot(350), photo(BOUCHE, 0.5, 0.5, 0.8), pot(130), faces[2], pot(310), photo(A, 0.5, 0.5, 0.99)][q],
+    fx: { punch: 0.1, ...(q % 4 === 0 ? { flash: q % 8 === 0 ? "blanc" : "rose", shake: 12 } : {}), ...(q % 4 === 2 ? { split: true } : {}), ...(q % 8 === 5 ? { neg: true } : {}) },
+  })),
+  // 7e mesure : « T'as / cru / quoi ? », une image par demi-temps, puis le pot qui se retourne d'un coup
+  { at: 24, len: 0.5, img: photo(A, 0.5, 0.5, 0.99), fx: { punch: 0.14, flash: "blanc", shake: 16 }, text: "tas" },
+  { at: 24.5, len: 0.5, img: photo(A, 0.5, 0.52, 0.6), fx: { punch: 0.08 }, text: "tas" },
+  { at: 25, len: 0.5, img: photo(C, 0.5, 0.5, 1), fx: { punch: 0.14, flash: "rose", shake: 16 }, text: "cru" },
+  { at: 25.5, len: 0.5, img: photo(C, 0.7, 0.3, 0.5), fx: { punch: 0.08, split: true }, text: "cru" },
+  { at: 26, len: 0.5, img: photo(D, 0.58, 0.5, 0.7), fx: { punch: 0.14, flash: "blanc", shake: 16 }, text: "quoi" },
+  { at: 26.5, len: 0.5, img: faces[2], fx: { punch: 0.1, neg: true }, text: "quoi" },
+  { at: 27, len: 1, img: pot(112, 4, 176), fx: { punch: 0.06, split: true } },
+  // 8e mesure : le pot de face, le carton
+  { at: 28, len: 4, img: pot(178, 1, 192), fx: { punch: 0.2, flash: "blanc", shake: 18, beats: true }, text: "fin" },
 ];
-const TOTAL = fb(16);
+const TOTAL = fb(32);
 
 // ---------------------------------------------------------------- les textes, dans les polices du site
 const css = `
@@ -98,6 +130,13 @@ const TEXTES = {
   beta: doseHtml(DOSES.beta),
   dmae: doseHtml(DOSES.dmae),
   focus: doseHtml(DOSES.focus),
+  lion: doseHtml(DOSES.lion), genevrier: doseHtml(DOSES.genevrier), mucuna: doseHtml(DOSES.mucuna), huperzia: doseHtml(DOSES.huperzia),
+  // Le goût (flavours.ts) ; HERO_TIRAGE : titre et texte
+  gout: `<div class="bloc choc" style="top:640px"><h1 class="affiche" style="font-size:230px">Fraise<br><span class="rose">piquante</span></h1></div><div class="bloc" style="top:1090px"><p class="pill" style="font-size:34px">Le goût · Pot de ${FORMULE.poids} · ${FORMULE.doses} doses</p></div>`,
+  unan: mot("1 an"), desalle: mot("de salle"), offert: mot("offert.", true),
+  participation: `<div class="bloc choc" style="top:660px"><h1 class="affiche rose" style="font-size:${size("offert.", 440)}px">offert.</h1></div>
+    <div class="bloc" style="top:1090px"><p class="pill" style="font-size:30px">Chaque pot acheté = 1 participation</p></div>
+    <div class="bloc choc" style="top:1180px"><p class="label" style="font-size:21px">Règlement sur foolslabs.com</p></div>`,
   tas: mot("T'as"), cru: mot("cru"), quoi: mot("quoi ?", true),                                                        // HERO.title
   // HERO.title, la bande d'annonce, l'adresse, HERO.legal
   fin: `<div class="bloc" style="top:226px"><h1 class="affiche" style="font-size:136px">T'as cru<br><span class="rose">quoi ?</span></h1></div>
@@ -132,6 +171,15 @@ async function potFrame(n) {
     data[i] = data[i] * k; data[i + 1] = data[i + 1] * k; data[i + 2] = data[i + 2] * k;
   }
   return data;
+}
+// La bouche chromée du logo (public/brand/bouche), sur fond noir, en 9:16.
+await sharp({ create: { width: W, height: H, channels: 3, background: "#050505" } })
+  .composite([{ input: await sharp(resolve(ROOT, "public/brand/bouche/fools-bouche-chrome.png")).resize({ width: 860 }).toBuffer() }]).png().toFile(BOUCHE);
+/** Une image des casiers (900 × 1600, déjà finie), mise à la taille et durcie. */
+async function casierFrame(n) {
+  const file = resolve(CASIERS, `f${String(Math.max(1, Math.min(44, n))).padStart(4, "0")}.jpg`);
+  if (!existsSync(file)) throw new Error(`image manquante : ${file}`);
+  return sharp(file).resize(W, H, { fit: "cover", kernel: "lanczos3" }).linear(1.3, -42).removeAlpha().raw().toBuffer();
 }
 const metas = new Map();
 /** Une photo, cadrée en 9:16 autour de (cx, cy) ; `push` : on avance un peu pendant le plan. Plus dure qu'à l'origine. */
@@ -180,7 +228,10 @@ for (const clip of CLIPS) {
     // `beats` : le plan dure plusieurs temps, et reprend un petit coup de zoom à chacun.
     const jb = fx.beats ? j - fb(Math.floor(((j / FPS) * BPM) / 60 + 1e-6)) + 0 : j;
     const first = !fx.beats || j < beatLen;
-    let data = clip.img.pot !== undefined ? await potFrame(Math.min(clip.img.max, clip.img.pot + j * clip.img.step)) : await photoFrame(clip.img, 1 + 0.05 * (j / Math.max(1, n - 1)));
+    let data = clip.img.pot !== undefined ? await potFrame(Math.min(clip.img.max, clip.img.pot + j * clip.img.step))
+      : clip.img.casier !== undefined ? await casierFrame(clip.img.casier + j * clip.img.step)
+      : await photoFrame(clip.img, 1 + 0.05 * (j / Math.max(1, n - 1)));
+    if (fx.strobe && Math.floor(j / 3) % 2 === 1 && j < n - 6) data.fill(4);          // il clignote : noir une fois sur deux
     // Le négatif, en gris : celui du rose serait vert.
     if (fx.neg && j === 0) for (let i = 0; i < data.length; i += 3) { const v = 255 - Math.round(0.3 * data[i] + 0.59 * data[i + 1] + 0.11 * data[i + 2]); data[i] = data[i + 1] = data[i + 2] = v; }
     if (fx.split && j < 3) data = split(data, 14 - j * 4);
