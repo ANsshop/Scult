@@ -3,6 +3,8 @@
 //   1. gros plan sur « FOOLS »                         (pot 3D, fond noir — plan de la première vidéo)
 //   2. gros plan sur « Caféine 520 mg »                (idem)
 //   3. « Citrulline 8 g » puis « Bêta-alanine 3,2 g »  (nouveau : le pot pivote entre les deux)
+//   3 bis. le dos du pot, sur le tableau de composition : le DMAE, puis tout le complexe Focus, ingrédient par
+//      ingrédient avec sa dose (« dans la vidéo, parle de la DMAE et des autres produits du stack focus »)
 //   4. le couvercle au sourire rose, vu de haut, puis le nom                    (nouveau)
 //   5. le tirage : la clé tourne, le casier 001 s'entrouvre (scène 3D, scripts/3d/casier_scene.py), puis le bouffon
 //      qui tend le pot et les clés dans la pièce blanche (la photo de la deuxième affiche du hero)
@@ -45,6 +47,7 @@ const PLANS = [
   { id: "nom", src: "pot", frames: range(1, 60) },
   { id: "cafeine", src: "pot", frames: range(61, 110) },
   { id: "actifs", src: "pot", frames: range(193, 264) },
+  { id: "focus", src: "pot", frames: range(325, 420) },
   { id: "couvercle", src: "pot", frames: range(265, 324) },
   { id: "casiers", src: "salle", frames: range(1, 44), flash: 6 },
   { id: "tirage", src: "photo", frames: range(1, 66), flash: 6 },
@@ -66,6 +69,8 @@ html,body{background:transparent;overflow:hidden}
 .bloc{position:absolute;left:0;right:0}
 .voile{position:absolute;inset:0 0 auto 0;height:640px;background:linear-gradient(180deg,rgb(0 0 0/.9) 0%,rgb(0 0 0/.78) 58%,transparent 100%)}
 .voile.fort{height:700px;background:linear-gradient(180deg,rgb(0 0 0/.97) 0%,rgb(0 0 0/.94) 62%,transparent 100%)}
+.voile.haut{height:1010px;background:linear-gradient(180deg,rgb(0 0 0/.97) 0%,rgb(0 0 0/.95) 84%,transparent 100%)}
+.ligne{position:absolute;left:104px;right:104px;display:flex;justify-content:space-between;align-items:baseline;font-size:74px;border-bottom:2px solid rgb(255 255 255/.16);padding-bottom:10px}
 .affiche{font-family:Affiche;font-weight:800;font-style:italic;text-transform:uppercase;letter-spacing:-.01em;line-height:.9}
 .ombre{text-shadow:0 4px 26px rgb(0 0 0/.75),0 2px 4px rgb(0 0 0/.6)}
 .rose{color:#ff2e93}
@@ -75,6 +80,10 @@ html,body{background:transparent;overflow:hidden}
 `;
 // La quantité d'un actif telle que l'étiquette l'écrit : « 8 000 mg » → « 8 g », « 3 200 mg » → « 3,2 g ».
 const grammes = (nom) => `${String(parseInt(FORMULE.actifs.find((a) => a.nom === nom).quantite.replace(/\D/g, ""), 10) / 1000).replace(".", ",")} g`;
+// Le complexe Focus : le nom court de chaque ingrédient, et le début de son nom sur l'étiquette (pour lire sa dose).
+const FOCUS = [["DMAE bitartrate", "DMAE"], ["Lion's mane", "Hericium"], ["Extrait de genévrier", "Extrait de genévrier"], ["Mucuna pruriens", "Mucuna"], ["Huperzia serrata", "Huperzia"]];
+const dose = (cle) => FORMULE.complexe.ingredients.find((a) => a.nom.startsWith(cle)).quantite;
+if (FOCUS.length !== FORMULE.complexe.ingredients.length) throw new Error("le complexe Focus a changé : revoir la liste du film");
 // Les titres. `from`/`to` : les images du film où il est à l'écran ; `fade` : la durée de son apparition, `out` : celle
 // de sa sortie (en images).
 const TITRES = [
@@ -85,6 +94,11 @@ const TITRES = [
   // La formule (cri-formule.json), comme l'étiquette l'écrit
   { from: at("actifs"), to: at("actifs") + 27, fade: 6, out: 5, html: `<div class="voile fort"></div><div class="bloc" style="top:236px"><h1 class="affiche" style="font-size:112px">${grammes("L-citrulline")} de citrulline<br><span class="rose">par dose.</span></h1></div>` },
   { from: at("actifs") + 40, to: at("actifs") + 71, fade: 6, html: `<div class="voile fort"></div><div class="bloc" style="top:236px"><h1 class="affiche" style="font-size:104px">${grammes("Bêta-alanine")} de bêta-alanine<br><span class="rose">par dose.</span></h1></div>` },
+  // Le complexe Focus (cri-formule.json : `complexe`) : le DMAE d'abord, puis la liste, une ligne après l'autre.
+  // Des noms et des doses, ceux de l'étiquette — jamais un effet.
+  { from: at("focus"), to: at("focus") + 30, fade: 6, out: 5, html: `<div class="voile fort"></div><div class="bloc" style="top:236px"><h1 class="affiche" style="font-size:86px">${dose("DMAE")} de DMAE bitartrate<br><span class="rose">par dose.</span></h1></div>` },
+  { from: at("focus") + 33, to: at("focus") + 95, fade: 6, html: `<div class="voile haut"></div><div class="bloc" style="top:236px"><p class="pill" style="font-size:32px">${FORMULE.complexe.nom} · ${FORMULE.complexe.quantite} par dose</p></div>` },
+  ...FOCUS.map(([nom, cle], i) => ({ from: at("focus") + 38 + i * 6, to: at("focus") + 95, fade: 5, html: `<div class="ligne affiche" style="top:${350 + i * 118}px"><span>${nom}</span><span class="rose">${dose(cle)}</span></div>` })),
   // Les étiquettes de la fiche (HOME pitch.tags) : le goût (flavours.ts : fraise piquante), le poids, les doses
   { from: at("couvercle") + 4, to: at("couvercle") + 59, fade: 8, html: `<div class="bloc" style="top:240px"><p class="pill" style="font-size:34px">Goût fraise piquante</p></div>
     <div class="bloc" style="top:336px"><p class="label" style="font-size:24px">Pot de ${FORMULE.poids} · ${FORMULE.doses} doses</p></div>` },
@@ -141,7 +155,7 @@ async function source(plan, n) {
   }
   const file = resolve(POT, `${name}.png`);
   if (!existsSync(file)) throw new Error(`image manquante : ${file}`);
-  const { data, info } = await sharp(file).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const { data, info } = await sharp(file).resize(W, H, { fit: "fill" }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
   for (let i = 0; i < data.length; i += 3) {
     const k = GAIN[Math.max(data[i], data[i + 1], data[i + 2])];
     data[i] = data[i] * k; data[i + 1] = data[i + 1] * k; data[i + 2] = data[i + 2] * k;

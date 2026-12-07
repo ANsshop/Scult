@@ -18,7 +18,10 @@ Deux plans de plus, pour la version longue (2026-12-07 : « trop courte, j'aimer
 qu'elle soit deux à trois fois plus longue » → scripts/ads/pot-film.mjs) — images 193 à 324, rendues seulement si on
 les demande (`SUITE=1`, ou leur numéro) :
   4. gros plan sur « Citrulline 8 g », le pot pivote, gros plan sur « Bêta-alanine 3,2 g » ;
-  5. l'appareil part du couvercle, vu de haut, et descend devant le nom.
+  5. l'appareil part du couvercle, vu de haut, et descend devant le nom ;
+  6. images 325 à 420 : le dos du pot, sur le tableau de composition — la ligne « Complexe Focus » (2026-12-07 :
+     « dans la vidéo, parle de la DMAE et des autres produits du stack focus »). `ECHELLE=50` : à demi-taille, pour
+     les images qui passent sous un voile et un texte.
 """
 import math
 import os
@@ -32,7 +35,7 @@ OUT = os.path.abspath(argv[0])
 ONLY = [int(x) for x in argv[1].split(",")] if len(argv) > 1 else None
 os.makedirs(OUT, exist_ok=True)
 PREVIEW = os.environ.get("PREVIEW") == "1"
-FPS, FRAMES = 24, 324 if os.environ.get("SUITE") == "1" else 192
+FPS, FRAMES = 24, 420 if os.environ.get("SUITE") == "1" else 192
 
 scene = bpy.context.scene
 pot = bpy.data.objects["POT_SCULT"]
@@ -56,7 +59,7 @@ try:
 except Exception:
     pass
 scene.render.resolution_x, scene.render.resolution_y = 1080, 1920
-scene.render.resolution_percentage = 50 if PREVIEW else 100
+scene.render.resolution_percentage = 50 if PREVIEW else int(os.environ.get("ECHELLE", 100))
 scene.render.film_transparent = False
 scene.render.image_settings.file_format = "PNG"
 scene.render.image_settings.color_mode = "RGB"
@@ -122,6 +125,9 @@ def pose(f):
         t = (f - 193) / 71
         yaw = lerp(46, 40, clamp(t / 0.36)) if t < 0.36 else lerp(40, -50, smooth(clamp((t - 0.36) / 0.28))) - 4 * clamp((t - 0.64) / 0.36)
         return 85, vec((0.0, -0.245, 0.088), (0.0, -0.232, 0.086), t), (0, 0, 0.083), 0.0, yaw
+    if f >= 325:          # 6. le dos : le tableau de composition, la ligne « Complexe Focus » au milieu de l'image
+        t = (f - 325) / 95
+        return 75, vec((0.0, -0.250, 0.060), (0.0, -0.236, 0.052), smooth(t)), vec((0, 0, 0.054), (0, 0, 0.048), smooth(t)), 0.0, lerp(224, 214, t)
     if f >= 265:          # 5. du couvercle, vu de haut, au nom
         t = smooth((f - 265) / 59)
         return 55, vec((0.0, -0.17, 0.36), (0.0, -0.29, 0.118), t), vec((0, 0, 0.135), (0, 0, 0.104), t), 0.0, lerp(-38, 4, t)
@@ -129,6 +135,12 @@ def pose(f):
     turn = min(1, (f - 111) / 58)
     return 60, vec((0, -0.57, 0.086), (0, -0.52, 0.084), ease(t)), (0, 0, 0.07), 0.0, lerp(172, 0, ease(turn)) - 4 * max(0, (f - 169) / 23)
 
+
+# `POSE="focale;x,y,z;x,y,z;angle"` : un cadrage à l'essai (appareil, point visé, angle du pot), à la place du film.
+ESSAI = os.environ.get("POSE")
+if ESSAI:
+    _l, _c, _a, _y = ESSAI.split(";")
+    pose = lambda f: (float(_l), tuple(float(v) for v in _c.split(",")), tuple(float(v) for v in _a.split(",")), 0.0, float(_y))
 
 frames = ONLY or range(1, FRAMES + 1)
 for f in frames:
