@@ -13,6 +13,12 @@ le fond est noir, sans sol.
   Blender --background docs/3d/bouffon/pot-scult.blend --python scripts/3d/pot_video.py -- <dossier des images> [images à rendre : « 30,85,150 »]
 
 Les titres sont posés ensuite, et le film assemblé, par scripts/ads/pot-video.mjs.
+
+Deux plans de plus, pour la version longue (2026-12-07 : « trop courte, j'aimerais qu'on intègre plus d'éléments et
+qu'elle soit deux à trois fois plus longue » → scripts/ads/pot-film.mjs) — images 193 à 324, rendues seulement si on
+les demande (`SUITE=1`, ou leur numéro) :
+  4. gros plan sur « Citrulline 8 g », le pot pivote, gros plan sur « Bêta-alanine 3,2 g » ;
+  5. l'appareil part du couvercle, vu de haut, et descend devant le nom.
 """
 import math
 import os
@@ -26,7 +32,7 @@ OUT = os.path.abspath(argv[0])
 ONLY = [int(x) for x in argv[1].split(",")] if len(argv) > 1 else None
 os.makedirs(OUT, exist_ok=True)
 PREVIEW = os.environ.get("PREVIEW") == "1"
-FPS, FRAMES = 24, 192
+FPS, FRAMES = 24, 324 if os.environ.get("SUITE") == "1" else 192
 
 scene = bpy.context.scene
 pot = bpy.data.objects["POT_SCULT"]
@@ -98,6 +104,8 @@ scene.camera = cam
 cam.data.dof.use_dof = False
 
 ease = lambda t: 1 - (1 - t) ** 3            # arrive en douceur
+smooth = lambda t: t * t * (3 - 2 * t)       # part et arrive en douceur
+clamp = lambda t: max(0.0, min(1.0, t))
 lerp = lambda a, b, t: a + (b - a) * t
 vec = lambda a, b, t: tuple(lerp(x, y, t) for x, y in zip(a, b))
 
@@ -110,6 +118,13 @@ def pose(f):
     if f <= 110:     # 2. « Caféine 520 mg »
         t = (f - 61) / 49
         return 85, vec((0.034, -0.235, 0.060), (0.022, -0.212, 0.058), t), (0.017, 0, 0.0575), 0.0, lerp(8, -6, t)
+    if 193 <= f <= 264:   # 4. « Citrulline 8 g », puis « Bêta-alanine 3,2 g » : le pot pivote entre les deux
+        t = (f - 193) / 71
+        yaw = lerp(46, 40, clamp(t / 0.36)) if t < 0.36 else lerp(40, -50, smooth(clamp((t - 0.36) / 0.28))) - 4 * clamp((t - 0.64) / 0.36)
+        return 85, vec((0.0, -0.245, 0.088), (0.0, -0.232, 0.086), t), (0, 0, 0.083), 0.0, yaw
+    if f >= 265:          # 5. du couvercle, vu de haut, au nom
+        t = smooth((f - 265) / 59)
+        return 55, vec((0.0, -0.17, 0.36), (0.0, -0.29, 0.118), t), vec((0, 0, 0.135), (0, 0, 0.104), t), 0.0, lerp(-38, 4, t)
     t = (f - 111) / 81   # 3. le pot entier : un demi-tour, puis il se pose
     turn = min(1, (f - 111) / 58)
     return 60, vec((0, -0.57, 0.086), (0, -0.52, 0.084), ease(t)), (0, 0, 0.07), 0.0, lerp(172, 0, ease(turn)) - 4 * max(0, (f - 169) / 23)
