@@ -281,6 +281,15 @@ create table if not exists scratch_tickets (
   claimed_at   timestamptz
 );
 create index if not exists scratch_tickets_visitor_idx on scratch_tickets (visitor_hash, created_at desc);
+-- `email_key` (ajouté le 2026-12-08) : l'adresse ramenée à sa forme de base (sans « +truc » ; sans points pour Gmail),
+-- pour qu'une même boîte ne réclame pas plusieurs tickets sous des variantes. L'unicité est vérifiée par le code
+-- (src/lib/store/tickets.ts), pas par un index unique : des lignes d'avant pourraient déjà se recouper.
+alter table scratch_tickets add column if not exists email_key text;
+update scratch_tickets set email_key = case
+    when split_part(email, '@', 2) in ('gmail.com', 'googlemail.com') then replace(split_part(split_part(email, '@', 1), '+', 1), '.', '') || '@gmail.com'
+    else split_part(split_part(email, '@', 1), '+', 1) || '@' || split_part(email, '@', 2) end
+  where email is not null and email_key is null;
+create index if not exists scratch_tickets_email_key_idx on scratch_tickets (email_key);
 
 -- — Campagnes : filtres d'audience et gagnants du ticket à gratter (ajouté le 2026-12-04) —
 -- `filters` : les critères choisis dans l'admin (nombre de commandes, dernière commande, pays, montant, lot du

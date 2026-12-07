@@ -20,10 +20,25 @@ import { siteOrigin } from "@/lib/seo";
 const COOKIE = "fools-ticket";
 const off = () => process.env.TICKET_OFF === "1";
 
-/** L'empreinte de la connexion : l'adresse IP hachée avec un secret. L'adresse elle-même n'est gardée nulle part. */
+/** Une adresse IPv4 telle quelle ; d'une adresse IPv6, son réseau : les quatre premiers groupes, « :: » déplié. */
+function network(raw: string): string {
+  const ip = raw.toLowerCase();
+  if (!ip.includes(":") || ip.includes(".")) return ip;
+  const [head, tail = ""] = ip.split("::");
+  const h = head ? head.split(":") : [], t = tail ? tail.split(":") : [];
+  const groups = ip.includes("::") ? [...h, ...Array<string>(Math.max(0, 8 - h.length - t.length)).fill("0"), ...t] : h;
+  return groups.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, "")).join(":");
+}
+
+/**
+ * L'empreinte de la connexion : l'adresse IP hachée avec un secret. L'adresse elle-même n'est gardée nulle part.
+ * En IPv6 on ne garde que le réseau (les quatre premiers groupes) : un appareil y change d'adresse à volonté, pas de
+ * réseau. (Le site n'est joignable qu'en IPv4 aujourd'hui ; c'est pour le jour où il le sera aussi en IPv6.)
+ */
 async function visitorHash(): Promise<string> {
   const h = await headers();
-  const ip = (h.get("x-forwarded-for") ?? "").split(",")[0].trim() || h.get("x-real-ip") || "inconnu";
+  const raw = (h.get("x-forwarded-for") ?? "").split(",")[0].trim() || h.get("x-real-ip") || "inconnu";
+  const ip = network(raw);
   const secret = process.env.TICKET_SECRET || process.env.ADMIN_SESSION_SECRET || "fools-ticket";
   return createHash("sha256").update(`${secret}|${ip}`).digest("hex").slice(0, 40);
 }
@@ -41,7 +56,7 @@ export async function drawTicketAction(input: { source?: string; device?: string
     const source = /^[a-z0-9._-]{1,80}$/.test(input.source ?? "") ? input.source : "direct";
     const ticket = await drawTicket({ token: jar.get(COOKIE)?.value ?? null, visitorHash: await visitorHash(), source, device: input.device === "mobile" ? "mobile" : input.device === "desktop" ? "desktop" : null });
     if (ticket === "limit") return { ok: false, reason: "limit" };
-    jar.set(COOKIE, ticket.token, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 * 90 });
+    jar.set(COOKIE, ticket.token, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 * 400 });   // 400 jours, le plus long qu'un navigateur accepte : le ticket reste retrouvé bien après les 30 jours de l'empreinte
     const { open } = await getLaunch();
     // Avant la sortie, le code n'est pas montré : il part par e-mail. Boutique ouverte : on le rend à celui qui l'a réclamé.
     return { ok: true, prize: ticket.prize, claimed: Boolean(ticket.claimed_at), code: open ? ticket.promo_code : null, demo: false };

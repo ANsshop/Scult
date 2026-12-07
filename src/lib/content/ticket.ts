@@ -37,8 +37,13 @@ export const PRIZES: Record<Prize, { big: string; small: string; line: string; c
 export const TICKET_PROMO_LABEL = "Ticket à gratter";
 /** Durée de validité d'un code, en jours : à partir du gain si la boutique vend, à partir de son ouverture sinon. */
 export const VALID_DAYS = 30;
-/** Depuis une même connexion : pas plus de tickets que ça sur la période (un foyer, un bureau). */
-export const MAX_PER_VISITOR = 3;
+/**
+ * Depuis une même connexion : pas plus de tickets que ça sur la période. C'était 3 (un foyer, un bureau) : on pouvait
+ * alors réclamer son lot, rouvrir le site dans un autre navigateur et regratter (2026-12-08 : « l'utilisateur peut
+ * retenter sa chance s'il change de navigateur »). Un seul, donc : le cookie retrouve le ticket dans son navigateur,
+ * l'empreinte de connexion le retrouve dans les autres.
+ */
+export const MAX_PER_VISITOR = 1;
 export const WINDOW_DAYS = 30;
 
 export const TICKET = {
@@ -57,6 +62,6 @@ export const TICKET = {
   consent: "Tu reçois ton code et l'e-mail de sortie, rien d'autre. Un ticket par personne.",
   rules: "Règlement",
   tab: "Ton ticket",
-  played: "Tu as déjà gratté tous tes tickets.",
+  played: "Un ticket a déjà été gratté depuis cette connexion : un seul par personne.",
   close: "Fermer",
 };

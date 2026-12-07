@@ -14,7 +14,8 @@ const COLS = "id, token, prize, email, promo_code, claimed_at";
 /**
  * Le ticket d'un visiteur. Son cookie le retrouve ; sinon, un ticket déjà tiré depuis la même connexion et pas
  * encore réclamé lui est rendu tel quel (regratter ne change pas le lot) ; sinon on en tire un neuf, dans la
- * limite de `MAX_PER_VISITOR` par connexion sur `WINDOW_DAYS` jours. `limit` : plus de ticket pour cette connexion.
+ * limite de `MAX_PER_VISITOR` par connexion sur `WINDOW_DAYS` jours. `limit` : plus de ticket pour cette connexion
+ * (un ticket y a déjà été réclamé : changer de navigateur n'en donne pas un neuf).
  */
 export async function drawTicket(v: { token: string | null; visitorHash: string; source?: string | null; device?: "mobile" | "desktop" | null }): Promise<Ticket | "limit"> {
   if (v.token) {
@@ -35,6 +36,17 @@ export async function drawTicket(v: { token: string | null; visitorHash: string;
     [randomBytes(24).toString("base64url"), v.visitorHash, prizeOf(randomInt(1000)), v.source?.slice(0, 80) ?? null, v.device ?? null],
   );
   return row!;
+}
+
+/**
+ * L'adresse ramenée à sa forme de base : sans ce qui suit un « + » (un alias, chez presque tous les fournisseurs), et
+ * sans les points pour Gmail (qui les ignore). « jean.dupont+fools@gmail.com » et « jeandupont@gmail.com » sont la
+ * même boîte : elles ne réclament qu'un ticket. Même règle, en SQL, dans db/schema.sql (reprise des lignes d'avant).
+ */
+export function emailKey(email: string): string {
+  const [local = "", domain = ""] = email.trim().toLowerCase().split("@");
+  const base = local.split("+")[0];
+  return domain === "gmail.com" || domain === "googlemail.com" ? `${base.replaceAll(".", "")}@gmail.com` : `${base}@${domain}`;
 }
 
 /** FOOLS5-K7QM2X : six caractères sans ambiguïté (ni 0/O, ni 1/I). */
@@ -58,7 +70,8 @@ export async function claimTicket(token: string, rawEmail: string, shopOpen: boo
     const ticket = await on.one<Ticket>(`select ${COLS} from scratch_tickets where token = $1 for update`, [token]);
     if (!ticket) return { ok: false, reason: "unknown" };
     if (ticket.email) return ticket.email === email && ticket.promo_code ? { ok: true, ticket, code: ticket.promo_code, fresh: false } : { ok: false, reason: "taken" };
-    const other = await on.one<{ id: string }>("select id from scratch_tickets where email = $1", [email]);
+    const key = emailKey(email);
+    const other = await on.one<{ id: string }>("select id from scratch_tickets where (email = $1 or email_key = $2) and id <> $3", [email, key, ticket.id]);
     if (other) return { ok: false, reason: "email_used" };
 
     const prize = PRIZES[ticket.prize];
@@ -73,7 +86,7 @@ export async function claimTicket(token: string, rawEmail: string, shopOpen: boo
       code = row?.code ?? null;
     }
     if (!code) throw new Error("Impossible de créer le code du ticket.");
-    const done = await on.one<Ticket>(`update scratch_tickets set email = $1, promo_code = $2, claimed_at = now() where id = $3 returning ${COLS}`, [email, code, ticket.id]);
+    const done = await on.one<Ticket>(`update scratch_tickets set email = $1, email_key = $4, promo_code = $2, claimed_at = now() where id = $3 returning ${COLS}`, [email, code, ticket.id, key]);
     return { ok: true, ticket: done!, code, fresh: true };
   });
 }
