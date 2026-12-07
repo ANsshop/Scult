@@ -4,10 +4,10 @@
 //   2. gros plan sur « Caféine 520 mg »                (idem)
 //   3. « Citrulline 8 g » puis « Bêta-alanine 3,2 g »  (nouveau : le pot pivote entre les deux)
 //   4. le couvercle au sourire rose, vu de haut, puis le nom                    (nouveau)
-//   5. le tirage : la clé tourne, le casier 001 s'ouvre, on entre dans la salle blanche — le néon FOOLS, le bouffon
-//      qui bouge, le pot et les clés sur le banc        (la scène 3D du casier, scripts/3d/casier_scene.py)
+//   5. le tirage : la clé tourne, le casier 001 s'entrouvre (scène 3D, scripts/3d/casier_scene.py), puis le bouffon
+//      qui tend le pot et les clés dans la pièce blanche (la photo de la deuxième affiche du hero)
 //   6. le pot entier se retourne et s'arrête            (plan de la première vidéo)
-// Tout est du rendu 3D ; aucune image ni aucun plan généré. Les titres sont ceux du site (lib/content/site.ts,
+// Le pot est partout le modèle 3D, sauf sur la photo du bouffon (image validée du site). Les titres sont ceux du site (lib/content/site.ts,
 // cri-formule.json), dans ses polices, entre 12 % et 80 % de la hauteur (hors de l'interface de TikTok et d'Instagram).
 // Sans son : on le choisit dans l'appli.
 //
@@ -35,18 +35,19 @@ const FORMULE = JSON.parse(readFileSync(resolve(ROOT, "src/lib/content/cri-formu
 // Le montage : chaque plan prend ses images (`frames`) dans un des deux dossiers. `flash` : fondu par le blanc-rose
 // vers le plan suivant. La séquence de la salle saute une image sur deux pendant que la porte s'ouvre (elle va deux
 // fois plus vite : le montage est plus nerveux, et c'est autant d'images en moins à calculer).
-// `SALLE_FIXE=<image>` : un premier montage quand la salle n'est pas encore rendue — les casiers (44 images), puis
-// cette image fixe de la salle, sur laquelle on avance lentement.
+// Le tirage : les casiers (la clé tourne, la porte 001 s'entrouvre — 44 images de la scène 3D), puis la photo du
+// bouffon aux clés dans la pièce blanche (la deuxième affiche du hero, validée), sur laquelle on avance lentement.
+// La salle en 3D avec le bouffon animé, essayée d'abord ici, a été refusée (2026-12-07 : « l'avant-dernière scène
+// avec le fou est cata, j'aime pas du tout »).
 const range = (a, b, step = 1) => Array.from({ length: Math.floor((b - a) / step) + 1 }, (_, i) => a + i * step);
-const FIXE = process.env.SALLE_FIXE ? resolve(process.env.SALLE_FIXE) : null;
+const PHOTO = resolve(ROOT, "docs/refonte-bouffon/sources/hero-tirage-blanc-mobile.jpg");
 const PLANS = [
   { id: "nom", src: "pot", frames: range(1, 60) },
   { id: "cafeine", src: "pot", frames: range(61, 110) },
   { id: "actifs", src: "pot", frames: range(193, 264) },
   { id: "couvercle", src: "pot", frames: range(265, 324) },
-  ...(FIXE
-    ? [{ id: "salle", src: "salle", frames: range(1, 44), flash: 6 }, { id: "salle-fixe", src: "fixe", frames: range(1, 72), flash: 6 }]
-    : [{ id: "salle", src: "salle", frames: [...range(1, 44), ...range(46, 100, 2), ...range(101, 168)], flash: 6 }]),
+  { id: "casiers", src: "salle", frames: range(1, 44), flash: 6 },
+  { id: "tirage", src: "photo", frames: range(1, 66), flash: 6 },
   { id: "fin", src: "pot", frames: range(111, 192) },
 ];
 // `SANS=couvercle` : un montage sans un plan qui n'est pas encore rendu.
@@ -88,16 +89,20 @@ const TITRES = [
   { from: at("couvercle") + 4, to: at("couvercle") + 59, fade: 8, html: `<div class="bloc" style="top:240px"><p class="pill" style="font-size:34px">Goût fraise piquante</p></div>
     <div class="bloc" style="top:336px"><p class="label" style="font-size:24px">Pot de ${FORMULE.poids} · ${FORMULE.doses} doses</p></div>` },
   // HERO_TIRAGE : badge, titre, texte — sur les casiers, puis dans la salle
-  { from: at("salle"), to: at("salle") + (FIXE ? 43 : 66), fade: 8, out: FIXE ? 6 : 10, html: `<div class="bloc" style="top:560px"><p class="pill" style="font-size:30px">Tirage au sort</p></div>
+  { from: at("casiers"), to: at("casiers") + 43, fade: 8, out: 6, html: `<div class="bloc" style="top:560px"><p class="pill" style="font-size:30px">Tirage au sort</p></div>
     <div class="bloc ombre" style="top:650px"><h1 class="affiche" style="font-size:132px">1 an de salle<br><span class="rose">offert.</span></h1></div>
     <div class="bloc ombre" style="top:920px"><p class="label" style="font-size:21px">Règlement sur foolslabs.com</p></div>` },
-  { from: FIXE ? at("salle-fixe") + 8 : at("salle") + 94, to: at("fin") - 1, fade: 10, html: `<div class="bloc" style="top:238px"><p class="pill noir" style="font-size:25px">Chaque pot acheté = 1 participation</p></div>` },
+  { from: at("tirage") + 8, to: at("tirage") + 60, fade: 10, out: 5, html: `<div class="bloc" style="top:238px"><p class="pill noir" style="font-size:25px">Chaque pot acheté = 1 participation</p></div>` },
   // HERO.title, l'adresse, la bande d'annonce, HERO.legal
   { from: at("fin") + 38, to: TOTAL, fade: 14, html: `<div class="bloc" style="top:226px"><h1 class="affiche" style="font-size:136px">T'as cru<br><span class="rose">quoi ?</span></h1></div>
     <div class="bloc" style="top:1414px"><p class="pill" style="font-size:32px">Sortie en janvier 2027</p></div>
     <div class="bloc" style="top:1492px"><p class="label" style="font-size:24px">foolslabs.com</p></div>
     <div class="bloc" style="top:1534px"><p class="label" style="font-size:15px;opacity:.6">Complément alimentaire · Réservé aux adultes · Contient de la caféine</p></div>` },
 ];
+
+// Un plan retiré (`SANS=`) : ses titres partent avec lui. (Sans ce tri, un titre aux bornes indéfinies restait à
+// l'écran pendant tout le film.)
+for (let i = TITRES.length - 1; i >= 0; i--) if (!Number.isFinite(TITRES[i].from) || !Number.isFinite(TITRES[i].to)) TITRES.splice(i, 1);
 
 // 1. Les titres, en images sans fond.
 const browser = await chromium.launch({ channel: "chrome" });
@@ -118,15 +123,16 @@ await browser.close();
 // la salle arrivent déjà finies (casier-rendu.mjs), en 900 × 1600 : on les met à la taille.
 const NOIR = Number(process.env.NOIR ?? 0.1), GAMMA = Number(process.env.GAMMA ?? 1.35);
 const GAIN = Float64Array.from({ length: 256 }, (_, i) => (i ? (255 * Math.pow(Math.max(0, (i / 255 - NOIR) / (1 - NOIR)), GAMMA)) / i : 0));
-const fixe = FIXE ? await sharp(FIXE).toBuffer() : null, fixeMeta = FIXE ? await sharp(FIXE).metadata() : null;
+const photo = await sharp(PHOTO).toBuffer(), photoMeta = await sharp(PHOTO).metadata();
 async function source(plan, n) {
   const name = `f${String(n).padStart(4, "0")}`;
-  if (plan.src === "fixe") {
-    // L'image fixe de la salle : on avance de 9 % vers le pot et le bouffon (on rogne, puis on remet à la taille).
-    const z = 1 + 0.09 * ((n - 1) / (plan.count - 1));
-    const cw = Math.round(fixeMeta.width / z), ch = Math.round(fixeMeta.height / z);
-    const left = Math.round((fixeMeta.width - cw) * 0.45), top = Math.round((fixeMeta.height - ch) * 0.5);
-    return sharp(await sharp(fixe).extract({ left, top, width: cw, height: ch }).resize(W, H, { fit: "fill", kernel: "lanczos3" }).sharpen({ sigma: 0.6 }).png().toBuffer());
+  if (plan.src === "photo") {
+    // La photo : on la cadre en 9:16, puis on avance de 8 % vers le pot et les clés (on rogne, on remet à la taille).
+    const z = 1 + 0.08 * ((n - 1) / (plan.count - 1));
+    const bw = photoMeta.width, bh = Math.round((bw * H) / W), by = Math.round((photoMeta.height - bh) * 0.35);
+    const cw = Math.round(bw / z), ch = Math.round(bh / z);
+    const left = Math.round((bw - cw) * 0.58), top = by + Math.round((bh - ch) * 0.42);
+    return sharp(await sharp(photo).extract({ left, top, width: cw, height: ch }).resize(W, H, { fit: "fill", kernel: "lanczos3" }).png().toBuffer());
   }
   if (plan.src === "salle") {
     const file = resolve(SALLE, `${name}.jpg`);
