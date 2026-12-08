@@ -39,10 +39,35 @@ async function grain(seed) {
   for (let i = 0; i < n.length; i += 4) { x = (x * 1103515245 + 12345) & 0x7fffffff; const v = x & 255; n[i] = n[i + 1] = n[i + 2] = v > 127 ? 255 : 0; n[i + 3] = (x >> 8) % 34; }
   return sharp(n, { raw: { width: W, height: H, channels: 4 } }).png().toBuffer();
 }
-/** Une image habillée : un peu adoucie et bruitée (une vraie caméra de sécurité ne pique pas), puis l'incrustation. */
+/**
+ * Le pot en couleur (2026-12-08 : « y a pas assez de couleur pour le pot »). Dans une image en noir et blanc, tout ce
+ * qui est rose est le pot : on pousse ce rose (plus saturé, plus clair, tiré vers le rose de la marque) et on lui
+ * ajoute un halo, comme si le film métallisé accrochait le néon. Le reste de l'image ne bouge pas.
+ */
+export async function potVif(input) {
+  const { data, info } = await sharp(input).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const mask = Buffer.alloc(info.width * info.height);
+  for (let i = 0, m = 0; i < data.length; i += 3, m++) {
+    const r = data[i], g = data[i + 1], bl = data[i + 2];
+    const max = Math.max(r, g, bl), min = Math.min(r, g, bl), c = max - min;
+    if (r !== max || c < 26 || max < 60 || bl <= g) continue;           // pas rose : le rouge domine, le bleu passe le vert
+    const k = Math.min(1, (c - 26) / 50);                                // rose à peine teinté : à peine poussé
+    const lum = Math.min(255, max * 1.28 + 24);
+    data[i] = Math.round(r + (lum - r) * k);
+    data[i + 1] = Math.round(g + (lum * 0.16 - g) * k);                  // vers #ff2e93 : très peu de vert, un bleu moyen
+    data[i + 2] = Math.round(bl + (lum * 0.58 - bl) * k);
+    mask[m] = Math.round(255 * k);
+  }
+  const halo = await sharp(mask, { raw: { width: info.width, height: info.height, channels: 1 } }).blur(26).linear(2.4, 0).toBuffer();
+  const glow = Buffer.alloc(info.width * info.height * 4);
+  for (let m = 0, i = 0; m < halo.length; m++, i += 4) { glow[i] = 255; glow[i + 1] = 46; glow[i + 2] = 147; glow[i + 3] = Math.min(150, halo[m]); }
+  return sharp(data, { raw: { width: info.width, height: info.height, channels: 3 } })
+    .composite([{ input: glow, raw: { width: info.width, height: info.height, channels: 4 }, blend: "screen" }]).png().toBuffer();
+}
+/** Une image habillée : un peu adoucie et bruitée (une vraie caméra de sécurité ne pique pas), le pot en couleur, puis l'incrustation. */
 export async function habille(input, plan, seed = 1) {
-  return sharp(await sharp(input).resize(W, H, { fit: "cover" }).blur(0.6).modulate({ saturation: 0.92 }).toBuffer())
-    .composite([{ input: await grain(seed), blend: "overlay" }, { input: osd(plan) }]);
+  const base = await potVif(await sharp(input).resize(W, H, { fit: "cover" }).blur(0.6).toBuffer());
+  return sharp(base).composite([{ input: await grain(seed), blend: "overlay" }, { input: osd(plan) }]);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
