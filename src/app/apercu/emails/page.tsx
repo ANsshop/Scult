@@ -56,11 +56,13 @@ export default async function Page() {
         <p className="label text-rose">Page de travail · hors site</p>
         <h1 className="display mt-3 text-[clamp(2rem,5vw,3.6rem)] !leading-[0.92]">Gabarit des e-mails.</h1>
         <p className="mt-4 max-w-2xl text-[1rem] leading-relaxed text-doux">Les e-mails que le site envoie tout seul, dans leur nouvelle mise en page. Les données sont un exemple inventé ; rien ne part d&apos;ici.</p>
-        <Preview title="Liste d'attente" when="À l'inscription sur la liste d'attente." mail={waitlistEmail({ when: launch.when, site })} height={760} />
-        <Preview title="Ticket à gratter, avant la sortie" when="Quand un visiteur réclame son gain, boutique fermée." mail={ticketEmail({ line: PRIZES.p20.line, code: "FOOLS20-K7QM2X", open: false, when: launch.when, days: VALID_DAYS, site })} height={980} />
-        <Preview title="Ticket à gratter, boutique ouverte" when="Quand un visiteur réclame son gain, boutique ouverte." mail={ticketEmail({ line: PRIZES.pot.line, code: "POT-K7QM2X", open: true, when: launch.when, days: VALID_DAYS, site })} height={1040} />
-        <Preview title="Commande confirmée" when="Au client, dès que le paiement est reçu." mail={orderEmail("confirmation", order)} height={1000} />
-        <Preview title="Commande expédiée" when="Au client, quand le colis part." mail={orderEmail("shipped", { ...order, order: { ...ORDER, status: "shipped", shipped_at: NOW } })} height={900} />
+        <Preview title="Liste d'attente" when="À l'inscription sur la liste d'attente." mail={waitlistEmail({ when: launch.when, site })} height={1180} />
+        <Preview title="Ticket à gratter, avant la sortie" when="Quand un visiteur réclame son gain, boutique fermée." mail={ticketEmail({ line: PRIZES.p20.line, code: "FOOLS20-K7QM2X", open: false, when: launch.when, days: VALID_DAYS, site })} height={1240} />
+        <Preview title="Ticket à gratter, boutique ouverte" when="Quand un visiteur réclame son gain, boutique ouverte." mail={ticketEmail({ line: PRIZES.pot.line, code: "POT-K7QM2X", open: true, when: launch.when, days: VALID_DAYS, site })} height={1320} />
+        <Preview title="Commande confirmée" when="Au client, dès que le paiement est reçu." mail={orderEmail("confirmation", order)} height={1260} />
+        <Preview title="Commande expédiée" when="Au client, quand le colis part." mail={orderEmail("shipped", { ...order, order: { ...ORDER, status: "shipped", shipped_at: NOW } })} height={1020} />
+        <Preview title="Commande annulée" when="Au client, quand la commande est annulée." mail={orderEmail("cancelled", order)} height={900} />
+        <Preview title="Remboursement" when="Au client, quand un remboursement est enregistré." mail={orderEmail("refunded", { ...order, refundCents: 7913 })} height={760} />
       </Container>
     </main>
   );
