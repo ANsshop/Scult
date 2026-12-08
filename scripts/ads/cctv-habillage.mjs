@@ -23,7 +23,7 @@ export const PLANS = [
 ];
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 /** Le calque de la caméra : textes blancs cernés de noir, comme une incrustation ; le point rouge ; des lignes fines. */
-export function osd({ cam, heure }, rec = true) {
+export function osd({ cam, heure, message }, rec = true) {
   const t = (x, y, s, anchor = "start") => `<text x="${x}" y="${y}" text-anchor="${anchor}" font-family="Menlo, Consolas, monospace" font-size="34" font-weight="700" fill="#fff" stroke="#000" stroke-width="5" paint-order="stroke" letter-spacing="2">${esc(s)}</text>`;
   return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
 <defs><pattern id="l" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1" fill="#000" opacity=".22"/></pattern>
@@ -31,9 +31,10 @@ export function osd({ cam, heure }, rec = true) {
 <rect width="100%" height="100%" fill="url(#l)"/><rect width="100%" height="100%" fill="url(#v)"/>
 ${t(64, 268, cam)}${t(W - 64, 268, heure, "end")}
 ${rec ? `<circle cx="78" cy="305" r="13" fill="#ff2222"/>${t(104, 317, "REC")}` : ""}
+${message ? `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="64" font-weight="700" fill="#fff" stroke="#000" stroke-width="7" paint-order="stroke" letter-spacing="6">${esc(message)}</text>` : ""}
 </svg>`);
 }
-async function grain(seed) {
+export async function grain(seed) {
   const n = Buffer.alloc(W * H * 4);
   let x = seed * 9301 + 49297;
   for (let i = 0; i < n.length; i += 4) { x = (x * 1103515245 + 12345) & 0x7fffffff; const v = x & 255; n[i] = n[i + 1] = n[i + 2] = v > 127 ? 255 : 0; n[i + 3] = (x >> 8) % 34; }
