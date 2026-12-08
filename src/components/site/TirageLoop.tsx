@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 
 /**
- * La boucle vidéo de la section « Les clés de la salle. » (2026-12-08 : « on peut faire une vidéo pour le site, dans
- * la section jeu concours ? »). Elle se pose par-dessus l'image de la section, au même cadrage (4:5, recadrée pareil),
- * et sa première image est cette image : le film prend sa place sans saut. Fabriquée par scripts/tirage-boucle.mjs.
+ * La vidéo de la section « Les clés de la salle. » (2026-12-08 : « on peut faire une vidéo pour le site, dans la
+ * section jeu concours ? »), jouée sur l'écran d'une maquette de téléphone (PhoneMockup, dans GymDraw.tsx). Elle se
+ * pose par-dessus l'image de l'écran au repos, au même cadrage, et sa première image est cette image : le film prend
+ * sa place sans saut. Fabriquée par scripts/tirage-boucle.mjs.
  *
  * Le film n'est chargé qu'à l'approche de la section, ne tourne que lorsqu'elle est à l'écran, et jamais si le
  * visiteur a demandé moins de mouvement : dans ce cas, comme sans JavaScript, l'image reste seule. Décor pur :

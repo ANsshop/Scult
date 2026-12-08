@@ -6,6 +6,7 @@ import { GYM_DRAW, gymDrawEnd } from "@/lib/content/tirage";
 import { getGymDrawStats } from "@/lib/store/tirage";
 import type { Launch } from "@/lib/launch";
 import { Countdown } from "./Countdown";
+import { PhoneMockup } from "./PhoneMockup";
 import { TirageLoop } from "./TirageLoop";
 import { lp, money, t, tr } from "@/lib/i18n/server";
 
@@ -63,8 +64,8 @@ export async function GymDraw({ launch, className = "" }: { launch: Launch; clas
 }
 
 /**
- * Le tirage au sort sur l'accueil (demandé le 2026-12-04) : l'image de la scène du tirage d'un côté, qu'une boucle
- * vidéo vient animer (TirageLoop) (le pot et les
+ * Le tirage au sort sur l'accueil (demandé le 2026-12-04) : d'un côté un téléphone où joue la vidéo du tirage
+ * (PhoneMockup, TirageLoop ; au repos, l'image de la scène du tirage) (le pot et les
  * clés de la salle sur un banc, le bouffon assis derrière, dans une pièce blanche), l'encart du jeu de l'autre.
  * La section est blanche comme l'image (« toute la section doit être blanche ») ; l'encart du jeu, lui, reste noir.
  * Disparaît avec le jeu.
@@ -78,13 +79,17 @@ export async function GymDrawSection({ launch }: { launch: Launch }) {
       {/* L'image va d'un bord à l'autre de sa moitié, sans marge ni arrondi (demandé le 2026-12-04). C'est la scène
           3D du tirage, photographiée et finie en photo, dans une pièce blanche (`tirage-scene-blanc`, voir
           scripts/bouffon-images.mjs ; la version sombre, `tirage-scene`, est sur /apercu/bouffon-3d). */}
-      {/* Par-dessus l'image, la boucle vidéo (2026-12-08) : même cadrage, première image identique — voir TirageLoop. */}
-      <div className="relative">
-      <picture className="relative block h-full min-h-[30rem] md:min-h-0">
-        <source type="image/avif" srcSet={imageSrcSet("tirage-scene-blanc", "avif")} sizes="(min-width: 768px) 50vw, 100vw" />
-        <img src={imageUrl("tirage-scene-blanc", 1200)} srcSet={imageSrcSet("tirage-scene-blanc", "webp")} sizes="(min-width: 768px) 50vw, 100vw" width={imageSize("tirage-scene-blanc").width} height={imageSize("tirage-scene-blanc").height} loading="lazy" alt={c.alt} className="block h-full w-full object-cover md:absolute md:inset-0" />
-      </picture>
-      <TirageLoop src="/tirage/fools-tirage-hyper.mp4" />
+      {/* La vidéo du tirage joue dans une maquette de téléphone (2026-12-08 : plein cadre, « elle est très mal adaptée,
+          mets-la sur un mockup iPhone »). Écran au repos : l'image du banc, qui est aussi la première image du film. */}
+      <div className="relative flex items-center justify-center overflow-hidden px-6 pb-4 pt-14 md:py-16">
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_52%,rgb(255_46_147/0.2),transparent_58%)]" />
+        <PhoneMockup className="w-[min(68vw,18rem)] md:w-[clamp(14.5rem,22vw,20rem)]">
+          <picture className="absolute inset-0 block">
+            <source type="image/avif" srcSet={imageSrcSet("tirage-scene-blanc", "avif")} sizes="(min-width: 768px) 24vw, 70vw" />
+          <img src={imageUrl("tirage-scene-blanc", 1200)} srcSet={imageSrcSet("tirage-scene-blanc", "webp")} sizes="(min-width: 768px) 24vw, 70vw" width={imageSize("tirage-scene-blanc").width} height={imageSize("tirage-scene-blanc").height} loading="lazy" alt={c.alt} className="block h-full w-full object-cover object-[44%_50%]" />
+          </picture>
+          <TirageLoop src="/tirage/fools-tirage-telephone.mp4" />
+        </PhoneMockup>
       </div>
       <div className="px-5 py-14 md:px-12 md:py-20 lg:px-16">
         <div className="max-w-[36rem]">

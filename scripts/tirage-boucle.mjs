@@ -3,13 +3,14 @@
 // une vidéo comme celle que tu m'as faite pour TikTok, en mode hypermotion »). Celle-ci reprend donc la manière de
 // l'edit phonk (scripts/ads/phonk-edit.mjs) : coupes sèches à chaque temps ou demi-temps, coups de zoom, flashs,
 // tremblement, grain, un mot par temps — sur le thème du tirage : le casier 001, les clés, le bouffon, le pot.
-// 16 temps à 130 par minute (7,4 s), en boucle, muette, 4:5 comme l'image qu'elle recouvre
-// (src/components/site/GymDraw.tsx, TirageLoop.tsx). La première image est l'image de la section (le banc) : le film
-// prend sa place sans saut. Sur ordinateur le cadre est plus étroit (2:3) : les mots tiennent dans les 80 % du milieu.
+// 16 temps à 130 par minute (7,4 s), en boucle, muette. D'abord posée plein cadre sur la moitié gauche de la section,
+// en 4:5 : « elle est très mal adaptée, mets-la sur un mockup iPhone, ça passerait mieux ». Elle est donc au format
+// d'un écran de téléphone (9:19,5) et joue dans une maquette de téléphone (components/site/PhoneMockup.tsx,
+// TirageLoop.tsx, GymDraw.tsx). Sa première image est celle de l'écran au repos (le banc).
 // Rien n'est généré : gros plans du pot 3D, casiers de la scène 3D (38 premières images), photos validées du bouffon.
 // Les mots sont ceux de HERO_TIRAGE (lib/content/site.ts).
 //
-//   node scripts/tirage-boucle.mjs <images du pot> <images des casiers (…/reprise)>  → public/tirage/fools-tirage-hyper.mp4
+//   node scripts/tirage-boucle.mjs <images du pot> <images des casiers (…/reprise)>  → public/tirage/fools-tirage-telephone.mp4
 //   IMAGES=1,30,… : seulement ces images, en JPEG, pour juger.
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -23,7 +24,7 @@ const ROOT = resolve(fileURLToPath(import.meta.url), "../..");
 const POT = resolve(process.argv[2]), CASIERS = resolve(process.argv[3]);
 const OUT = resolve(ROOT, "public/tirage");
 const BLENDER = process.env.BLENDER || "/Applications/Blender.app/Contents/MacOS/Blender";
-const W = 864, H = 1080, FPS = 30;
+const W = 720, H = 1560, FPS = 30;   // l'écran d'un téléphone (9:19,5) : la vidéo joue dans une maquette de téléphone
 const BPM = Number(process.env.BPM ?? 130);
 const fb = (beat) => Math.round(((beat * 60) / BPM) * FPS);
 const url = (p) => pathToFileURL(resolve(ROOT, p)).href;
@@ -41,7 +42,7 @@ const BOUCHE = resolve(tmpdir(), "fools-tirage-bouche.png");
 const cles = photo(C, 0.7, 0.3, 0.52, 1), entier = photo(C, 0.5, 0.47, 1, 1), masque = photo(C, 0.5, 0.27, 0.46, 1);
 const CLIPS = [
   // 1re mesure : le banc (l'image de la section), le casier, les clés
-  { at: 0, len: 1, img: photo(BANC, 0.5, 0.5, 1), fx: { punch: 0.12 } },
+  { at: 0, len: 1, img: photo(BANC, 0.44, 0.5, 1), fx: { punch: 0.12 } },
   { at: 1, len: 0.5, img: casier(4), fx: { punch: 0.14, flash: "blanc", shake: 12 } },
   { at: 1.5, len: 0.5, img: cles, fx: { punch: 0.1, split: true } },
   { at: 2, len: 1, img: casier(8, 2), fx: { punch: 0.16, flash: "rose", shake: 12 }, text: "unan" },
@@ -57,7 +58,7 @@ const CLIPS = [
   { at: 8, len: 1, img: photo(A, 0.5, 0.5, 0.99, 1), fx: { punch: 0.16, flash: "blanc", shake: 16 }, text: "chaque" },
   { at: 9, len: 0.5, img: casier(20, 2), fx: { punch: 0.14, flash: "rose", shake: 14 }, text: "participation" },
   { at: 9.5, len: 0.5, img: cles, fx: { punch: 0.08, split: true }, text: "participation" },
-  { at: 10, len: 0.5, img: photo(BANC, 0.42, 0.72, 0.62), fx: { punch: 0.14, flash: "blanc" } },
+  { at: 10, len: 0.5, img: photo(BANC, 0.42, 0.72, 0.4), fx: { punch: 0.14, flash: "blanc" } },
   { at: 10.5, len: 0.5, img: masque, fx: { punch: 0.1, neg: true } },
   { at: 11, len: 1, img: pot(112, 4, 176), fx: { punch: 0.06, split: true } },
   // 4e mesure : le pot de face, le rappel — puis la boucle repart sur le banc
@@ -78,15 +79,15 @@ html,body{background:transparent;overflow:hidden}
 .rose{color:#ff2e93}
 .pill{display:inline-block;font-family:Mono;font-weight:700;letter-spacing:.12em;text-transform:uppercase;background:#ff2e93;color:#070707;border-radius:999px;padding:.5em 1.1em}
 `;
-// Un mot tient dans 640 px : c'est ce qui reste visible quand le cadre est rogné en 2:3 sur ordinateur.
-const size = (txt, max) => Math.min(max, Math.round(640 / (txt.length * 0.47)));
-const mot = (txt, rose, top = 400) => `<div class="bloc choc" style="top:${top}px"><h1 class="affiche${rose ? " rose" : ""}" style="font-size:${size(txt, 330)}px">${txt}</h1></div>`;
+// Un mot tient dans 600 px, sur les 720 de l'écran.
+const size = (txt, max) => Math.min(max, Math.round(600 / (txt.length * 0.47)));
+const mot = (txt, rose, top = 620) => `<div class="bloc choc" style="top:${top}px"><h1 class="affiche${rose ? " rose" : ""}" style="font-size:${size(txt, 300)}px">${txt}</h1></div>`;
 const TEXTES = {
   unan: mot("1 an"), desalle: mot("de salle"), offert: mot("offert.", true),
-  chaque: `<div class="bloc choc" style="top:380px"><h1 class="affiche" style="font-size:${size("pot acheté", 330)}px">Chaque<br>pot acheté</h1></div>`,
-  participation: `<div class="bloc choc" style="top:380px"><h1 class="affiche rose" style="font-size:${size("participation.", 330)}px">= 1<br>participation.</h1></div>`,
-  fin: `<div class="bloc choc" style="top:898px"><h1 class="affiche" style="font-size:78px">1 an de salle <span class="rose">offert.</span></h1></div>
-    <div class="bloc" style="top:990px"><p class="pill" style="font-size:22px">Chaque pot acheté = 1 participation.</p></div>`,
+  chaque: `<div class="bloc choc" style="top:590px"><h1 class="affiche" style="font-size:${size("pot acheté", 300)}px">Chaque<br>pot acheté</h1></div>`,
+  participation: `<div class="bloc choc" style="top:590px"><h1 class="affiche rose" style="font-size:${size("participation.", 300)}px">= 1<br>participation.</h1></div>`,
+  fin: `<div class="bloc choc" style="top:1166px"><h1 class="affiche" style="font-size:104px">1 an de salle<br><span class="rose">offert.</span></h1></div>
+    <div class="bloc" style="top:1386px"><p class="pill" style="font-size:18px">Chaque pot acheté = 1 participation.</p></div>`,
 };
 const browser = await chromium.launch({ channel: "chrome" });
 const page = await (await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1 })).newPage();
@@ -103,32 +104,34 @@ for (const [id, html] of Object.entries(TEXTES)) {
 await browser.close();
 
 // ---------------------------------------------------------------- les images
-// Le pot (1080 × 1920) : on garde le 4:5 du milieu, puis le noir redescendu comme dans les autres vidéos.
+// Le pot (1080 × 1920) : recadré à l'écran du téléphone, puis le noir redescendu comme dans les autres vidéos.
 const NOIR = Number(process.env.NOIR ?? 0.1), GAMMA = Number(process.env.GAMMA ?? 1.4);
 const GAIN = Float64Array.from({ length: 256 }, (_, i) => (i ? (255 * Math.pow(Math.max(0, (i / 255 - NOIR) / (1 - NOIR)), GAMMA)) / i : 0));
 async function potFrame(n) {
   const file = resolve(POT, `f${String(n).padStart(4, "0")}.png`);
   if (!existsSync(file)) throw new Error(`image manquante : ${file}`);
-  const data = await sharp(file).extract({ left: 0, top: 285, width: 1080, height: 1350 }).resize(W, H, { fit: "fill" }).removeAlpha().raw().toBuffer();
+  const data = await sharp(file).resize(W, H, { fit: "cover" }).removeAlpha().raw().toBuffer();
   for (let i = 0; i < data.length; i += 3) {
     const k = GAIN[Math.max(data[i], data[i + 1], data[i + 2])];
     data[i] = data[i] * k; data[i + 1] = data[i + 1] * k; data[i + 2] = data[i + 2] * k;
   }
   return data;
 }
-/** Les casiers (900 × 1600) : la plaque « 001 » et la clé, en 4:5, durcis. Pas au-delà de la 38e image (salle 3D refusée). */
+/** Les casiers (900 × 1600) : la plaque « 001 » et la clé, recadrés à l'écran, durcis. Pas au-delà de la 38e image (salle 3D refusée). */
 async function casierFrame(n) {
   const file = resolve(CASIERS, `f${String(Math.max(1, Math.min(38, n))).padStart(4, "0")}.jpg`);
   if (!existsSync(file)) throw new Error(`image manquante : ${file}`);
-  return sharp(file).extract({ left: 0, top: 205, width: 900, height: 1125 }).resize(W, H, { fit: "fill", kernel: "lanczos3" }).linear(1.3, -42).removeAlpha().raw().toBuffer();
+  return sharp(file).resize(W, H, { fit: "cover", kernel: "lanczos3" }).linear(1.3, -42).removeAlpha().raw().toBuffer();
 }
 await sharp({ create: { width: W, height: H, channels: 3, background: "#050505" } })
-  .composite([{ input: await sharp(resolve(ROOT, "public/brand/bouche/fools-bouche-chrome.png")).resize({ width: 700 }).toBuffer() }]).png().toFile(BOUCHE);
+  .composite([{ input: await sharp(resolve(ROOT, "public/brand/bouche/fools-bouche-chrome.png")).resize({ width: 600 }).toBuffer() }]).png().toFile(BOUCHE);
 const metas = new Map();
 async function photoFrame({ file, cx, cy, w, dur }, push) {
   if (!metas.has(file)) metas.set(file, await sharp(file).metadata());
   const m = metas.get(file);
-  const cw = Math.min(m.width, Math.round((m.width * w) / push)), ch = Math.min(m.height, Math.round((cw * H) / W));
+  // Le cadre garde les proportions de l'écran : s'il dépasse la photo en hauteur, c'est sa largeur qu'on réduit.
+  let cw = Math.min(m.width, Math.round((m.width * w) / push)), ch = Math.round((cw * H) / W);
+  if (ch > m.height) { ch = m.height; cw = Math.round((ch * W) / H); }
   const left = Math.max(0, Math.min(m.width - cw, Math.round(m.width * cx - cw / 2))), top = Math.max(0, Math.min(m.height - ch, Math.round(m.height * cy - ch / 2)));
   const img = sharp(file).extract({ left, top, width: cw, height: ch }).resize(W, H, { fit: "fill", kernel: "lanczos3" });
   return (dur ? img.linear(1.22, -22) : img).removeAlpha().raw().toBuffer();
@@ -199,7 +202,7 @@ if (ONLY) { console.log(work); process.exit(0); }
 
 // ---------------------------------------------------------------- le film, par Blender
 mkdirSync(OUT, { recursive: true });
-const mp4 = resolve(OUT, "fools-tirage-hyper.mp4");
+const mp4 = resolve(OUT, "fools-tirage-telephone.mp4");
 const script = resolve(tmpdir(), "fools-tirage-boucle-montage.py");
 writeFileSync(script, `
 import bpy, os
