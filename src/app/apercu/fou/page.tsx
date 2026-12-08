@@ -6,9 +6,9 @@ export const metadata: Metadata = { title: "La tête du fou", robots: { index: f
 /**
  * Page de travail, hors du site (aucun lien n'y mène, hors index) : la nouvelle tête du bouffon (2026-12-08, « il faut
  * qu'on revoie la tête du fou », d'après son image de référence : le visage craquelé à la fissure de liquide rose),
- * à valider avant de la mettre sur le site. Chaque image du site où il apparaît est montrée avant et après.
+ * validée (« parfait ») puis mise en place le même jour. Chaque image du site où il apparaît est montrée avant et après.
  * Seule la tête change : le corps, les mains, le pot et le décor sont ceux de l'image d'origine.
- * Les images sont fabriquées par scripts/fou-tete-apercu.mjs. Rien ici n'est branché sur le site.
+ * Les images de cette page sont fabriquées par scripts/fou-tete-apercu.mjs (à lancer avant de remplacer les sources).
  */
 const IMAGES = [
   { id: "hero-dark-desktop", label: "Accueil, première affiche · ordinateur", large: true },
@@ -39,7 +39,7 @@ export default function Page() {
         <p className="label text-rose">Page de travail · hors site</p>
         <h1 className="display mt-3 text-[clamp(2rem,5vw,3.6rem)] !leading-[0.92]">La tête du fou.</h1>
         <p className="mt-4 max-w-2xl text-[1rem] leading-relaxed text-doux">
-          La nouvelle tête, d&apos;après l&apos;image de référence. Seule la tête change : le corps, les mains, le pot et le décor restent ceux des images actuelles. Rien n&apos;est encore en place sur le site.
+          La nouvelle tête, d&apos;après l&apos;image de référence. Seule la tête change : le corps, les mains, le pot et le décor restent ceux des images d&apos;avant. Validée le 8 décembre 2026 : elle est en place sur le site, dans les e-mails et dans la vidéo de la section du tirage.
         </p>
 
         <section className="mt-12">
@@ -54,7 +54,7 @@ export default function Page() {
             <h2 className="display text-[clamp(1.4rem,3vw,2rem)] !leading-[0.95]">{image.label}</h2>
             <div className={`mt-5 grid gap-6 ${image.large ? "" : "sm:grid-cols-2 lg:max-w-4xl"}`}>
               <Vue src={`/apercu/fou/apres/${image.id}.jpg`} alt={`${image.label} : avec la nouvelle tête`} label="Après" />
-              <Vue src={`/apercu/fou/avant/${image.id}.jpg`} alt={`${image.label} : l'image actuelle`} label="Avant (en ligne aujourd'hui)" />
+              <Vue src={`/apercu/fou/avant/${image.id}.jpg`} alt={`${image.label} : l'image actuelle`} label="Avant" />
             </div>
           </section>
         ))}

@@ -15,7 +15,9 @@ Méthode (aucune autre partie de l'image n'est touchée) :
 `node scripts/fou-tete-apercu.mjs docs/3d/mascotte/tete/finales docs/3d/mascotte/tete/zones.json` fabrique les images
 de la page de travail `/apercu/fou` (avant / après, fiche de la tête).
 
-**En attente de validation** : les images du site (`docs/refonte-bouffon/sources/`) ne sont pas remplacées. Pour les
-mettre en place : copier `finales/*.jpg` dans `docs/refonte-bouffon/sources/`, puis `npm run images:bouffon`,
-`node scripts/emails-images.mjs <images du pot>` et `node scripts/tirage-boucle.mjs <pot> <casiers>` (la vidéo de la
-section du tirage part de ces photos).
+**Validée le 2026-12-08 (« parfait ») et mise en place** : `finales/*.jpg` copiées dans `docs/refonte-bouffon/sources/`,
+puis `npm run images:bouffon` (images du site, image de partage), `node scripts/emails-images.mjs <images du pot>`
+(bannières des e-mails) et `node scripts/tirage-boucle.mjs <pot> <casiers>` (vidéo de la section du tirage).
+
+Gardent encore l'ancienne tête : le dessin de l'étiquette du pot (modèle 3D), `bouffon-face` (page 404),
+`bouffon-applaudit` (confirmation de commande), les créas de `/apercu/ads` et les vidéos TikTok de `public/ads/`.

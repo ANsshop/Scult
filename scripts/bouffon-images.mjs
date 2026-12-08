@@ -35,6 +35,10 @@ const IMAGES = {
   // (hf_20261204_013221_44ac37e0-… et hf_20261204_013220_a61fa35a-…), sont dans l'historique.
   // Téléphone, refait le 2026-12-05 (« sur mobile la première image du hero n'est pas une scène 3D ») : même effet
   // que la slide du tirage — contre-plongée au grand-angle, le pot gros au premier plan, le bouffon net derrière.
+  // La tête du bouffon refaite le 2026-12-08 (« il faut qu'on revoie la tête du fou », d'après son image de référence :
+  // le visage craquelé à la fissure de liquide rose) dans toutes les photos ci-dessous où il apparaît. Seule la tête a
+  // changé, par édition masquée : méthode, zones et sources dans docs/3d/mascotte/tete/. Les images d'avant sont dans
+  // l'historique git (et sur la page de travail /apercu/fou).
   "hero-dark-desktop": { local: "docs/refonte-bouffon/sources/hero-dark-desktop.jpg", widths: [960, 1440, 1920, 2688] },
   "hero-dark-mobile": { local: "docs/refonte-bouffon/sources/hero-dark-mobile.jpg", widths: [480, 780, 1170] },
   // Le tirage au sort « 1 an de salle ». Bannière du hero refaite le 2026-12-04 (« il faut faire pareil pour la
@@ -186,7 +190,8 @@ for (const [name, { local: path, canvas: [W, H], height, centre = false, widths 
 }
 
 // Image de partage (Open Graph / Twitter) : le hero dark, recadré en 1200 × 630.
-const og = await sharp(join(SRC, "hero-dark-desktop.png")).resize(1200, 630, { fit: "cover", position: "right" }).jpeg({ quality: 82, mozjpeg: true }).toBuffer();
+// (la source est le fichier versionné, pas la copie téléchargée d'une ancienne affiche)
+const og = await sharp(IMAGES["hero-dark-desktop"].local).resize(1200, 630, { fit: "cover", position: "right" }).jpeg({ quality: 82, mozjpeg: true }).toBuffer();
 writeFileSync("src/app/opengraph-image.jpg", og);
 writeFileSync("src/app/twitter-image.jpg", og);
 
