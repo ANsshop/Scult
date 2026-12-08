@@ -137,7 +137,7 @@ if hasattr(img, "media_type"):
 img.file_format = "FFMPEG"
 ff = scene.render.ffmpeg
 ff.format, ff.codec = "MPEG4", "H264"
-ff.constant_rate_factor, ff.ffmpeg_preset, ff.gopsize = "HIGH", "GOOD", ${FPS}
+ff.constant_rate_factor, ff.ffmpeg_preset, ff.gopsize = "MEDIUM", "GOOD", ${FPS}
 ff.audio_codec = "NONE"
 scene.render.use_sequencer = True
 scene.render.filepath = ${JSON.stringify(mp4)}
