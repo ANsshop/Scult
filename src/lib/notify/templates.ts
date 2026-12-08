@@ -16,22 +16,50 @@ const ROSE = "#ff2e93", NOIR = "#070707", DOUX = "#52514e", LIGNE = "#e6e4de";
 export const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const first = (name: string) => name.trim().split(/\s+/)[0] || "";
 
-/** Le gabarit de tous les e-mails. `footer` : le pied, quand ce n'est pas celui des e-mails de commande (campagnes : la désinscription). */
-export function layout(site: string, preheader: string, title: string, body: string, footer?: string): string {
+/** Le bandeau d'image sous l'en-tête : le bouffon qui tend le pot, ou le pot en gros plan. Fabriqués par scripts/emails-images.mjs. */
+export type Hero = "bouffon" | "pot";
+const HERO_ALT: Record<Hero, string> = {
+  bouffon: "Le bouffon au masque blanc tend le pot FOOLS Pre-Workout vers l'objectif, dans un sous-sol sombre",
+  pot: "Le pot FOOLS Pre-Workout, noir et rose, en gros plan",
+};
+const CLAIR = "#f2f0ea", GRIS = "#a8a59d";
+/** Les titres : la police « affiche » du site. Apple Mail la charge ; Gmail et Outlook prennent la suivante de la liste. */
+const TITRE = "'Barlow Condensed','Arial Narrow','Helvetica Neue',Arial,sans-serif";
+
+/**
+ * Le gabarit de tous les e-mails, aux couleurs du site (2026-12-08 : « il faut qu'on travaille le pattern de mail » ;
+ * avant, une carte blanche avec « FOOLS » écrit en haut) : un bloc noir — le logo, un bandeau d'image, le titre en
+ * capitales italiques, un filet rose — puis le texte sur blanc, pour qu'il reste lisible partout, et un pied noir
+ * avec la bouche du logo. Tableaux et styles en ligne, images servies par le site (`${site}/emails/…`).
+ * `footer` : le pied, quand ce n'est pas celui des e-mails de commande (campagnes : la désinscription).
+ * `hero` : le bandeau d'image ; aucun sur les e-mails de commande, qui vont droit au fait.
+ */
+export function layout(site: string, preheader: string, title: string, body: string, footer?: string, hero?: Hero | null): string {
+  const host = site.replace(/^https?:\/\//, "");
+  // Les pieds sont écrits ailleurs avec des liens noirs (fond clair d'avant) : sur le pied noir, ils passent en clair.
+  const foot = (footer ?? `Une question ? Répondez à cet e-mail, ou écrivez à <a href="mailto:contact@foolslabs.com" style="color:${NOIR};">contact@foolslabs.com</a>.<br>
+FOOLS · <a href="${site}" style="color:${NOIR};">${host}</a>`).replaceAll(`color:${NOIR}`, `color:${CLAIR}`);
   return `<!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${esc(title)}</title></head>
-<body style="margin:0;padding:0;background:#f4f3f0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:${NOIR};">
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>${esc(title)}</title>
+<style>@font-face{font-family:'Barlow Condensed';font-style:italic;font-weight:800;src:url(${site}/emails/barlow-condensed-800-italic.woff2) format('woff2');}</style></head>
+<body style="margin:0;padding:0;background:${NOIR};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:${NOIR};">
 <span style="display:none;max-height:0;overflow:hidden;opacity:0;">${esc(preheader)}</span>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f3f0;"><tr><td align="center" style="padding:24px 12px;">
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#ffffff;border-radius:16px;overflow:hidden;">
-<tr><td style="background:${NOIR};padding:22px 32px;border-bottom:6px solid ${ROSE};"><a href="${site}" style="color:#f2f0ea;text-decoration:none;font-size:22px;font-weight:900;letter-spacing:0.14em;">FOOLS</a></td></tr>
-<tr><td style="padding:32px;">
-<h1 style="margin:0 0 16px;font-size:26px;line-height:1.15;font-weight:800;">${title}</h1>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${NOIR}" style="background:${NOIR};"><tr><td align="center" style="padding:24px 12px;">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:${NOIR};border:1px solid #262626;border-radius:18px;overflow:hidden;">
+<tr><td bgcolor="${NOIR}" style="padding:22px 28px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+<td align="left"><a href="${site}" style="text-decoration:none;"><img src="${site}/emails/fools-logo.png" width="132" height="28" alt="FOOLS" style="display:block;border:0;color:${CLAIR};font-size:22px;font-weight:900;letter-spacing:0.14em;"></a></td>
+<td align="right" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;"><a href="${site}" style="color:${ROSE};text-decoration:none;">${host}</a></td>
+</tr></table></td></tr>
+${hero ? `<tr><td style="font-size:0;line-height:0;"><a href="${site}"><img src="${site}/emails/hero-${hero}.jpg" width="600" alt="${esc(HERO_ALT[hero])}" style="display:block;width:100%;max-width:600px;height:auto;border:0;"></a></td></tr>` : ""}
+<tr><td bgcolor="${NOIR}" style="padding:${hero ? 26 : 6}px 28px 24px;border-bottom:6px solid ${ROSE};">
+<h1 style="margin:0;font-family:${TITRE};font-style:italic;font-weight:800;font-size:44px;line-height:0.95;letter-spacing:-0.01em;text-transform:uppercase;color:${CLAIR};">${title}</h1>
+</td></tr>
+<tr><td bgcolor="#ffffff" style="background:#ffffff;padding:30px 28px 14px;">
 ${body}
 </td></tr>
-<tr><td style="padding:20px 32px 28px;border-top:1px solid ${LIGNE};font-size:12px;line-height:1.6;color:${DOUX};">
-${footer ?? `Une question ? Répondez à cet e-mail, ou écrivez à <a href="mailto:contact@foolslabs.com" style="color:${NOIR};">contact@foolslabs.com</a>.<br>
-FOOLS · <a href="${site}" style="color:${NOIR};">${site.replace(/^https?:\/\//, "")}</a>`}
+<tr><td bgcolor="${NOIR}" align="center" style="padding:26px 28px 30px;font-size:12px;line-height:1.7;color:${GRIS};">
+<img src="${site}/emails/fools-bouche.png" width="120" alt="" style="display:block;margin:0 auto 16px;border:0;">
+${foot}
 </td></tr>
 </table></td></tr></table></body></html>`;
 }
@@ -125,7 +153,7 @@ export function waitlistEmail(data: { when: string; site: string }): Mail {
   const { when, site } = data;
   const html = layout(site, `On t'écrit une fois, le jour de la sortie (${when}).`, "C'est noté.", [
     p(`On t'écrit une fois, le jour de la sortie (${esc(when)}). Rien d'autre d'ici là.`),
-  ].join("\n"), stopFooter(site));
+  ].join("\n"), stopFooter(site), "bouffon");
   return { subject: "FOOLS : tu es sur la liste", html, text: `C'est noté.\n\nOn t'écrit une fois, le jour de la sortie (${when}). Rien d'autre d'ici là.\n\n${STOP}\n— FOOLS · ${site}` };
 }
 
@@ -142,7 +170,7 @@ export function ticketEmail(data: { line: string; code: string; open: boolean; w
     p(esc(validity)),
     p("Il se saisit au moment de payer, dans « Code promo ». Il se cumule avec le prix du pack."),
     open ? button(`${site}/produits/pre-workout`, "Utiliser mon code") : "",
-  ].join("\n"), stopFooter(site));
+  ].join("\n"), stopFooter(site), "pot");
   return { subject: "FOOLS : ton code du ticket à gratter", html, text: `Tu as gagné : ${line}.\n\nTon code : ${code}\n${validity}\n\nIl se saisit au moment de payer, dans « Code promo ». Il se cumule avec le prix du pack.\n\n${site}\n\n${STOP}\n— FOOLS` };
 }
 

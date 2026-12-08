@@ -50,7 +50,7 @@ export function campaignEmail(raw: CampaignContent, site: string, unsubscribeUrl
   const parts = paragraphs(c.body);
   const footer = `${REASON[c.audience]}<br><a href="${unsubscribeUrl}" style="color:#070707;">Ne plus recevoir d'e-mails de FOOLS</a><br>FOOLS · <a href="${site}" style="color:#070707;">${site.replace(/^https?:\/\//, "")}</a>`;
   const html = layout(site, c.preheader || parts[0]?.replace(/\*\*/g, "").slice(0, 140) || c.title, esc(c.title),
-    parts.map((t) => p(bold(esc(t)).replace(/\n/g, "<br>"))).join("\n") + (link && c.cta_label ? "\n" + button(link, esc(c.cta_label)) : ""), footer);
+    parts.map((t) => p(bold(esc(t)).replace(/\n/g, "<br>"))).join("\n") + (link && c.cta_label ? "\n" + button(link, esc(c.cta_label)) : ""), footer, "bouffon");
   const text = [c.title, "", ...parts.flatMap((t) => [t.replace(/\*\*/g, ""), ""]), link && c.cta_label ? `${c.cta_label} : ${link}\n` : null,
     "—", REASON[c.audience], `Ne plus recevoir d'e-mails de FOOLS : ${unsubscribeUrl}`, `FOOLS · ${site}`].filter((l) => l !== null).join("\n");
   return { subject: c.subject, html, text };
