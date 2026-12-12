@@ -1,0 +1,12 @@
+# Bloc Caddy du site FOOLS, à ajouter au Caddyfile du serveur puis `systemctl reload caddy`.
+# DNS, chez le registrar de foolslabs.com : deux enregistrements A, `@` et `www`, vers l'adresse du serveur.
+# Caddy obtient le certificat tout seul dès que le DNS pointe ici.
+foolslabs.com {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:3010
+}
+
+# www → domaine nu : une seule adresse dans les moteurs.
+www.foolslabs.com {
+	redir https://foolslabs.com{uri} permanent
+}

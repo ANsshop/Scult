@@ -1,0 +1,24 @@
+# Service systemd du site FOOLS sur le VPS (AlexHost, le même serveur que Limitless et Peptide Partners).
+# Mêmes conventions que les autres sites du serveur : code dans /srv/apps/fools, fichiers au compte `deploy`,
+# Caddy devant (deploy/Caddyfile.fools). À copier dans /etc/systemd/system/fools.service, puis :
+#   systemctl daemon-reload && systemctl enable --now fools
+#
+# Installé le 2026-12-04 : port 3010 (3000 à 3005 étaient pris), en écoute sur 127.0.0.1 seulement — Caddy devant.
+# Mise à jour : en `deploy`, `git pull --ff-only origin main`, `npm ci`, `npm run build`, puis `systemctl restart fools`.
+# Sauvegarder `.next` avant chaque build (`/srv/apps/.fools-next-backup-<date>-<commit>`), comme pour Limitless.
+[Unit]
+Description=FOOLS — site (Next.js)
+After=network.target
+
+[Service]
+Type=simple
+User=deploy
+WorkingDirectory=/srv/apps/fools
+# Les variables du site : /srv/apps/fools/.env.production, lues par Next au build et au démarrage (voir deploy/env.exemple).
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/npx next start -p 3010 -H 127.0.0.1
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

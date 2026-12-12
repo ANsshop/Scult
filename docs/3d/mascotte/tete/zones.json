@@ -1,0 +1,65 @@
+{
+ "hero-dark-desktop": {
+  "cx": 0.64,
+  "cy": 0.2,
+  "side": 900,
+  "left": 1270,
+  "top": 0
+ },
+ "hero-tirage-desktop": {
+  "cx": 0.69,
+  "cy": 0.27,
+  "side": 900,
+  "left": 1405,
+  "top": 0
+ },
+ "hero-tirage-blanc-desktop": {
+  "cx": 0.69,
+  "cy": 0.26,
+  "side": 900,
+  "left": 1405,
+  "top": 0
+ },
+ "hero-dark-mobile": {
+  "cx": 0.5,
+  "cy": 0.29,
+  "side": 800,
+  "left": 360,
+  "top": 380
+ },
+ "hero-tirage-mobile": {
+  "cx": 0.49,
+  "cy": 0.3,
+  "side": 800,
+  "left": 286,
+  "top": 406
+ },
+ "hero-tirage-blanc-mobile": {
+  "cx": 0.485,
+  "cy": 0.3,
+  "side": 800,
+  "left": 279,
+  "top": 406
+ },
+ "pot-avant-serre-net": {
+  "cx": 0.72,
+  "cy": 0.3,
+  "side": 800,
+  "left": 890,
+  "top": 272
+ },
+ "tirage-scene": {
+  "cx": 0.49,
+  "cy": 0.215,
+  "side": 700,
+  "left": 528,
+  "top": 132
+ },
+ "tirage-scene-blanc": {
+  "cx": 0.51,
+  "cy": 0.22,
+  "side": 700,
+  "left": 564,
+  "top": 143
+ }
+}

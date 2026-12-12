@@ -1,5 +1,5 @@
 /**
- * Le bénéfice de CRI qu'on écrit sur le site, rattaché à un actif et à sa
+ * Le bénéfice de FOOLS qu'on écrit sur le site, rattaché à un actif et à sa
  * dose, avec sa source en petit ; jamais comme « ce qu'on a le droit de dire ».
  * Avec la formule du 2026-11-14 (marché USA), il n'en reste qu'un : la
  * créatine. Le potassium et les vitamines B5 et B6 ne sont plus dans la
@@ -18,15 +18,9 @@ export type Claim = {
   url: string;
 };
 
-export const CLAIMS: Claim[] = [
-  {
-    id: "creatine",
-    slug: "cri",
-    ingredient: "Créatine · 3 g par dose",
-    claim:
-      "La créatine améliore les capacités physiques en cas de séries successives d'exercices très intenses de courte durée.",
-    condition: "3 g de créatine par dose : la quantité journalière associée à ce bénéfice.",
-    source: "Règlement (UE) n° 432/2012, annexe — entrée « créatine ».",
-    url: REG_432,
-  },
-];
+/**
+ * Recette du 2026-12-03 : la créatine a quitté la formule, et avec elle la seule allégation de santé
+ * autorisée qu'on écrivait. Aucun des ingrédients restants n'en porte : la liste est vide, et le site ne
+ * donne que des doses. Si un ingrédient à allégation autorisée revient, il se déclare ici.
+ */
+export const CLAIMS: Claim[] = [];
