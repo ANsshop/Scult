@@ -8,6 +8,7 @@ import { SHIPPING_ZONES, shippingCentsFor } from "@/lib/shipping";
 import { vatCents } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n/client";
 import { flavourText } from "./CartDrawer";
+import { currentVisit } from "@/lib/track/session";
 
 const COUNTRY_NAMES: Record<string, string> = { FR: "France", BE: "Belgique", LU: "Luxembourg", DE: "Allemagne", NL: "Pays-Bas", IT: "Italie", ES: "Espagne", AT: "Autriche", PT: "Portugal", IE: "Irlande", SE: "Suède", DK: "Danemark", FI: "Finlande", PL: "Pologne", GR: "Grèce", CZ: "Tchéquie" };
 
@@ -52,7 +53,8 @@ export function CheckoutForm({ vatRate }: { vatRate: number }) {
         e.preventDefault();
         setError(null);
         start(async () => {
-          const r = await startCheckoutAction({ countryCode: country, items: lines(), promoCode: promo.trim() || undefined, lang });
+          // La visite en cours part avec la commande : c'est ce qui dit à l'admin d'où elle vient (nul si le navigateur refuse le suivi).
+          const r = await startCheckoutAction({ countryCode: country, items: lines(), promoCode: promo.trim() || undefined, lang, visit: currentVisit() ?? undefined });
           if (r.ok) window.location.href = r.url;
           else setError(r.error);
         });

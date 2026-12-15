@@ -297,3 +297,67 @@ create index if not exists scratch_tickets_email_key_idx on scratch_tickets (ema
 alter table campaigns drop constraint if exists campaigns_audience_check;
 alter table campaigns add constraint campaigns_audience_check check (audience in ('waitlist', 'customers', 'all', 'tickets'));
 alter table campaigns add column if not exists filters jsonb not null default '{}'::jsonb;
+
+-- — Traçabilité et audience (ajouté le 2026-12-16 : « dans le dashboard admin tout doit être traçable ») —
+-- Trois choses : d'où vient chaque commande (plateforme, campagne, influenceur, appareil, moyen de paiement) ;
+-- les partenaires (influenceurs) et leurs codes ; une ligne par visite, pour les visites par jour, les pays et
+-- les visiteurs en ligne.
+
+-- Les partenaires : influenceurs, salles, médias. `slug` est ce qu'on met dans leur lien (`?ref=slug`).
+create table if not exists partners (
+  id         uuid primary key default gen_random_uuid(),
+  name       text not null,
+  slug       text not null unique,                      -- minuscules, chiffres, tirets
+  platform   text not null default 'autre',             -- tiktok, instagram, youtube, snapchat, salle, autre
+  handle     text,                                      -- son compte ou son lien
+  note       text,
+  is_active  boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+-- Un code promo peut appartenir à un partenaire : une commande passée avec ce code lui est attribuée.
+alter table promo_codes add column if not exists partner_id uuid references partners(id) on delete set null;
+
+-- Une ligne par visite (un onglet ouvert sur le site). Toujours sans donnée personnelle : pas d'adresse IP (le pays
+-- en est déduit à l'arrivée, l'adresse n'est pas gardée), pas de compte, pas de cookie ; `session_id` est
+-- l'identifiant tiré au hasard dans l'onglet, celui de la table `events`.
+create table if not exists visits (
+  session_id   text primary key,
+  started_at   timestamptz not null default now(),
+  last_seen_at timestamptz not null default now(),      -- avancé toutes les 30 s tant que l'onglet est à l'écran
+  source       text not null default 'direct',          -- la plateforme : utm_source, sinon le site d'où on arrive
+  medium       text,                                    -- utm_medium
+  campaign     text,                                    -- utm_campaign
+  ref          text,                                    -- le lien d'un partenaire (?ref=…)
+  landing      text,                                    -- la première page vue
+  path         text,                                    -- la dernière page vue
+  device       text check (device is null or device in ('mobile', 'desktop')),
+  country      text,                                    -- code à deux lettres, ou nul si inconnu
+  pages        integer not null default 1
+);
+create index if not exists visits_started_idx on visits (started_at);
+create index if not exists visits_seen_idx on visits (last_seen_at);
+-- Les visites d'avant cette table, reprises de `events` (sans pays ni campagne : on ne les mesurait pas).
+insert into visits (session_id, started_at, last_seen_at, source, landing, path, device, pages)
+  select session_id, min(created_at), max(created_at), coalesce((array_agg(source order by created_at) filter (where source is not null))[1], 'direct'),
+         (array_agg(path order by created_at) filter (where path is not null))[1], (array_agg(path order by created_at desc) filter (where path is not null))[1],
+         (array_agg(device order by created_at) filter (where device is not null))[1], greatest(1, count(*) filter (where type in ('visit', 'product_view'))::int)
+    from events where type in ('visit', 'product_view', 'add_to_cart') group by session_id
+  on conflict (session_id) do nothing;
+
+-- La provenance d'une commande, figée au paiement : la visite qui l'a passée (plateforme, campagne, lien de
+-- partenaire, appareil, pays, page d'arrivée), le partenaire à qui elle revient (son code promo, sinon son lien),
+-- et le moyen de paiement lu chez Stripe (card, apple_pay, google_pay, paypal, link…) avec la marque de la carte.
+-- Nul pour les commandes d'avant, et pour un visiteur dont le navigateur refuse le suivi.
+alter table orders add column if not exists session_id text;
+alter table orders add column if not exists source text;
+alter table orders add column if not exists medium text;
+alter table orders add column if not exists campaign text;
+alter table orders add column if not exists ref text;
+alter table orders add column if not exists device text;
+alter table orders add column if not exists landing text;
+alter table orders add column if not exists visit_country text;
+alter table orders add column if not exists partner_id uuid references partners(id) on delete set null;
+alter table orders add column if not exists payment_type text;
+alter table orders add column if not exists card_brand text;
+create index if not exists orders_partner_idx on orders (partner_id, paid_at desc);

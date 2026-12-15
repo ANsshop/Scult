@@ -111,7 +111,7 @@ async function totals(from: Date, to: Date): Promise<Totals> {
 
 export type Point = { key: string; label: string; revenue: number; orders: number };
 
-function bucketKeys(from: Date, to: Date, unit: "hour" | "day"): { key: string; label: string }[] {
+export function bucketKeys(from: Date, to: Date, unit: "hour" | "day"): { key: string; label: string }[] {
   const out: { key: string; label: string }[] = [];
   const pad = (n: number) => String(n).padStart(2, "0");
   if (unit === "hour") {
@@ -142,7 +142,7 @@ async function series(from: Date, to: Date, unit: "hour" | "day"): Promise<Point
 
 export type Funnel = { sessions: number; productViews: number; carts: number; checkouts: number };
 
-async function funnel(from: Date, to: Date): Promise<Funnel> {
+export async function funnel(from: Date, to: Date): Promise<Funnel> {
   const r = await db.one<{ sessions: number; product_views: number; carts: number; checkouts: number }>(
     `select count(distinct session_id) filter (where type in ('visit', 'product_view', 'add_to_cart'))::int as sessions,
             count(distinct session_id) filter (where type = 'product_view')::int as product_views,

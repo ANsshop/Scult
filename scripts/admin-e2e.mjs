@@ -84,6 +84,39 @@ check("une fiche vue est notée", (await one("select count(*)::int n from events
 await fetch(base + "/api/suivi", { method: "POST", headers: { "content-type": "application/json", "user-agent": "Googlebot" }, body: JSON.stringify({ type: "visit", sid: sid + "-bot", path: "/" }) });
 check("un robot n'est pas compté", (await one("select count(*)::int n from events where session_id = $1", [sid + "-bot"])).n === 0);
 
+// 4 bis. La visite et sa provenance (table visits) : plateforme, campagne, lien d'un partenaire, appareil, pays
+const hit = (body, headers = {}) => fetch(base + "/api/suivi", { method: "POST", headers: { "content-type": "application/json", "user-agent": "Mozilla/5.0 Test", ...headers }, body: JSON.stringify(body) });
+const vsid = sid + "-v";
+await hit({ type: "visit", sid: vsid, path: "/", source: "tiktok", medium: "pub", campaign: "lancement", ref: "e2e-influ", landing: "/", device: "mobile" }, { "x-forwarded-for": "90.3.4.5" });
+const visit = await one("select * from visits where session_id = $1", [vsid]);
+check("une visite est notée avec sa provenance", visit?.source === "tiktok" && visit.medium === "pub" && visit.campaign === "lancement" && visit.ref === "e2e-influ" && visit.device === "mobile" && visit.landing === "/", JSON.stringify(visit));
+check("le pays est déduit de la connexion, sans garder l'adresse", visit?.country === "FR" && !JSON.stringify(visit).includes("90.3.4.5"), visit?.country);
+await hit({ type: "page", sid: vsid, path: "/produits/pre-workout" });
+await hit({ type: "ping", sid: vsid, path: "/produits/pre-workout" });
+const visit2 = await one("select pages, path, last_seen_at >= started_at as alive from visits where session_id = $1", [vsid]);
+check("une page de plus et un signe de vie tiennent la visite à jour", visit2.pages === 2 && visit2.path === "/produits/pre-workout" && visit2.alive, JSON.stringify(visit2));
+await hit({ type: "visit", sid: sid + "-bot2", path: "/", source: "direct" }, { "user-agent": "Googlebot" });
+check("un robot n'ouvre pas de visite", (await one("select count(*)::int n from visits where session_id = $1", [sid + "-bot2"])).n === 0);
+
+// 4 ter. La provenance d'une commande : la visite qui paie, le partenaire (son lien, ou son code promo en priorité)
+const p1 = (await one("insert into partners (name, slug, platform) values ('E2E Lien', 'e2e-influ', 'tiktok') on conflict (slug) do update set name = excluded.name returning id")).id;
+const p2 = (await one("insert into partners (name, slug, platform) values ('E2E Code', 'e2e-code', 'instagram') on conflict (slug) do update set name = excluded.name returning id")).id;
+await db.query("insert into promo_codes (code, label, discount_type, discount_value, partner_id) values ('E2EINFLU', 'e2e', 'percent', 10, $1) on conflict (code) do update set partner_id = excluded.partner_id", [p2]);
+const paid = async (id, promoCode) => {
+  const s = { id, object: "checkout.session", payment_status: "paid",
+    metadata: { lines: JSON.stringify([{ sku: "FOOLS-PW-400-FP", quantity: 1 }]), shippingCents: "590", promoCode, visit: JSON.stringify({ sid: vsid, source: "tiktok", medium: "pub", campaign: "lancement", ref: "e2e-influ", landing: "/", device: "mobile" }) },
+    customer_details: { email: "influ.e2e@exemple.fr", name: "Test Provenance", address: { line1: "2 rue du Test", line2: null, postal_code: "75002", city: "Paris", country: "FR" } } };
+  const body = JSON.stringify({ id: "evt_" + id, object: "event", type: "checkout.session.completed", data: { object: s } });
+  const r = await fetch(base + "/api/stripe/webhook", { method: "POST", body, headers: { "stripe-signature": Stripe.webhooks.generateTestHeaderString({ payload: body, secret: env.STRIPE_WEBHOOK_SECRET }), "content-type": "application/json" } });
+  return r.status === 200 ? one("select * from orders where external_ref = $1", [id]) : null;
+};
+const refA = "cs_test_e2e_prov_a_" + Date.now(), refB = "cs_test_e2e_prov_b_" + Date.now();
+const oa = await paid(refA, "");
+check("commande sans code : provenance de la visite, attribuée au partenaire du lien", oa?.source === "tiktok" && oa.medium === "pub" && oa.campaign === "lancement" && oa.device === "mobile" && oa.visit_country === "FR" && oa.session_id === vsid && oa.partner_id === p1, JSON.stringify(oa && { s: oa.source, d: oa.device, c: oa.visit_country, p: oa.partner_id }));
+const ob = await paid(refB, "e2einflu");
+check("commande avec le code d'un partenaire : c'est lui qui l'emporte sur le lien", ob?.promo_code === "E2EINFLU" && ob.partner_id === p2 && ob.ref === "e2e-influ", JSON.stringify(ob && { code: ob.promo_code, p: ob.partner_id }));
+await db.query("update variants set stock = stock + 2 where sku = 'FOOLS-PW-400-FP'"); // les deux pots de ces commandes : le stock de départ est recontrôlé plus bas
+
 // 5. L'admin, au navigateur
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
@@ -268,6 +301,35 @@ await visitor.goto(base + "/produits/pre-workout?intro=0");
 check("boutique ouverte : le bouton d'achat revient", (await visitor.locator('main button:has-text("Ajouter"):visible').count()) > 0 && (await visitor.locator("#liste").count()) === 0);
 await visitorCtx.close();
 await db.query("delete from waitlist where email like '%@liste.test'");
+
+// Audience et influenceurs : les écrans s'affichent, un partenaire se crée, sa commande est sur sa fiche
+await page.goto(base + "/admin/audience");
+const audience = await page.textContent("main");
+check("page Audience : visiteurs en ligne, plateformes, pays, moyens de paiement", /visiteurs? en ligne/.test(audience) && audience.includes("Plateformes") && audience.includes("TikTok") && audience.includes("Moyens de paiement") && audience.includes("E2E Lien"));
+check("page Audience : la carte du monde est tracée", (await page.locator('main svg[role="img"] path').count()) > 150);
+await page.goto(base + "/admin/influenceurs/nouveau");
+const slug = "e2e-" + String(Date.now()).slice(-6);
+await page.fill('input[name="name"]', "E2E Formulaire");
+await page.fill('input[name="slug"]', slug);
+await Promise.all([page.waitForURL(/\/admin\/influenceurs\/[0-9a-f-]{36}\?ok=/), page.click('button:has-text("Créer le partenaire")')]);
+check("partenaire créé, son lien est affiché", (await one("select count(*)::int n from partners where slug = $1", [slug])).n === 1 && (await page.textContent("main")).includes(`?ref=${slug}`));
+await page.goto(base + "/admin/influenceurs/nouveau");
+await page.fill('input[name="name"]', "E2E Doublon");
+await page.fill('input[name="slug"]', slug);
+await Promise.all([page.waitForURL(/erreur=/), page.click('button:has-text("Créer le partenaire")')]);
+check("lien de partenaire en double : refusé", (await one("select count(*)::int n from partners where slug = $1", [slug])).n === 1);
+await page.goto(base + `/admin/influenceurs/${p1}`);
+check("fiche du partenaire : sa commande y est", (await page.textContent("main")).includes(oa.reference));
+await page.goto(base + `/admin/commandes/${ob.id}`);
+const prov = await page.textContent("main");
+check("fiche de la commande : plateforme, influenceur, code, appareil", prov.includes("Provenance") && prov.includes("TikTok") && prov.includes("E2E Code") && prov.includes("E2EINFLU") && prov.includes("Téléphone"));
+
+// Le ménage de ces essais, fait ici : il ne dépend pas de la suite.
+await db.query("delete from orders where external_ref = any($1)", [[refA, refB]]);
+await db.query("delete from customers where email = 'influ.e2e@exemple.fr'");
+await db.query("delete from promo_codes where code = 'E2EINFLU'");
+await db.query("delete from partners where slug like 'e2e-%'");
+await db.query("delete from visits where session_id like 'e2e-%'");
 
 // Campagnes d'e-mails : brouillon, test, envoi à la liste d'attente, désinscription, échec et relance
 await db.query("delete from campaigns where name like 'Test %' or name = 'Sortie'");

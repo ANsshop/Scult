@@ -34,6 +34,22 @@ export const hours = (h: number) => (h < 48 ? `${num(h)} h` : `${num(h / 24, 1)}
 const COUNTRIES: Record<string, string> = { FR: "France", BE: "Belgique", LU: "Luxembourg", DE: "Allemagne", NL: "Pays-Bas", IT: "Italie", ES: "Espagne", AT: "Autriche", PT: "Portugal", IE: "Irlande", SE: "Suède", DK: "Danemark", FI: "Finlande", PL: "Pologne", GR: "Grèce", CZ: "Tchéquie" };
 export const country = (code: string | null) => (code ? COUNTRIES[code] ?? code : "—");
 
+const REGIONS = new Intl.DisplayNames(["fr"], { type: "region" });
+/** Le nom d'un pays d'après son code à deux lettres, pour tous les pays (les visiteurs viennent de partout). */
+export function countryName(code: string | null | undefined): string {
+  if (!code) return "Pays inconnu";
+  try { return REGIONS.of(code.toUpperCase()) ?? code; } catch { return code; }
+}
+/** Le drapeau d'un pays (deux lettres « indicateurs régionaux ») ; vide si le code n'en est pas un. */
+export const flag = (code: string | null | undefined) => (code && /^[A-Za-z]{2}$/.test(code) ? String.fromCodePoint(...[...code.toUpperCase()].map((c) => 0x1f1a5 + c.charCodeAt(0))) : "");
+/** Une durée courte : « 40 s », « 12 min », « 2 h 05 ». */
+export function span(ms: number) {
+  const s = Math.max(0, Math.round(ms / 1000));
+  if (s < 60) return `${s} s`;
+  if (s < 3600) return `${Math.floor(s / 60)} min`;
+  return `${Math.floor(s / 3600)} h ${String(Math.floor((s % 3600) / 60)).padStart(2, "0")}`;
+}
+
 /** L'inverse de inputDateTime : « 2026-11-26T10:00 », heure de Paris → l'instant. `null` si le champ est vide ou mal formé. */
 export function fromInputDateTime(value: string | null | undefined): Date | null {
   const m = value?.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);

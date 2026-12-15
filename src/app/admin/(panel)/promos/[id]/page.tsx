@@ -4,6 +4,7 @@ import { promoAction } from "../../../actions";
 import { BTN_DANGER, BTN_PRIMARY, Card, Field, Flash, INPUT, PageHeader } from "@/components/admin/ui";
 import { requireAdmin } from "@/lib/admin/auth";
 import { centsInput, inputDateTime } from "@/lib/admin/format";
+import { partnerOptions, platformLabel } from "@/lib/store/partners";
 import { getPromo } from "@/lib/store/promos";
 
 export const metadata: Metadata = { title: "Code promo" };
@@ -15,6 +16,7 @@ export default async function PromoPage({ params, searchParams }: { params: Prom
   if (!isNew && !/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const promo = isNew ? null : await getPromo(id);
   if (!isNew && !promo) notFound();
+  const partners = await partnerOptions();
 
   return (
     <>
@@ -26,6 +28,12 @@ export default async function PromoPage({ params, searchParams }: { params: Prom
             {promo && <input type="hidden" name="id" value={promo.id} />}
             <Field label="Code" hint="Lettres, chiffres, tirets. Écrit en majuscules."><input name="code" required defaultValue={promo?.code ?? ""} placeholder="BOUFFON10" autoCapitalize="characters" className={`${INPUT} font-mono uppercase`} /></Field>
             <Field label="Nom interne" hint="Pour vous y retrouver."><input name="label" defaultValue={promo?.label ?? ""} placeholder="Lancement, salle partenaire" className={INPUT} /></Field>
+            <Field label="Influenceur ou partenaire" hint="Facultatif. Les commandes passées avec ce code lui sont attribuées." className="sm:col-span-2">
+              <select name="partnerId" defaultValue={promo?.partner_id ?? ""} className={INPUT}>
+                <option value="">Aucun</option>
+                {partners.map((p) => <option key={p.id} value={p.id}>{p.name} · {platformLabel(p.platform)}{p.is_active ? "" : " (inactif)"}</option>)}
+              </select>
+            </Field>
             <Field label="Type de remise"><select name="type" defaultValue={promo?.discount_type ?? "percent"} className={INPUT}><option value="percent">Pourcentage</option><option value="fixed">Montant fixe (€)</option><option value="free_pot">Un pot offert pour un pot acheté</option></select></Field>
             <Field label="Valeur" hint="10 pour 10 %, ou 5 pour 5 €. Sans effet pour « un pot offert »."><input name="value" required inputMode="decimal" defaultValue={promo ? (promo.discount_type === "percent" ? String(promo.discount_value) : centsInput(promo.discount_value)) : ""} className={INPUT} /></Field>
             <Field label="Minimum d'achat (€)" hint="Facultatif. Sur les articles, avant port."><input name="min" inputMode="decimal" defaultValue={promo && promo.min_subtotal_cents > 0 ? centsInput(promo.min_subtotal_cents) : ""} className={INPUT} /></Field>

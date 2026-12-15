@@ -197,7 +197,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         </Card>
 
         <div className="grid gap-3">
-          <Card title="D'où viennent les visites" hint="Et la part qui ajoute au panier." flush>
+          <Card title="D'où viennent les visites" hint="Et la part qui ajoute au panier." action={<Link href="/admin/audience" className="text-[0.78rem] text-doux underline underline-offset-4 hover:text-texte">Toute l'audience</Link>} flush>
             <TableWrap>
               <table className={TABLE}>
                 <thead><tr><th className={TH}>Source</th><th className={`${TH} text-right`}>Visites</th><th className={`${TH} text-right`}>Ajout au panier</th></tr></thead>

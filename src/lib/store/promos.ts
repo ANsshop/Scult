@@ -4,7 +4,7 @@ import { db, type Db } from "@/lib/db";
 export type Promo = {
   id: string; code: string; label: string | null; discount_type: "percent" | "fixed" | "free_pot"; discount_value: number;
   min_subtotal_cents: number; max_uses: number | null; uses_count: number; starts_at: Date | null; ends_at: Date | null;
-  is_active: boolean; created_at: Date;
+  is_active: boolean; created_at: Date; partner_id: string | null;
 };
 
 export const normalizeCode = (code: string) => code.trim().toUpperCase();
@@ -32,11 +32,11 @@ export function promoProblem(promo: Promo, subtotalCents: number, now = new Date
 export const findPromo = (code: string, on: Db = db) => on.one<Promo>("select * from promo_codes where code = $1", [normalizeCode(code)]);
 
 /** Les codes et ce qu'ils ont rapporté : commandes, remise accordée, chiffre d'affaires (commandes non annulées). */
-export type PromoWithStats = Promo & { orders: number; discount_cents: number; revenue_cents: number };
+export type PromoWithStats = Promo & { orders: number; discount_cents: number; revenue_cents: number; partner_name: string | null };
 /** `tickets` : les codes du ticket à gratter (un par gagnant), montrés à part pour ne pas noyer les autres. */
 export const listPromos = (tickets = false) =>
   db.query<PromoWithStats>(
-    `select p.*, count(o.id)::int as orders, coalesce(sum(o.discount_cents), 0)::int as discount_cents,
+    `select p.*, (select name from partners where id = p.partner_id) as partner_name, count(o.id)::int as orders, coalesce(sum(o.discount_cents), 0)::int as discount_cents,
             coalesce(sum(o.total_cents - o.refund_cents), 0)::int as revenue_cents
        from promo_codes p
        left join orders o on o.promo_code = p.code and o.status <> 'cancelled'
@@ -48,26 +48,26 @@ export const listPromos = (tickets = false) =>
 export const getPromo = (id: string) => db.one<Promo>("select * from promo_codes where id = $1", [id]);
 
 export type PromoInput = {
-  code: string; label: string | null; discountType: "percent" | "fixed" | "free_pot"; discountValue: number; minSubtotalCents: number;
+  code: string; label: string | null; partnerId: string | null; discountType: "percent" | "fixed" | "free_pot"; discountValue: number; minSubtotalCents: number;
   maxUses: number | null; startsAt: Date | null; endsAt: Date | null; isActive: boolean;
 };
 
 /** Crée (`id` nul) ou modifie un code. Rend `null` si le code existe déjà sous un autre identifiant. */
 export async function savePromo(id: string | null, input: PromoInput): Promise<string | null> {
-  const values = [normalizeCode(input.code), input.label, input.discountType, input.discountValue, input.minSubtotalCents, input.maxUses, input.startsAt, input.endsAt, input.isActive];
+  const values = [normalizeCode(input.code), input.label, input.discountType, input.discountValue, input.minSubtotalCents, input.maxUses, input.startsAt, input.endsAt, input.isActive, input.partnerId];
   const clash = await db.one<{ id: string }>("select id from promo_codes where code = $1", [values[0]]);
   if (clash && clash.id !== id) return null;
   if (id) {
     await db.query(
       `update promo_codes set code = $1, label = $2, discount_type = $3, discount_value = $4, min_subtotal_cents = $5,
-              max_uses = $6, starts_at = $7, ends_at = $8, is_active = $9, updated_at = now() where id = $10`,
+              max_uses = $6, starts_at = $7, ends_at = $8, is_active = $9, partner_id = $10, updated_at = now() where id = $11`,
       [...values, id],
     );
     return id;
   }
   const row = await db.one<{ id: string }>(
-    `insert into promo_codes (code, label, discount_type, discount_value, min_subtotal_cents, max_uses, starts_at, ends_at, is_active)
-     values ($1, $2, $3, $4, $5, $6, $7, $8, $9) returning id`,
+    `insert into promo_codes (code, label, discount_type, discount_value, min_subtotal_cents, max_uses, starts_at, ends_at, is_active, partner_id)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) returning id`,
     values,
   );
   return row!.id;

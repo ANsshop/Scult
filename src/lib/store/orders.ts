@@ -161,15 +161,25 @@ export async function createOrderInDb(input: PpOrderInput): Promise<PpOrder & { 
       [email, input.customer.name.trim()],
     );
 
+    // La provenance : la visite qui a passé la commande, et le partenaire à qui elle revient — celui du code promo
+    // (le signal le plus sûr : le client l'a tapé), sinon celui du lien par lequel la visite est arrivée.
+    const v = input.visit;
+    const viaRef = v?.ref ? await on.one<{ id: string }>("select id from partners where slug = $1", [v.ref]) : null;
+    const partnerId = promo?.partner_id ?? viaRef?.id ?? null;
+    const visitCountry = v ? (await on.one<{ country: string | null }>("select country from visits where session_id = $1", [v.sid]))?.country ?? null : null;
+
     let order: { id: string; reference: string } | null = null;
     for (let attempt = 0; attempt < 6 && !order; attempt++) {
       order = await on.one<{ id: string; reference: string }>(
         `insert into orders (reference, customer_id, email, name, address_line1, address_line2, postal_code, city, country_code,
-                             subtotal_cents, discount_cents, shipping_cents, total_cents, cost_cents, promo_code, payment_method, external_ref)
-         values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)
+                             subtotal_cents, discount_cents, shipping_cents, total_cents, cost_cents, promo_code, payment_method, external_ref,
+                             session_id, source, medium, campaign, ref, device, landing, visit_country, partner_id, payment_type, card_brand)
+         values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27, $28)
          on conflict (reference) do nothing returning id, reference`,
         [newReference(), customer!.id, email, input.customer.name.trim(), input.shippingAddress.line1, input.shippingAddress.line2 ?? null, input.shippingAddress.postalCode,
-          input.shippingAddress.city, input.shippingAddress.countryCode.toUpperCase(), subtotal, discount, input.shippingCents, total, cost, promo?.code ?? null, input.paymentMethod, input.externalRef ?? null],
+          input.shippingAddress.city, input.shippingAddress.countryCode.toUpperCase(), subtotal, discount, input.shippingCents, total, cost, promo?.code ?? null, input.paymentMethod, input.externalRef ?? null,
+          v?.sid ?? null, v?.source ?? null, v?.medium ?? null, v?.campaign ?? null, v?.ref ?? null, v?.device ?? null, v?.landing ?? null, visitCountry, partnerId,
+          input.payment?.type ?? (input.paymentMethod === "manual" ? "manual" : null), input.payment?.brand ?? null],
       );
     }
     if (!order) throw new Error("Impossible de numéroter la commande.");
@@ -371,6 +381,7 @@ export type OrderRow = {
   id: string; reference: string; status: OrderStatus; email: string; name: string; city: string; country_code: string;
   total_cents: number; refund_cents: number; discount_cents: number; promo_code: string | null; units: number;
   paid_at: Date; shipped_at: Date | null; tracking_number: string | null; customer_id: string | null; customer_orders: number;
+  source: string | null; device: string | null; payment_type: string | null; partner_name: string | null;
 };
 
 /** Les onglets de la liste : un intitulé, les statuts qu'il réunit. */
@@ -399,7 +410,8 @@ export async function listOrders(opts: { tab: OrderTab; q?: string; page?: numbe
   const [rows, total] = await Promise.all([
     db.query<OrderRow>(
       `select o.id, o.reference, o.status, o.email, o.name, o.city, o.country_code, o.total_cents, o.refund_cents, o.discount_cents, o.promo_code,
-              o.paid_at, o.shipped_at, o.tracking_number, o.customer_id,
+              o.paid_at, o.shipped_at, o.tracking_number, o.customer_id, o.source, o.device, o.payment_type,
+              (select name from partners where id = o.partner_id) as partner_name,
               (select coalesce(sum(l.units), 0)::int from order_lines l where l.order_id = o.id) as units,
               (select count(*)::int from orders p where p.customer_id = o.customer_id and p.status <> 'cancelled' and p.paid_at <= o.paid_at) as customer_orders
          from orders o ${clause} order by ${order} limit ${PAGE_SIZE} offset ${(page - 1) * PAGE_SIZE}`,
@@ -427,6 +439,9 @@ export type OrderDetail = {
   cancelled_at: Date | null; refunded_at: Date | null;
   /** Sendcloud : le colis, son dernier état en clair, le lien de suivi, la date de l'étiquette. pg rend un bigint en texte. */
   sendcloud_parcel_id: string | null; sendcloud_status: string | null; tracking_url: string | null; label_created_at: Date | null;
+  /** La provenance, figée au paiement (voir db/schema.sql) ; absente des commandes d'avant le 2026-12-16 et des exemples. */
+  source?: string | null; medium?: string | null; campaign?: string | null; ref?: string | null; device?: "mobile" | "desktop" | null; landing?: string | null;
+  visit_country?: string | null; partner_id?: string | null; payment_type?: string | null; card_brand?: string | null;
 };
 export type OrderLine = { id: string; sku: string; name: string; unit_price_cents: number; unit_cost_cents: number | null; quantity: number; units: number; line_cents: number; product_id: string | null };
 export type OrderEvent = { id: string; type: string; detail: string | null; actor: string | null; created_at: Date };
@@ -444,5 +459,6 @@ export async function getOrder(id: string) {
         )
       : Promise.resolve(null),
   ]);
-  return { order, lines, events, history };
+  const partner = order.partner_id ? await db.one<{ id: string; name: string }>("select id, name from partners where id = $1", [order.partner_id]) : null;
+  return { order, lines, events, history, partner };
 }

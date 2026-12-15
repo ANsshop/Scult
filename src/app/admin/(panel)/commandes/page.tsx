@@ -1,3 +1,4 @@
+import { platformName } from "@/lib/track/attribution";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { orderAction } from "../../actions";
@@ -65,7 +66,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
           <TableWrap>
             <table className={TABLE}>
               <thead>
-                <tr><th className={TH}>Commande</th><th className={TH}>Client</th><th className={TH}>Destination</th><th className={`${TH} text-right`}>Pots</th><th className={`${TH} text-right`}>Total</th><th className={TH}>Statut</th><th className={TH}><span className="sr-only">Action</span></th></tr>
+                <tr><th className={TH}>Commande</th><th className={TH}>Client</th><th className={TH}>Destination</th><th className={TH}>Provenance</th><th className={`${TH} text-right`}>Pots</th><th className={`${TH} text-right`}>Total</th><th className={TH}>Statut</th><th className={TH}><span className="sr-only">Action</span></th></tr>
               </thead>
               <tbody>
                 {rows.map((o) => {
@@ -84,6 +85,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
                         <span className="block truncate text-[0.76rem] text-discret">{o.email}</span>
                       </td>
                       <td className={`${TD} whitespace-nowrap`}>{o.city}<span className="block text-[0.76rem] text-discret">{country(o.country_code)}</span></td>
+                      <td className={`${TD} whitespace-nowrap`}>{platformName(o.source)}<span className="block text-[0.76rem] text-discret">{[o.partner_name, o.device === "mobile" ? "téléphone" : o.device === "desktop" ? "ordinateur" : null].filter(Boolean).join(" · ") || " "}</span></td>
                       <td className={`${TD} text-right tabular-nums`}>{o.units}</td>
                       <td className={`${TD} whitespace-nowrap text-right font-medium tabular-nums`}>{eur(o.total_cents)}{o.promo_code && <span className="block text-[0.74rem] font-normal text-discret">{o.promo_code}</span>}</td>
                       <td className={TD}><StatusBadge status={o.status} /></td>

@@ -8,11 +8,13 @@ import { logoutAction } from "@/app/admin/actions";
 const NAV = [
   { href: "/admin", label: "Tableau de bord", icon: "M2.5 13.5v-6l5.5-5 5.5 5v6h-3.5v-4h-4v4z" },
   { href: "/admin/commandes", label: "Commandes", icon: "M2 5l6-3 6 3v6l-6 3-6-3V5zM2 5l6 3 6-3M8 8v6", badge: true },
+  { href: "/admin/audience", label: "Audience", icon: "M2.5 13.5h11M4.5 13.5v-4M8 13.5V4.5M11.5 13.5v-6.5" },
   { href: "/admin/produits", label: "Produits et stock", icon: "M3 3h10v10H3zM3 6.5h10M6.5 3v10" },
   { href: "/admin/clients", label: "Clients", icon: "M8 8a2.7 2.7 0 100-5.4A2.7 2.7 0 008 8zM2.8 13.5c.6-2.4 2.6-3.7 5.2-3.7s4.6 1.3 5.2 3.7" },
   { href: "/admin/liste-attente", label: "Liste d'attente", icon: "M2.5 4.5h11v7h-11zM2.5 4.5l5.5 4 5.5-4" },
   { href: "/admin/campagnes", label: "Campagnes", icon: "M2.5 9.5v-3l8-3.5v10zM10.5 5.5c1.6.3 2.5 1.2 2.5 2.5s-.9 2.2-2.5 2.5M4.5 10l1 3.5h2l-.8-3" },
   { href: "/admin/emails", label: "Gabarits d'e-mails", icon: "M2.5 3.5h11v9h-11zM2.5 6.5h11M5 9h6M5 11h3.5" },
+  { href: "/admin/influenceurs", label: "Influenceurs", icon: "M8 2.5l1.7 3.5 3.8.5-2.8 2.7.7 3.8L8 11.2 4.6 13l.7-3.8L2.5 6.5l3.8-.5z" },
   { href: "/admin/promos", label: "Codes promo", icon: "M2.5 8.2V2.5h5.7l5.3 5.3-5.7 5.7zM5.3 5.3h.01" },
   { href: "/admin/reglages", label: "Réglages", icon: "M2.5 4.5h7M12.5 4.5h1M2.5 11.5h1M6.5 11.5h7M11 6a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM5 13a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" },
 ];

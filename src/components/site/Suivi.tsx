@@ -1,28 +1,19 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import { currentVisit } from "@/lib/track/session";
 
-const SID = "scult_sid";
-const SOURCE = "scult_source";
 const SENT = "scult_suivi";
 
-/** D'où vient la visite : `utm_source` s'il y en a un, sinon le site d'où on arrive, sinon « direct ». */
-function source(): string {
-  const utm = new URLSearchParams(window.location.search).get("utm_source");
-  let host = "";
-  try { host = document.referrer ? new URL(document.referrer).hostname : ""; } catch { /* référent illisible */ }
-  const raw = utm || (host && host !== window.location.hostname ? host.replace(/^(www|m|l|lm)\./, "").split(".").slice(-2, -1)[0] ?? host : "direct");
-  return raw.toLowerCase().replace(/[^a-z0-9._-]/g, "").slice(0, 40) || "direct";
-}
-
 /**
- * La mesure d'audience, pour le taux de conversion de l'admin : une visite par
- * onglet, les fiches produit vues, le premier ajout au panier.
+ * La mesure d'audience, pour l'admin : une visite par onglet et d'où elle vient (plateforme, campagne, lien d'un
+ * partenaire), les pages vues, les fiches produit vues, le premier ajout au panier, et un signe de vie toutes les
+ * 30 secondes tant que l'onglet est à l'écran (les visiteurs en ligne).
  *
- * Sans cookie et sans donnée personnelle : l'identifiant est tiré au hasard,
- * vit dans l'onglet (sessionStorage) et disparaît à sa fermeture. Rien n'est
- * envoyé si le navigateur demande à ne pas être suivi, ni depuis l'admin.
+ * Sans cookie et sans donnée personnelle : l'identifiant est tiré au hasard, vit dans l'onglet (sessionStorage,
+ * lib/track/session.ts) et disparaît à sa fermeture. Rien n'est envoyé si le navigateur demande à ne pas être
+ * suivi, ni depuis l'admin.
  *
  * L'ajout au panier se lit sur la pastille du panier (`data-cart-badge`) : son
  * chiffre monte juste après un geste du visiteur. Le panier lui-même n'est pas
@@ -30,30 +21,40 @@ function source(): string {
  */
 export function Suivi() {
   const path = usePathname();
+  const here = useRef(path);
+  useEffect(() => { here.current = path; }, [path]);
+
+  // Le signe de vie : toutes les 30 secondes, seulement quand l'onglet est à l'écran.
+  useEffect(() => {
+    const beat = window.setInterval(() => {
+      if (document.visibilityState !== "visible" || here.current.startsWith("/admin")) return;
+      const visit = currentVisit();
+      if (!visit) return;
+      fetch("/api/suivi", { method: "POST", body: JSON.stringify({ type: "ping", sid: visit.sid, path: here.current }), headers: { "Content-Type": "application/json" }, keepalive: true }).catch(() => {});
+    }, 30_000);
+    return () => window.clearInterval(beat);
+  }, []);
 
   useEffect(() => {
     if (path.startsWith("/admin")) return;
-    const nav = navigator as Navigator & { globalPrivacyControl?: boolean };
-    if (nav.doNotTrack === "1" || nav.globalPrivacyControl || nav.webdriver) return;
-    let sid: string, from: string, sent: string[];
-    try {
-      sid = sessionStorage.getItem(SID) ?? crypto.randomUUID();
-      from = sessionStorage.getItem(SOURCE) ?? source();
-      sent = JSON.parse(sessionStorage.getItem(SENT) ?? "[]");
-      sessionStorage.setItem(SID, sid);
-      sessionStorage.setItem(SOURCE, from);
-    } catch {
-      return; // stockage bloqué : pas de mesure
-    }
+    const visit = currentVisit();
+    if (!visit) return;
+    const { sid, device, ...arrival } = visit;
+    let sent: string[];
+    try { sent = JSON.parse(sessionStorage.getItem(SENT) ?? "[]"); } catch { return; }
+    const post = (payload: Record<string, unknown>) => fetch("/api/suivi", { method: "POST", body: JSON.stringify({ sid, path, device, ...payload }), headers: { "Content-Type": "application/json" }, keepalive: true }).catch(() => {});
     const send = (type: "visit" | "product_view" | "add_to_cart", key: string) => {
       if (sent.includes(key)) return;
       sent.push(key);
       try { sessionStorage.setItem(SENT, JSON.stringify(sent)); } catch { /* tant pis */ }
-      const body = JSON.stringify({ type, sid, path, source: from, device: window.matchMedia("(max-width: 767px)").matches ? "mobile" : "desktop" });
-      fetch("/api/suivi", { method: "POST", body, headers: { "Content-Type": "application/json" }, keepalive: true }).catch(() => {});
+      // L'arrivée porte toute la provenance ; les autres signaux, la plateforme seulement.
+      post(type === "visit" ? { type, ...arrival } : { type, source: arrival.source });
     };
+    // Une page de plus dans une visite déjà commencée (l'arrivée, elle, compte pour la première).
+    if (sent.includes("visit")) post({ type: "page" });
     send("visit", "visit");
-    if (path.startsWith("/produits/")) send("product_view", `vue:${path}`);
+    // Une fiche produit vue, en français comme en anglais (/en/products/…).
+    if (/^\/(produits|en\/products)\//.test(path)) send("product_view", `vue:${path}`);
 
     // L'ajout au panier : la pastille du panier monte dans les secondes qui suivent un clic ou une touche.
     const count = () => Number([...document.querySelectorAll<HTMLElement>("[data-cart-badge]")].find((el) => el.offsetParent !== null)?.textContent?.replace(/\D/g, "") || 0);

@@ -15,6 +15,7 @@ import { advanceOrder, attachLabel, cancelOrder, clearLabel, getOrder, noteOrder
 import { applyTracking } from "@/lib/store/shipping";
 import { adjustStock, saveProduct, saveVariant } from "@/lib/store/products";
 import { removePromo, savePromo } from "@/lib/store/promos";
+import { PLATFORMS, removePartner, savePartner } from "@/lib/store/partners";
 import { getSettings, saveSettings } from "@/lib/store/settings";
 import { LAUNCH_TAG } from "@/lib/launch";
 import { getCampaignTemplate } from "@/lib/content/campaign-templates";
@@ -267,11 +268,34 @@ export async function promoAction(form: FormData) {
   const startsAt = fromInputDateTime(str(form, "startsAt")), endsAt = fromInputDateTime(str(form, "endsAt"));
   if (startsAt && endsAt && endsAt <= startsAt) back(page, { erreur: "La fin doit être après le début." });
   const saved = await savePromo(id?.success ? id.data : null, {
-    code, label: str(form, "label") || null, discountType: type, discountValue: value, minSubtotalCents: min, maxUses: maxUses?.success ? maxUses.data : null, startsAt, endsAt, isActive: form.get("isActive") === "on",
+    code, label: str(form, "label") || null, partnerId: uuid.safeParse(str(form, "partnerId")).success ? str(form, "partnerId") : null, discountType: type, discountValue: value, minSubtotalCents: min, maxUses: maxUses?.success ? maxUses.data : null, startsAt, endsAt, isActive: form.get("isActive") === "on",
   });
   if (!saved) back(page, { erreur: `Le code ${code} existe déjà.` });
   refresh();
   back("/admin/promos", { ok: `Code ${code} enregistré.` });
+}
+
+// — Partenaires (influenceurs) —
+
+export async function partnerAction(form: FormData) {
+  await requireAdmin();
+  const rawId = str(form, "id");
+  const id = rawId ? uuid.safeParse(rawId) : null;
+  const page = `/admin/influenceurs/${id?.success ? id.data : "nouveau"}`;
+  if (str(form, "intent") === "delete" && id?.success) {
+    const outcome = await removePartner(id.data);
+    revalidatePath("/admin", "layout");
+    back("/admin/influenceurs", { ok: outcome === "deleted" ? "Partenaire supprimé." : "Ce partenaire a des commandes ou des codes : il est désactivé, pas supprimé, pour garder l'historique." });
+  }
+  const name = str(form, "name").slice(0, 80);
+  if (name.length < 2) back(page, { erreur: "Donnez un nom au partenaire." });
+  const slug = str(form, "slug").toLowerCase();
+  if (!/^[a-z0-9][a-z0-9-]{1,38}$/.test(slug)) back(page, { erreur: "Lien invalide : 2 à 39 minuscules, chiffres ou tirets, sans espace ni accent." });
+  const platform = PLATFORMS.some(([k]) => k === str(form, "platform")) ? str(form, "platform") : "autre";
+  const saved = await savePartner(id?.success ? id.data : null, { name, slug, platform, handle: str(form, "handle").slice(0, 120) || null, note: str(form, "note").slice(0, 1000) || null, isActive: form.get("isActive") === "on" });
+  if (!saved) back(page, { erreur: `Le lien « ${slug} » est déjà pris par un autre partenaire.` });
+  revalidatePath("/admin", "layout");
+  back(`/admin/influenceurs/${saved}`, { ok: `${name} enregistré.` });
 }
 
 // — Réglages —

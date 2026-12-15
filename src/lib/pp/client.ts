@@ -92,6 +92,10 @@ export type PpOrderInput = {
     countryCode: string;
   };
   externalRef?: string;
+  /** La visite qui a passé la commande (lib/track/session.ts) : d'où elle vient. Absente si le navigateur refuse le suivi. */
+  visit?: { sid: string; source: string; medium?: string; campaign?: string; ref?: string; landing?: string; device?: "mobile" | "desktop" };
+  /** Le moyen de paiement lu chez Stripe (card, apple_pay, google_pay, paypal…) et la marque de la carte. */
+  payment?: { type: string; brand?: string };
 };
 
 export type PpOrder = { id: string; reference: string; totalCents: number };

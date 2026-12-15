@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import { labelAction, orderAction } from "../../../actions";
 import { BTN_DANGER, BTN_DARK, BTN_GHOST, BTN_PRIMARY, Card, Field, Flash, INPUT, Icon, PageHeader, STATE, StatusBadge, TABLE, TD, TH, TableWrap, Tag } from "@/components/admin/ui";
 import { requireAdmin } from "@/lib/admin/auth";
-import { ago, centsInput, country, dateLong, dateTime, eur, num, pct } from "@/lib/admin/format";
+import { ago, centsInput, country, countryName, dateLong, dateTime, eur, num, pct } from "@/lib/admin/format";
+import { paymentName, platformName } from "@/lib/track/attribution";
 import { emailReady } from "@/lib/notify/email";
 import { CARRIERS, trackingUrl } from "@/lib/notify/tracking";
 import { sendcloudReady, shippingOptions, type ShippingOption } from "@/lib/sendcloud";
@@ -39,7 +40,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const [data, settings] = await Promise.all([getOrder(id), getSettings()]);
   if (!data) notFound();
-  const { order: o, lines, events, history } = data;
+  const { order: o, lines, events, history, partner } = data;
   const now = new Date();
   const waiting = o.status === "paid" || o.status === "preparing";
   const late = waiting && now.getTime() - o.paid_at.getTime() > settings.lateAfterHours * 3_600_000;
@@ -206,6 +207,20 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
               <span className="mb-1 block text-[0.76rem] text-discret">Adresse de livraison</span>
               {o.name}<br />{o.address_line1}{o.address_line2 && <><br />{o.address_line2}</>}<br />{o.postal_code} {o.city}<br />{country(o.country_code)}
             </address>
+          </Card>
+
+          {/* D'où vient la commande : la visite qui l'a payée, le partenaire à qui elle revient, le moyen de paiement */}
+          <Card title="Provenance" hint={o.source ? "Relevée sur la visite qui a payé." : "Pas de visite connue : commande d'avant le suivi, ou navigateur qui le refuse."}>
+            <dl className="space-y-2.5 text-[0.875rem]">
+              <div className="flex justify-between gap-4"><dt className="text-doux">Plateforme</dt><dd className="text-right font-medium">{platformName(o.source)}{o.medium && <span className="font-normal text-discret"> · {o.medium}</span>}</dd></div>
+              {o.campaign && <div className="flex justify-between gap-4"><dt className="text-doux">Campagne</dt><dd className="text-right font-mono text-[0.82rem]">{o.campaign}</dd></div>}
+              <div className="flex justify-between gap-4"><dt className="text-doux">Influenceur</dt><dd className="text-right">{partner ? <Link href={`/admin/influenceurs/${partner.id}`} className="font-medium underline underline-offset-2 hover:text-rose">{partner.name}</Link> : o.ref ? <span className="text-doux">lien « {o.ref} » (inconnu)</span> : "—"}{partner && <span className="block text-[0.76rem] text-discret">{o.promo_code ? "par son code promo" : "par son lien"}</span>}</dd></div>
+              <div className="flex justify-between gap-4"><dt className="text-doux">Code promo</dt><dd className="text-right">{o.promo_code ? <Tag>{o.promo_code}</Tag> : "—"}</dd></div>
+              <div className="flex justify-between gap-4"><dt className="text-doux">Appareil</dt><dd className="text-right">{o.device === "mobile" ? "Téléphone" : o.device === "desktop" ? "Ordinateur" : "—"}</dd></div>
+              {o.visit_country && <div className="flex justify-between gap-4"><dt className="text-doux">Pays de la visite</dt><dd className="text-right">{countryName(o.visit_country)}</dd></div>}
+              {o.landing && <div className="flex justify-between gap-4"><dt className="text-doux">Page d&apos;arrivée</dt><dd className="max-w-[12rem] truncate text-right font-mono text-[0.8rem]">{o.landing}</dd></div>}
+              <div className="flex justify-between gap-4 border-t pt-2.5"><dt className="text-doux">Paiement</dt><dd className="text-right font-medium">{paymentName(o.payment_type ?? (o.payment_method === "manual" ? "manual" : null))}{o.card_brand && o.payment_type === "card" && <span className="font-normal capitalize text-discret"> · {o.card_brand}</span>}</dd></div>
+            </dl>
           </Card>
 
           <Card title="Note interne" hint="Visible seulement ici.">
