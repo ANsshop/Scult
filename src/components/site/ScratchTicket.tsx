@@ -100,9 +100,14 @@ export function ScratchTicket() {
   return (
     <>
       {stage === "tab" && !open && (
-        <button type="button" onClick={show} className="ticket-onglet btn-shine label fixed right-0 top-1/2 z-40 rounded-l-xl px-2.5 py-4 !text-[0.72rem] font-bold text-noir shadow-[0_6px_28px_rgb(255_47_146/0.55)]">
-          <span className="[writing-mode:vertical-rl] rotate-180">{ticket.tab}</span>
-        </button>
+        // L'onglet est tenu au bord de l'écran par cette enveloppe, pas par le bouton : `.btn-shine` (le reflet) met le
+        // bouton en `position: relative`, ce qui l'emportait sur `fixed` — l'onglet tombait alors sous le pied de page,
+        // étiré sur toute la largeur (« le ticket en bas du footer, c'est pas du tout esthétique », 2026-12-16).
+        <div className="ticket-onglet fixed right-0 top-1/2 z-40">
+          <button type="button" onClick={show} className="ticket-onglet-bouton btn-shine label block rounded-l-xl px-2.5 py-4 !text-[0.72rem] font-bold text-noir shadow-[0_6px_28px_rgb(255_47_146/0.55)]">
+            <span className="[writing-mode:vertical-rl] rotate-180">{ticket.tab}</span>
+          </button>
+        </div>
       )}
       <dialog
         ref={dialog}
