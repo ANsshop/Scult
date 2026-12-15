@@ -67,6 +67,11 @@ export function Article({ crumbs, eyebrow, title, intro, summaryTitle = "En bref
             </dl>
           )}
         </section>
+        {/* Le produit, dès le haut de la page (audit du 2026-12-16 : « un lien clair vers le produit dans chaque guide ») ;
+            la bande noire du bas le redit. Le texte est celui du bouton du bas. */}
+        <p className="mt-6">
+          <Link href={lp("/produits/pre-workout")} className="label inline-flex items-center gap-2 text-texte underline decoration-rose decoration-2 underline-offset-4 hover:text-rose">{t("Voir le pré-workout")} <span aria-hidden className="text-rose">→</span></Link>
+        </p>
 
         {sections.map((s) => (
           <section key={s.heading} className="mt-12">

@@ -71,8 +71,12 @@ const locs = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
 // Depuis le 2026-12-04 les fiches existent aussi en anglais (/en/ingredients/…) : onze adresses par langue.
 check("sitemap : accueil, fiche, 4 guides, 11 ingrédients (et leurs 11 versions anglaises), pages d'aide ; ni admin ni pochons", locs.includes(`${base}/guide/pre-workout`) && locs.includes(`${base}/ingredients`) && locs.filter((l) => l.startsWith(`${base}/ingredients/`)).length === 11 && locs.filter((l) => l.startsWith(`${base}/en/ingredients/`)).length === 11 && locs.includes(`${base}/guide/pre-workout-danger`) && locs.includes(`${base}/guide/dmaa`) && locs.includes(`${base}/guide/choisir-pre-workout`) && !sm.includes("/admin") && !sm.includes("pochons") && !sm.includes("<priority>") && !sm.includes("<changefreq>"), `${locs.length} adresses`);
 check("sitemap : images de la fiche produit déclarées", (sm.match(/<image:loc>/g) ?? []).length >= 3 && sm.includes("pre-workout-fools-face"));
-const statuses = await Promise.all(locs.map(async (l) => (await fetch(l)).status));
+const pages = await Promise.all(locs.map(async (l) => { const r = await fetch(l); return { url: l, status: r.status, text: await r.text() }; }));
+const statuses = pages.map((p) => p.status);
 check("sitemap : toutes les adresses répondent 200", statuses.every((s) => s === 200), statuses.filter((s) => s !== 200).join(","));
+// Une page en noindex n'a rien à faire dans le sitemap : on y demande l'indexation (audit du 2026-12-16).
+const noindexed = pages.filter((p) => /<meta[^>]+name="robots"[^>]+noindex/i.test(p.text)).map((p) => p.url.replace(base, ""));
+check("sitemap : aucune page en noindex (ni CGV, ni mentions légales, ni confidentialité)", noindexed.length === 0 && !locs.some((l) => /\/(cgv|mentions-legales|confidentialite)$/.test(l)), noindexed.join(", "));
 const feed = await get("/feeds/google.xml");
 check("flux Merchant Center : deux articles, prix, marque, référence, prix au kilo, pack déclaré", feed.type.includes("xml") && (feed.text.match(/<item>/g) ?? []).length === 2 && feed.text.includes("<g:price>49.00 EUR</g:price>") && feed.text.includes("<g:sale_price>83.30 EUR</g:sale_price>") && feed.text.includes("<g:unit_pricing_measure>400 g") && feed.text.includes("<g:multipack>2") && feed.text.includes("<g:mpn>FOOLS-PW-400-FP</g:mpn>") && !feed.text.includes(".avif"));
 const key = meta(home.text, "indexnow-key");

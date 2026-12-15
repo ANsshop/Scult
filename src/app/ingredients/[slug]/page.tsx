@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { Article, IngredientLinks, ingredientCards } from "@/components/site/Article";
 import { JsonLd } from "@/components/site/JsonLd";
-import { GUIDE, INGREDIENTS, PUBLISHED, UPDATED, getIngredient } from "@/lib/content/guides";
+import { GUIDE, GUIDES, INGREDIENTS, PUBLISHED, UPDATED, getIngredient } from "@/lib/content/guides";
 import { pageMeta } from "@/lib/i18n/meta";
 import { getLang, lp, t, tr } from "@/lib/i18n/server";
 import { articleJsonLd, breadcrumbJsonLd, faqPageJsonLd } from "@/lib/seo";
@@ -34,6 +35,8 @@ export default async function IngredientPage({ params }: { params: Promise<{ slu
   const i = tr(source);
   const path = lp(`/ingredients/${source.slug}`);
   const crumbs = [{ name: t("Accueil"), path: lp("/") }, { name: t("Guide du pré-workout"), path: lp(GUIDE.path) }, { name: i.name, path }];
+  // Les guides, en lien depuis chaque fiche (audit du 2026-12-16 : pousser les guides par des liens internes).
+  const guides = [{ path: lp(GUIDE.path), name: t(GUIDE.title) }, ...GUIDES.map((g) => ({ path: lp(`/guide/${g.slug}`), name: t(g.title) }))];
   return (
     <>
       <JsonLd data={articleJsonLd({ path, title: i.title, description: i.description, published: PUBLISHED, modified: UPDATED, lang: getLang() })} />
@@ -42,6 +45,14 @@ export default async function IngredientPage({ params }: { params: Promise<{ slu
       <Header />
       <main>
         <Article crumbs={crumbs} eyebrow={t("Ingrédient")} title={i.title} intro={i.intro} facts={i.facts} sections={i.sections} questions={i.questions} sources={i.sources} updated={UPDATED}>
+          <nav aria-label={t("Les guides")} className="mt-12">
+            <h2 className="display text-[clamp(1.5rem,3.2vw,2.2rem)] !leading-[0.95]">{t("Les guides")}</h2>
+            <ul className="mt-5 space-y-2 text-[1.05rem]">
+              {guides.map((g) => (
+                <li key={g.path}><Link href={g.path} className="font-semibold underline underline-offset-4 hover:text-rose">{g.name}</Link></li>
+              ))}
+            </ul>
+          </nav>
           <IngredientLinks title={t("Les autres ingrédients")} items={ingredientCards(INGREDIENTS.filter((o) => o.slug !== source.slug))} />
         </Article>
       </main>
