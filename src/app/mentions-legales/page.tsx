@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { LegalPage } from "@/components/site/LegalPage";
@@ -11,8 +12,11 @@ export default function Page() {
     <>
       <Header />
       <main>
-        <LegalPage eyebrow="Légal" title="Mentions légales" updated="octobre 2026">
-          <section><h2>Éditeur</h2><p>FOOLS — [Raison sociale à compléter]<br />[Forme juridique] au capital de [montant] €<br />SIREN : [à compléter] — RCS [ville]<br />Siège : [adresse]<br />E-mail : contact@foolslabs.com<br />Directeur de la publication : [nom]</p></section>
+        <LegalPage eyebrow="Légal" title="Mentions légales" updated="décembre 2026">
+          {/* 2026-12-16, à sa demande : la société vend depuis les États-Unis, où est son siège ; le stock est dans des
+              entrepôts de l'Union européenne. Les champs entre crochets restent à lui : rien n'est inventé. */}
+          <section><h2>Éditeur</h2><p>FOOLS est une marque de [raison sociale à compléter], société de droit américain ([forme juridique à compléter])<br />Immatriculée dans l&apos;État de [État à compléter] sous le numéro [à compléter]<br />Siège social : [adresse aux États-Unis à compléter]<br />E-mail : contact@foolslabs.com<br />Directeur de la publication : [nom à compléter]</p></section>
+          <section><h2>Vente et expédition</h2><p>Les produits sont vendus par cette société, depuis les États-Unis, où se trouve son siège social. Le stock, lui, est dans des entrepôts situés dans l&apos;Union européenne : c&apos;est de là que partent les colis, et c&apos;est ce qui permet les délais indiqués sur la page <Link href="/livraison-retours" className="underline underline-offset-4 hover:text-rose">Livraison &amp; retours</Link>.</p></section>
           <section><h2>Compléments alimentaires</h2><p>Les produits vendus sont des compléments alimentaires déclarés auprès de la DGCCRF (téléprocédure Teleicare) — [numéro de déclaration à compléter]. Personne responsable dans l&apos;Union européenne : [à compléter].</p></section>
           <section><h2>Hébergement</h2><p>ALEXHOST SRL, Chișinău, République de Moldavie — alexhost.com<br />[adresse postale et téléphone de l&apos;hébergeur à compléter]</p></section>
           <section><h2>Propriété intellectuelle</h2><p>Les contenus du site (textes, visuels, marque FOOLS) sont protégés. Toute reproduction sans autorisation écrite est interdite.</p></section>
