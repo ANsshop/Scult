@@ -1,7 +1,7 @@
 # FOOLS
 
-> FOOLS est une marque européenne de compléments alimentaires en poudre,
-> fabriqués dans l'Union européenne chez un fabricant certifié. Elle vend un
+> FOOLS est une marque de compléments alimentaires en poudre, fabriqués aux
+> États-Unis et expédiés depuis des entrepôts de l'Union européenne. Elle vend un
 > seul produit : FOOLS Pre-Workout, un pré-workout goût fraise piquante dont chaque dosage
 > est écrit sur le pot. Site : https://foolslabs.com — contact : contact@foolslabs.com.
 
@@ -70,7 +70,7 @@ Toutes les questions : /faq
 
 - Retours : 14 jours après réception, pot scellé (opercule intact)
 - Paiement : Stripe (carte bancaire, Apple Pay, Google Pay)
-- Fabrication : Union européenne, lots numérotés sur le pot
+- Fabrication : États-Unis, lots numérotés sur le pot ; expédition depuis l'Union européenne
 - FAQ : /faq — Livraison : /livraison-retours
 
 ## English

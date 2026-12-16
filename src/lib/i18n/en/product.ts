@@ -83,7 +83,7 @@ export const PRODUCT: Record<string, string> = {
   "Poudre à diluer, avec édulcorant": "Powder to mix with water, with sweetener",
   "Dans une dose": "In one serving",
   "FOOLS, c'est fiable ?": "Is FOOLS legit?",
-  "Oui. Le pot est fabriqué dans l'Union européenne, en façonnage chez un fabricant certifié. Chaque lot est numéroté sur le pot, et le tableau nutritionnel est imprimé au dos.": "Yes. The tub is made in the European Union, under contract by a certified manufacturer. Every batch is numbered on the tub, and the nutrition table is printed on the back.",
+  "Oui. Le pot est fabriqué aux États-Unis. Chaque lot est numéroté sur le pot, et le tableau nutritionnel est imprimé au dos.": "Yes. The tub is made in the USA. Every batch is numbered on the tub, and the nutrition table is printed on the back.",
   "Tu paies par Stripe (carte bancaire, Apple Pay, Google Pay) : tes données bancaires ne transitent jamais par nos serveurs.": "You pay through Stripe (card, Apple Pay, Google Pay): your bank details never pass through our servers.",
   "Tu reçois un e-mail de confirmation à la commande, puis un e-mail avec le suivi de ton colis. Et tu as 14 jours pour retourner un pot scellé.": "You get a confirmation email when you order, then an email with your parcel's tracking. And you have 14 days to return a sealed tub.",
   "C'est une dose très forte : l'équivalent de six à sept expressos": "That's a very high amount: the equivalent of six to seven espressos",

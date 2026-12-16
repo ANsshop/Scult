@@ -66,7 +66,7 @@ export async function Footer() {
             <PaymentMarks />
           </div>
           <div className="mt-6 flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
-            <p className="label text-discret">© {new Date().getFullYear()} FOOLS · {t("Fabriqué dans l'UE")}<span className="hidden md:inline"> · {t("Lot 001")}</span></p>
+            <p className="label text-discret">© {new Date().getFullYear()} FOOLS · {t("Fabriqué aux États-Unis")}<span className="hidden md:inline"> · {t("Lot 001")}</span></p>
             {/* Une balise <a>, pas <Link> : il faut un vrai chargement de page pour que l'intro joue */}
             <a href={en ? "/en?intro=1" : "/?intro=1"} className="label text-discret underline underline-offset-4 hover:text-rose">{t(FOOTER.replay)}</a>
           </div>

@@ -198,8 +198,8 @@ export const HOME: Record<string, string> = {
   "Carte bancaire, Apple Pay et Google Pay, via Stripe. Vos données bancaires ne transitent jamais par nos serveurs.":
     "Card, Apple Pay and Google Pay, via Stripe. Your card details never pass through our servers.",
   "Où sont fabriqués les produits ?": "Where are the products made?",
-  "Dans l'Union européenne, en façonnage chez un fabricant certifié. Chaque lot est numéroté sur le pot (LOT 001 pour la première série) et le tableau nutritionnel est imprimé au dos.":
-    "In the European Union, contract-made by a certified manufacturer. Every batch is numbered on the tub (LOT 001 for the first run) and the nutrition table is printed on the back.",
+  "Aux États-Unis. Les colis, eux, partent d'entrepôts situés dans l'Union européenne. Chaque lot est numéroté sur le pot (LOT 001 pour la première série) et le tableau nutritionnel est imprimé au dos.":
+    "In the USA. Parcels ship from warehouses in the European Union. Every batch is numbered on the tub (LOT 001 for the first run) and the nutrition table is printed on the back.",
 
   // la liste d'attente (formulaire, barre du bas, réponses de lib/waitlist/actions.ts)
   "Tu es sur la liste.": "You're on the list.",

@@ -52,7 +52,7 @@ export const COMMON: Record<string, string> = {
   "Règlement des jeux": "Game rules",
   "Complément alimentaire. Ne remplace pas une alimentation variée et équilibrée ni un mode de vie sain. Ne pas dépasser la dose journalière recommandée. Tenir hors de portée des jeunes enfants.": "Food supplement. Not a substitute for a varied, balanced diet and a healthy lifestyle. Do not exceed the recommended daily serving. Keep out of reach of young children.",
   "Paiement sécurisé": "Secure payment",
-  "Fabriqué dans l'UE": "Made in the EU",
+  "Fabriqué aux États-Unis": "Made in USA",
   "Lot 001": "Batch 001",
 };
 

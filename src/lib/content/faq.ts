@@ -99,6 +99,6 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     question: "Où sont fabriqués les produits ?",
     answer:
-      "Dans l'Union européenne, en façonnage chez un fabricant certifié. Chaque lot est numéroté sur le pot (LOT 001 pour la première série) et le tableau nutritionnel est imprimé au dos.",
+      "Aux États-Unis. Les colis, eux, partent d'entrepôts situés dans l'Union européenne. Chaque lot est numéroté sur le pot (LOT 001 pour la première série) et le tableau nutritionnel est imprimé au dos.",
   },
 ];

@@ -106,7 +106,7 @@ export function organizationJsonLd() {
         name: SITE_NAME,
         url: origin,
         logo: `${origin}/brand/logo-black.png`,
-        description: "FOOLS est une marque européenne de compléments alimentaires en poudre. Son produit : FOOLS Pre-Workout, un pré-workout goût fraise piquante dont chaque dosage est écrit sur le pot. Fabriqué dans l'Union européenne, lots numérotés.",
+        description: "FOOLS est une marque de compléments alimentaires en poudre. Son produit : FOOLS Pre-Workout, un pré-workout goût fraise piquante dont chaque dosage est écrit sur le pot. Fabriqué aux États-Unis, expédié depuis l'Union européenne, lots numérotés.",
         email: CONTACT_EMAIL,
         contactPoint: { "@type": "ContactPoint", contactType: "customer service", email: CONTACT_EMAIL, availableLanguage: "French" },
         hasMerchantReturnPolicy: returnPolicy(origin),

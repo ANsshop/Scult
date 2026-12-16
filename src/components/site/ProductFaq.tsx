@@ -67,7 +67,7 @@ export function ProductFaq({ description, offer, launch, flavour, className = ""
       question: t("FOOLS, c'est fiable ?"),
       body: (
         <>
-          <p>{t("Oui. Le pot est fabriqué dans l'Union européenne, en façonnage chez un fabricant certifié. Chaque lot est numéroté sur le pot, et le tableau nutritionnel est imprimé au dos.")}</p>
+          <p>{t("Oui. Le pot est fabriqué aux États-Unis. Chaque lot est numéroté sur le pot, et le tableau nutritionnel est imprimé au dos.")}</p>
           <p>{t("Tu paies par Stripe (carte bancaire, Apple Pay, Google Pay) : tes données bancaires ne transitent jamais par nos serveurs.")}</p>
           <p>{t("Tu reçois un e-mail de confirmation à la commande, puis un e-mail avec le suivi de ton colis. Et tu as 14 jours pour retourner un pot scellé.")}</p>
         </>
