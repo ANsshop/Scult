@@ -34,7 +34,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...editorial.filter((fr) => both(fr)).map((fr) => page(fr, "en")),
     // Les pages légales (CGV, mentions légales, confidentialité) sont en `noindex` : elles ne sont pas dans le sitemap,
     // qui ne liste que ce qu'on demande à Google d'indexer (audit d'indexation du 2026-12-16 : trois fausses alertes).
-    ...["/methode", "/faq", "/livraison-retours"].map((path) => ({ url: `${origin}${path}`, ...(both(path) ? { alternates: both(path)! } : {}) })),
+    ...["/methode", "/faq", "/livraison-retours", "/b2b", "/affiliation"].map((path) => ({ url: `${origin}${path}`, ...(both(path) ? { alternates: both(path)! } : {}) })),
     // La formule en anglais : comme sa version française, sans date (on ne connaît pas celle de sa dernière modification).
     ...(both("/methode") ? [{ url: `${origin}${localizePath("en", "/methode")}`, alternates: both("/methode")! }] : []),
   ];

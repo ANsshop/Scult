@@ -16,6 +16,7 @@ import { applyTracking } from "@/lib/store/shipping";
 import { adjustStock, saveProduct, saveVariant } from "@/lib/store/products";
 import { removePromo, savePromo } from "@/lib/store/promos";
 import { PLATFORMS, removePartner, savePartner } from "@/lib/store/partners";
+import { setRequestStatus } from "@/lib/store/requests";
 import { getSettings, saveSettings } from "@/lib/store/settings";
 import { LAUNCH_TAG } from "@/lib/launch";
 import { getCampaignTemplate } from "@/lib/content/campaign-templates";
@@ -296,6 +297,17 @@ export async function partnerAction(form: FormData) {
   if (!saved) back(page, { erreur: `Le lien « ${slug} » est déjà pris par un autre partenaire.` });
   revalidatePath("/admin", "layout");
   back(`/admin/influenceurs/${saved}`, { ok: `${name} enregistré.` });
+}
+
+/** Une demande reçue par /b2b ou /affiliation : la marquer traitée, ou la rouvrir. */
+export async function requestAction(form: FormData) {
+  await requireAdmin();
+  const id = uuid.safeParse(str(form, "id"));
+  if (!id.success) back("/admin/influenceurs", { erreur: "Demande introuvable." });
+  const done = str(form, "intent") !== "reopen";
+  await setRequestStatus(id.data!, done ? "done" : "new");
+  revalidatePath("/admin", "layout");
+  back("/admin/influenceurs", { ok: done ? "Demande marquée traitée." : "Demande rouverte." });
 }
 
 // — Réglages —

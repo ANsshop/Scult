@@ -10,6 +10,19 @@ import { readArrival, type Attribution } from "./attribution";
 const SID = "scult_sid";
 const ARRIVAL = "fools_arrivee";
 
+/**
+ * La provenance déjà notée dans l'onglet, ou `null` : pour un formulaire qui veut seulement la joindre à ce qu'il
+ * envoie (liste d'attente, demandes), sans rien créer. Elle n'existe que si la mesure d'audience a pu tourner.
+ */
+export function storedArrival(): Attribution | null {
+  try {
+    const kept = sessionStorage.getItem(ARRIVAL);
+    return kept ? (JSON.parse(kept) as Attribution) : null;
+  } catch {
+    return null;
+  }
+}
+
 export type Visit = { sid: string; device: "mobile" | "desktop" } & Attribution;
 
 export function currentVisit(): Visit | null {

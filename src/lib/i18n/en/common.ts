@@ -46,6 +46,8 @@ export const COMMON: Record<string, string> = {
   "Questions fréquentes": "FAQ",
   "Livraison & retours": "Shipping & returns",
   "Nous écrire": "Contact us",
+  "Professionnels (B2B)": "Business (B2B)",
+  "Programme d'affiliation": "Affiliate programme",
   "CGV": "Terms of sale",
   "Mentions légales": "Legal notice",
   "Confidentialité": "Privacy",

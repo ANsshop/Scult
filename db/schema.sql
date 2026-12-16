@@ -361,3 +361,22 @@ alter table orders add column if not exists partner_id uuid references partners(
 alter table orders add column if not exists payment_type text;
 alter table orders add column if not exists card_brand text;
 create index if not exists orders_partner_idx on orders (partner_id, paid_at desc);
+
+-- — Demandes des professionnels et des affiliés (ajouté le 2026-12-16 : pages /b2b et /affiliation) —
+-- Ce que quelqu'un envoie par le formulaire d'une de ces deux pages, pour qu'on lui réponde : rien n'est automatique.
+-- `company` : la société ou la salle (B2B) ; `platform` et `handle` : le réseau et le compte (affiliation).
+create table if not exists partner_requests (
+  id         uuid primary key default gen_random_uuid(),
+  kind       text not null check (kind in ('b2b', 'affiliation')),
+  name       text not null,
+  email      text not null,                              -- en minuscules
+  company    text,
+  platform   text,
+  handle     text,
+  country    text,
+  message    text,
+  source     text,                                       -- d'où venait la visite
+  status     text not null default 'new' check (status in ('new', 'done')),
+  created_at timestamptz not null default now()
+);
+create index if not exists partner_requests_status_idx on partner_requests (status, created_at desc);

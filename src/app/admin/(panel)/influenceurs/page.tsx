@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BTN_PRIMARY, Card, Empty, Flash, PageHeader, ROW, TABLE, TD, TH, TableWrap, Tag } from "@/components/admin/ui";
+import { requestAction } from "../../actions";
+import { BTN_GHOST, BTN_PRIMARY, Card, Empty, Flash, PageHeader, ROW, TABLE, TD, TH, TableWrap, Tag } from "@/components/admin/ui";
 import { requireAdmin } from "@/lib/admin/auth";
-import { dateShort, eur, num, share } from "@/lib/admin/format";
+import { dateShort, dateTime, eur, num, share } from "@/lib/admin/format";
+import { listRequests } from "@/lib/store/requests";
+import { platformName } from "@/lib/track/attribution";
 import { listPartners, platformLabel } from "@/lib/store/partners";
 import { siteOrigin } from "@/lib/seo";
 
@@ -11,7 +14,8 @@ export const metadata: Metadata = { title: "Influenceurs" };
 export default async function PartnersPage({ searchParams }: { searchParams: Promise<{ ok?: string; erreur?: string }> }) {
   await requireAdmin();
   const sp = await searchParams;
-  const partners = await listPartners();
+  const [partners, requests] = await Promise.all([listPartners(), listRequests()]);
+  const waiting = requests.filter((r) => r.status === "new").length;
   const origin = siteOrigin();
 
   return (
@@ -20,6 +24,39 @@ export default async function PartnersPage({ searchParams }: { searchParams: Pro
         <Link href="/admin/influenceurs/nouveau" className={BTN_PRIMARY}>Nouveau partenaire</Link>
       </PageHeader>
       <Flash ok={sp.ok} erreur={sp.erreur} />
+      {/* Les demandes reçues par les pages /b2b et /affiliation : à lire, à répondre par e-mail, puis à marquer traitées */}
+      {requests.length > 0 && (
+        <Card title={`Demandes reçues${waiting > 0 ? ` · ${waiting} à traiter` : ""}`} hint="Envoyées depuis les pages Professionnels et Programme d'affiliation du site. On y répond par e-mail." className="mb-3" flush>
+          <ul className="divide-y">
+            {requests.map((r) => {
+              const create = `/admin/influenceurs/nouveau?nom=${encodeURIComponent(r.company ?? r.name)}&compte=${encodeURIComponent(r.handle ?? "")}&plateforme=${encodeURIComponent(r.kind === "b2b" ? "salle" : r.platform ?? "autre")}`;
+              return (
+                <li key={r.id} className={`flex flex-wrap items-start gap-x-6 gap-y-3 px-5 py-4 ${r.status === "done" ? "opacity-55" : ""}`}>
+                  <div className="min-w-0 flex-1 basis-[22rem]">
+                    <p className="flex flex-wrap items-center gap-2 text-[0.9rem]">
+                      <Tag tone={r.status === "new" ? "rose" : "plain"}>{r.kind === "b2b" ? "Professionnel" : "Affiliation"}</Tag>
+                      <span className="font-semibold">{r.company ?? r.name}</span>
+                      {r.company && <span className="text-doux">{r.name}</span>}
+                    </p>
+                    <p className="mt-1 text-[0.8rem] text-discret">
+                      <a href={`mailto:${r.email}`} className="underline underline-offset-2 hover:text-texte">{r.email}</a>
+                      {r.handle && <> · {r.platform ? `${platformLabel(r.platform)} · ` : ""}{r.handle}</>}
+                      {r.country && <> · {r.country}</>}
+                      <> · {dateTime(r.created_at)}</>
+                      {r.source && <> · arrivé par {platformName(r.source)}</>}
+                    </p>
+                    {r.message && <p className="mt-2 whitespace-pre-line text-[0.875rem] leading-relaxed text-doux">{r.message}</p>}
+                  </div>
+                  <div className="flex shrink-0 flex-wrap items-center gap-2">
+                    {r.status === "new" && <Link href={create} className={`${BTN_GHOST} !h-9 !px-3.5 !text-[0.78rem]`}>Créer le partenaire</Link>}
+                    <form action={requestAction}><input type="hidden" name="id" value={r.id} />{r.status === "done" && <input type="hidden" name="intent" value="reopen" />}<button type="submit" className={`${BTN_GHOST} !h-9 !px-3.5 !text-[0.78rem]`}>{r.status === "new" ? "Marquer traitée" : "Rouvrir"}</button></form>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </Card>
+      )}
       <Card flush className="[&>div]:pt-0">
         {partners.length === 0 ? (
           <Empty title="Aucun partenaire.">Ajoutez un influenceur, une salle ou un média : vous aurez son lien à lui donner, et ses commandes à part.</Empty>

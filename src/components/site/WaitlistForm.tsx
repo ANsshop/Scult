@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState, useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { useI18n } from "@/lib/i18n/client";
+import { currentVisit, storedArrival } from "@/lib/track/session";
 import { joinWaitlistAction, type WaitlistState } from "@/lib/waitlist/actions";
 
 /**
@@ -23,8 +24,9 @@ export function WaitlistForm({ when, className = "" }: { when: string; className
   const { t, lp, lang } = useI18n();
 
   useEffect(() => {
-    let source = "";
-    try { source = sessionStorage.getItem("scult_source") ?? ""; } catch { /* stockage bloqué */ }
+    // La provenance notée par la mesure d'audience (lib/track/session.ts) ; sur la page d'arrivée, ce formulaire peut
+    // s'afficher avant elle : `currentVisit()` la calcule alors. Vide si le navigateur refuse le suivi.
+    const source = (storedArrival() ?? currentVisit())?.source ?? "";
     // eslint-disable-next-line react-hooks/set-state-in-effect -- lecture one-shot du navigateur
     setFrom({ source, device: window.matchMedia("(max-width: 767px)").matches ? "mobile" : "desktop" });
   }, []);

@@ -6,8 +6,8 @@ import { db } from "@/lib/db";
  * plusieurs codes promo. Une commande lui revient si elle est passée avec un de ses codes, sinon si la visite qui
  * l'a payée est arrivée par son lien (voir `createOrderInDb`, store/orders.ts).
  */
-export const PLATFORMS = [["tiktok", "TikTok"], ["instagram", "Instagram"], ["youtube", "YouTube"], ["snapchat", "Snapchat"], ["twitch", "Twitch"], ["salle", "Salle de sport"], ["autre", "Autre"]] as const;
-export const platformLabel = (id: string) => PLATFORMS.find(([k]) => k === id)?.[1] ?? id;
+// La liste des plateformes vit dans lib/content/partners.ts (le formulaire public la lit aussi).
+export { PLATFORMS, platformLabel } from "@/lib/content/partners";
 
 export type Partner = { id: string; name: string; slug: string; platform: string; handle: string | null; note: string | null; is_active: boolean; created_at: Date };
 export type PartnerWithStats = Partner & { codes: string[]; visits: number; orders: number; code_orders: number; revenue_cents: number; discount_cents: number; last_order_at: Date | null };
