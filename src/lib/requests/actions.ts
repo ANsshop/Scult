@@ -43,7 +43,8 @@ export async function sendRequestAction(_prev: RequestState, form: FormData): Pr
     return { ok: false, message: bad === "email" ? "Cette adresse e-mail n'est pas valide." : bad === "name" ? (vous ? "Indiquez votre nom." : "Indique ton nom.") : "Le formulaire est incomplet ou trop long." };
   }
   const r = parsed.data;
-  if (r.kind === "b2b" && !r.company) return { ok: false, message: "Indiquez le nom de votre société ou de votre salle." };
+  if (r.kind === "b2b" && !r.company) return { ok: false, message: "Indiquez le nom de votre société." };
+  if (r.kind === "b2b" && !r.handle) return { ok: false, message: "Indiquez l'adresse de votre site." };
   if (r.kind === "affiliation" && !r.handle) return { ok: false, message: "Indique ton compte ou le lien de ta page." };
   if (!hasDb()) return { ok: false, message: "Les demandes ne sont pas encore ouvertes ici. Par e-mail : contact@foolslabs.com." };
   try {
@@ -52,8 +53,8 @@ export async function sendRequestAction(_prev: RequestState, form: FormData): Pr
     const to = process.env.ORDERS_NOTIFY_EMAIL;
     if (created && to && emailReady()) {
       const site = siteOrigin();
-      const title = r.kind === "b2b" ? "Nouvelle demande professionnelle" : "Nouvelle demande d'affiliation";
-      const lines = [["Nom", r.name], ["E-mail", r.email], ["Société", r.company], ["Plateforme", r.platform], ["Compte", r.handle], ["Pays", r.country], ["Message", r.message]].filter(([, v]) => v) as [string, string][];
+      const title = r.kind === "b2b" ? "Nouvelle demande de revendeur" : "Nouvelle demande d'affiliation";
+      const lines = [["Nom", r.name], ["E-mail", r.email], ["Société", r.company], ["Plateforme", r.platform], [r.kind === "b2b" ? "Site" : "Compte", r.handle], ["Pays", r.country], ["Message", r.message]].filter(([, v]) => v) as [string, string][];
       await sendEmail({
         to,
         subject: `${title} · ${r.company ?? r.handle ?? r.name}`,

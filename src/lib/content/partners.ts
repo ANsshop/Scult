@@ -13,18 +13,19 @@ export const platformLabel = (id: string) => PLATFORMS.find(([k]) => k === id)?.
  */
 export const B2B = {
   path: "/b2b",
-  eyebrow: "Professionnels",
-  title: { main: "FOOLS,", accent: "chez vous." },
-  seo: { title: "Professionnels : revendre FOOLS Pre-Workout (B2B)", description: "Salles de sport, boutiques de nutrition, coachs : proposez FOOLS Pre-Workout à vos adhérents et à vos clients. Envoyez votre demande, nos conditions pour les professionnels vous sont envoyées par e-mail." },
-  intro: "Salle de sport, boutique de nutrition, coach : vous voulez proposer FOOLS Pre-Workout à vos adhérents ou à vos clients ? Envoyez-nous votre demande, nous vous répondons par e-mail.",
+  // 2026-12-16, sa précision : « quand je dis B2B, les revendeurs sur internet » — le produit ne se vend ni en magasin
+  // ni en salle. La page ne s'adresse donc qu'à qui revend en ligne.
+  eyebrow: "Revendeurs en ligne",
+  title: { main: "FOOLS,", accent: "sur votre site." },
+  seo: { title: "Revendeurs en ligne : vendre FOOLS Pre-Workout sur votre site (B2B)", description: "Vous vendez de la nutrition sportive sur internet ? Proposez FOOLS Pre-Workout sur votre site. Envoyez votre demande, nos conditions pour les revendeurs vous sont envoyées par e-mail." },
+  intro: "Vous vendez de la nutrition sportive sur internet et vous voulez proposer FOOLS Pre-Workout sur votre site ? Envoyez-nous votre demande, nous vous répondons par e-mail.",
   who: [
-    ["Salles de sport", "Au comptoir, à l'accueil ou au distributeur."],
-    ["Boutiques de nutrition", "En rayon ou en ligne."],
-    ["Coachs et clubs", "Pour vos adhérents et vos groupes."],
+    ["Boutiques en ligne", "Vous vendez sur votre propre site."],
+    ["En ligne uniquement", "FOOLS ne se vend ni en magasin ni en salle : la revente se fait sur internet."],
   ],
   steps: [
-    ["Votre demande", "Dites-nous qui vous êtes et ce que vous envisagez, avec le formulaire ci-dessous."],
-    ["Nos conditions", "Nous vous envoyons par e-mail nos conditions pour les professionnels : tarifs, quantités, livraison. Elles ne sont pas publiées sur le site."],
+    ["Votre demande", "Dites-nous qui vous êtes et sur quel site vous vendez, avec le formulaire ci-dessous."],
+    ["Nos conditions", "Nous vous envoyons par e-mail nos conditions pour les revendeurs : tarifs, quantités, livraison. Elles ne sont pas publiées sur le site."],
     ["Votre commande", "Si elles vous conviennent, nous organisons la première commande avec vous."],
   ],
   form: { title: "Votre demande", note: "Vos coordonnées servent à vous répondre, et à rien d'autre." },

@@ -26,15 +26,15 @@ export default async function PartnersPage({ searchParams }: { searchParams: Pro
       <Flash ok={sp.ok} erreur={sp.erreur} />
       {/* Les demandes reçues par les pages /b2b et /affiliation : à lire, à répondre par e-mail, puis à marquer traitées */}
       {requests.length > 0 && (
-        <Card title={`Demandes reçues${waiting > 0 ? ` · ${waiting} à traiter` : ""}`} hint="Envoyées depuis les pages Professionnels et Programme d'affiliation du site. On y répond par e-mail." className="mb-3" flush>
+        <Card title={`Demandes reçues${waiting > 0 ? ` · ${waiting} à traiter` : ""}`} hint="Envoyées depuis les pages Revendeurs en ligne et Programme d'affiliation du site. On y répond par e-mail." className="mb-3" flush>
           <ul className="divide-y">
             {requests.map((r) => {
-              const create = `/admin/influenceurs/nouveau?nom=${encodeURIComponent(r.company ?? r.name)}&compte=${encodeURIComponent(r.handle ?? "")}&plateforme=${encodeURIComponent(r.kind === "b2b" ? "salle" : r.platform ?? "autre")}`;
+              const create = `/admin/influenceurs/nouveau?nom=${encodeURIComponent(r.company ?? r.name)}&compte=${encodeURIComponent(r.handle ?? "")}&plateforme=${encodeURIComponent(r.kind === "b2b" ? "autre" : r.platform ?? "autre")}`;
               return (
                 <li key={r.id} className={`flex flex-wrap items-start gap-x-6 gap-y-3 px-5 py-4 ${r.status === "done" ? "opacity-55" : ""}`}>
                   <div className="min-w-0 flex-1 basis-[22rem]">
                     <p className="flex flex-wrap items-center gap-2 text-[0.9rem]">
-                      <Tag tone={r.status === "new" ? "rose" : "plain"}>{r.kind === "b2b" ? "Professionnel" : "Affiliation"}</Tag>
+                      <Tag tone={r.status === "new" ? "rose" : "plain"}>{r.kind === "b2b" ? "Revendeur" : "Affiliation"}</Tag>
                       <span className="font-semibold">{r.company ?? r.name}</span>
                       {r.company && <span className="text-doux">{r.name}</span>}
                     </p>

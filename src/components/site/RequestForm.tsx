@@ -8,7 +8,8 @@ import { sendRequestAction, type RequestState } from "@/lib/requests/actions";
 import { currentVisit, storedArrival } from "@/lib/track/session";
 
 /**
- * Le formulaire des pages /b2b (« vous ») et /affiliation (« tu ») : qui écrit, comment lui répondre, et son message.
+ * Le formulaire des pages /b2b (« vous » : un revendeur en ligne, sa société et son site) et /affiliation (« tu » :
+ * où il publie et son compte) : qui écrit, comment lui répondre, et son message.
  * La demande part dans l'admin (Influenceurs → Demandes) et la boutique en est prévenue par e-mail ; rien n'est
  * automatique derrière. Avec elle part la provenance de la visite, comme pour la liste d'attente.
  * `site` est un piège à robots : un champ invisible, qu'un visiteur ne remplit jamais.
@@ -41,13 +42,14 @@ export function RequestForm({ kind, note }: { kind: "b2b" | "affiliation"; note:
       <label className="block"><span className={LABEL}>E-mail</span><input name="email" type="email" required autoComplete="email" inputMode="email" maxLength={254} className="input mt-2 h-12" /></label>
       {vous ? (
         <>
-          <label className="block"><span className={LABEL}>Société ou salle</span><input name="company" required autoComplete="organization" maxLength={120} className="input mt-2 h-12" /></label>
-          <label className="block"><span className={LABEL}>Pays</span><input name="country" autoComplete="country-name" maxLength={60} className="input mt-2 h-12" /></label>
+          <label className="block"><span className={LABEL}>Société</span><input name="company" required autoComplete="organization" maxLength={120} className="input mt-2 h-12" /></label>
+          <label className="block"><span className={LABEL}>Adresse de votre site</span><input name="handle" required inputMode="url" autoCapitalize="none" maxLength={160} className="input mt-2 h-12" /></label>
+          <label className="block sm:col-span-2"><span className={LABEL}>Pays</span><input name="country" autoComplete="country-name" maxLength={60} className="input mt-2 h-12 sm:max-w-[calc(50%-0.5rem)]" /></label>
         </>
       ) : (
         <>
           <label className="block"><span className={LABEL}>Où tu publies</span>
-            <select name="platform" defaultValue="tiktok" className="input mt-2 h-12">{PLATFORMS.map(([k, label]) => <option key={k} value={k}>{label}</option>)}</select>
+            <select name="platform" defaultValue="tiktok" className="input mt-2 h-12">{PLATFORMS.filter(([k]) => k !== "salle").map(([k, label]) => <option key={k} value={k}>{label}</option>)}</select>
           </label>
           <label className="block"><span className={LABEL}>Ton compte ou le lien de ta page</span><input name="handle" required maxLength={160} autoCapitalize="none" className="input mt-2 h-12" /></label>
         </>

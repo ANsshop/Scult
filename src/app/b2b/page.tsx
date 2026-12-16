@@ -11,8 +11,8 @@ import { breadcrumbJsonLd } from "@/lib/seo";
 export const metadata: Metadata = { title: B2B.seo.title, description: B2B.seo.description, alternates: { canonical: B2B.path } };
 
 /**
- * La page des professionnels (2026-12-16, « rajoute une page B2B ») : salles, boutiques, coachs qui veulent proposer
- * le pot. Pas de tarif ni de minimum affichés — ils sont envoyés en réponse à la demande (lib/content/partners.ts).
+ * La page des revendeurs en ligne (2026-12-16, « rajoute une page B2B », puis « quand je dis B2B, les revendeurs sur
+ * internet » : le produit ne se vend ni en magasin ni en salle). Pas de tarif ni de minimum affichés — ils sont envoyés en réponse à la demande (lib/content/partners.ts).
  * Les faits sur le produit sont ceux du site : la ligne de doses du hero, le lieu de fabrication des mentions légales.
  */
 const FACTS = [

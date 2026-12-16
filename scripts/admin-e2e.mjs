@@ -302,24 +302,28 @@ check("boutique ouverte : le bouton d'achat revient", (await visitor.locator('ma
 await visitorCtx.close();
 await db.query("delete from waitlist where email like '%@liste.test'");
 
-// Pages /b2b et /affiliation : la demande est gardée, la boutique prévenue, l'admin la montre et la traite
+// Pages /b2b (revendeurs en ligne) et /affiliation : la demande est gardée, la boutique prévenue, l'admin la montre et la traite
 await db.query("delete from partner_requests where email like '%@demande.test'");
 await page.addInitScript(() => { try { localStorage.setItem("fools-ticket", "fini"); localStorage.setItem("scult_intro_vue", "1"); } catch {} }); // ni ticket ni intro par-dessus le formulaire
 const fromReq = (await sent()).length;
 await page.goto(base + "/b2b");
-check("page B2B : titre, pas de crochet ni de chiffre inventé", (await page.textContent("h1")).includes("chez vous") && !/à compléter|TODO|commission de|%\s*de commission/.test(await page.textContent("main")));
+check("page B2B : titre, pas de crochet ni de chiffre inventé", (await page.textContent("h1")).includes("sur votre site") && !/en magasin ou|au comptoir|adhérents/i.test(await page.textContent("main")) && !/à compléter|TODO|commission de|%\s*de commission/.test(await page.textContent("main")));
 await page.fill('input[name="name"]', "Test Pro");
 await page.fill('input[name="email"]', "Pro@Demande.test");
 await page.click('button:has-text("Envoyer la demande")');
 await page.waitForSelector('[role="alert"]:has-text("société")');
 check("B2B sans société : refusé avec un message", (await one("select count(*)::int n from partner_requests where email = 'pro@demande.test'")).n === 0);
-await page.fill('input[name="company"]', "Salle de Test");
+await page.fill('input[name="company"]', "Boutique de Test");
+await page.click('button:has-text("Envoyer la demande")');
+await page.waitForSelector('[role="alert"]:has-text("site")');
+check("B2B sans site : refusé, la saisie reste en place", (await page.inputValue('input[name="company"]')) === "Boutique de Test" && (await one("select count(*)::int n from partner_requests where email = 'pro@demande.test'")).n === 0);
+await page.fill('input[name="handle"]', "boutique-de-test.example");
 await page.fill('textarea[name="message"]', "Vingt pots pour commencer.");
 await page.click('button:has-text("Envoyer la demande")');
 await page.waitForSelector('[role="status"]');
 const reqB = await one("select * from partner_requests where email = 'pro@demande.test'");
-check("demande B2B gardée : société, message, adresse en minuscules", reqB?.kind === "b2b" && reqB.company === "Salle de Test" && reqB.message.includes("Vingt pots") && reqB.status === "new", JSON.stringify(reqB && { k: reqB.kind, c: reqB.company }));
-check("la boutique est prévenue par e-mail", (await sent()).slice(fromReq).some((m) => m.subject.includes("demande professionnelle") && m.html.includes("Salle de Test")));
+check("demande B2B gardée : société, message, adresse en minuscules", reqB?.kind === "b2b" && reqB.company === "Boutique de Test" && reqB.handle === "boutique-de-test.example" && reqB.message.includes("Vingt pots") && reqB.status === "new", JSON.stringify(reqB && { k: reqB.kind, c: reqB.company }));
+check("la boutique est prévenue par e-mail", (await sent()).slice(fromReq).some((m) => m.subject.includes("demande de revendeur") && m.html.includes("Boutique de Test")));
 await page.goto(base + "/affiliation");
 await page.fill('input[name="name"]', "Test Créateur");
 await page.fill('input[name="email"]', "createur@demande.test");
@@ -331,8 +335,8 @@ const reqA = await one("select * from partner_requests where email = 'createur@d
 check("demande d'affiliation gardée : plateforme et compte", reqA?.kind === "affiliation" && reqA.platform === "instagram" && reqA.handle === "@test.createur");
 await page.goto(base + "/admin/influenceurs");
 const demandes = await page.textContent("main");
-check("admin : les deux demandes sont listées, à traiter", demandes.includes("Salle de Test") && demandes.includes("@test.createur") && /2 à traiter|à traiter/.test(demandes));
-await Promise.all([page.waitForURL(/ok=/), page.locator('li:has-text("Salle de Test") button:has-text("Marquer traitée")').click()]);
+check("admin : les deux demandes sont listées, à traiter", demandes.includes("Boutique de Test") && demandes.includes("@test.createur") && /2 à traiter|à traiter/.test(demandes));
+await Promise.all([page.waitForURL(/ok=/), page.locator('li:has-text("Boutique de Test") button:has-text("Marquer traitée")').click()]);
 check("admin : une demande se marque traitée", (await one("select status from partner_requests where email = 'pro@demande.test'")).status === "done");
 await page.goto(base + "/admin/influenceurs");
 await page.locator('li:has-text("@test.createur") a:has-text("Créer le partenaire")').click();
