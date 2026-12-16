@@ -18,7 +18,7 @@ export default function Page() {
           <section><h2>4. Livraison</h2><p>Zones, tarifs et délais sont détaillés sur la page Livraison &amp; retours. Au-delà de 30 jours de retard, l&apos;acheteur peut annuler et être remboursé.</p></section>
           <section><h2>5. Rétractation</h2><p>14 jours à compter de la réception, sans justification, pour tout pot scellé. Conformément à l&apos;article L.221-28 du Code de la consommation, un pot descellé ne peut être repris pour des raisons d&apos;hygiène.</p></section>
           <section><h2>6. Garanties</h2><p>Garantie légale de conformité (art. L.217-3 et s. du Code de la consommation) et garantie des vices cachés (art. 1641 et s. du Code civil).</p></section>
-          <section><h2>7. Litiges</h2><p>Droit français. Médiateur de la consommation : [médiateur — à compléter] (art. L.616-1 du Code de la consommation). Plateforme européenne de règlement en ligne des litiges : ec.europa.eu/consumers/odr.</p></section>
+          <section><h2>7. Litiges</h2><p>Droit français. Plateforme européenne de règlement en ligne des litiges : ec.europa.eu/consumers/odr.</p></section>
         </LegalPage>
       </main>
       <Footer />
