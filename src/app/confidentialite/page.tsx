@@ -17,7 +17,7 @@ export default function Page() {
           {/* Ce que mesure le site (components/site/Suivi.tsx, api/suivi) : à tenir à jour avec le code. */}
           <section><h2>Mesure d&apos;audience</h2><p>Pour savoir combien de personnes visitent le site et d&apos;où elles viennent, nous notons chaque visite : les pages vues, le site ou le réseau d&apos;où vous arrivez (et, s&apos;il y en a une, l&apos;étiquette du lien que vous avez suivi), le type d&apos;appareil (téléphone ou ordinateur) et votre pays. Le pays est déduit de votre adresse IP à votre arrivée ; l&apos;adresse elle-même n&apos;est pas gardée. La visite est repérée par un identifiant tiré au hasard, gardé dans l&apos;onglet de votre navigateur et oublié à sa fermeture : pas de cookie, pas de compte, pas de suivi d&apos;un site à l&apos;autre. Si vous passez commande, la provenance de la visite est notée sur la commande. Rien de tout cela n&apos;est mesuré si votre navigateur demande à ne pas être suivi (« Do Not Track » ou « Global Privacy Control »).</p></section>
           <section><h2>Cookies</h2><p>Le site n&apos;utilise aucun cookie de suivi publicitaire. Le panier est conservé dans le stockage local de votre navigateur.</p></section>
-          <section><h2>Vos droits</h2><p>Accès, rectification, effacement, portabilité : écrivez à contact@foolslabs.com. Responsable de traitement : [à compléter].</p></section>
+          <section><h2>Vos droits</h2><p>Accès, rectification, effacement, portabilité : écrivez à contact@foolslabs.com. Responsable de traitement : PTM Guiz Holdings LLC, 30 North Gould Street, Sheridan, WY 82801, États-Unis.</p></section>
         </LegalPage>
       </main>
       <Footer />
