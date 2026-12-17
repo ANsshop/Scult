@@ -7,7 +7,7 @@ import { FaqPreview } from "@/components/site/FaqPreview";
 import { GymDrawSection } from "@/components/site/GymDraw";
 import { DoseSection } from "@/components/site/KeyFacts";
 import { UgcSection } from "@/components/site/UgcSection";
-import { OfferRecap, OfferSteps } from "@/components/site/Offre";
+import { OfferRecap } from "@/components/site/Offre";
 import { getLaunch } from "@/lib/launch";
 import { JsonLd } from "@/components/site/JsonLd";
 import { organizationJsonLd } from "@/lib/seo";
@@ -19,7 +19,7 @@ export const metadata = { alternates: { canonical: "/", languages: { fr: "/", en
 /**
  * Boutique mono-produit : toute la page d'accueil mène à la fiche de FOOLS
  * (le hero, puis le pot 3D du slider). Depuis le 2026-12-03, l'ordre suit celui d'une page de vente à la
- * façon d'Arntreal : le produit, l'offre en trois étapes, les vidéos, la dose, les questions, l'offre rappelée. La section « formule », avec son pot
+ * façon d'Arntreal : le produit, les vidéos, la dose, les questions, l'offre rappelée (l'offre en trois étapes, « Comment ça marche. », a été retirée le 2026-12-17). La section « formule », avec son pot
  * qui tournait au défilement, a été retirée le 2026-11-26 : elle doublait le
  * slider ; la formule se lit sur la fiche (`/produits/pre-workout#formule`). La bande de
  * texte qui glissait sous le hero a été retirée le même jour.
@@ -44,8 +44,7 @@ export default async function Home() {
       <main>
         <Hero />
         <Slider buy={buy} />
-        {/* L'offre en trois étapes numérotées, juste sous le produit (architecture Arntreal, 2026-12-03) */}
-        {offer && <OfferSteps offer={offer} launch={launch} base="/produits/pre-workout" />}
+        {/* La section « Comment ça marche. » (l'offre en trois étapes) a été retirée le 2026-12-17, à sa demande. */}
         {/* Le pot dans des mains, en vidéos verticales (2026-11-29) : des vidéos de la marque (fabriquées par IA ; mention retirée le 2026-12-03, voir lib/content/ugc.ts) */}
         <UgcSection />
         {/* Ce qu'il y a dans une dose, en liste claire, et le complexe Focus à côté (façon BioTechUSA, 2026-11-29) */}

@@ -152,12 +152,6 @@ export const KEY_FACTS = {
  */
 export const OFFRE = {
   eyebrow: "L'offre",
-  heading: "Comment ça marche.",
-  steps: [
-    { title: "Choisis ton pot" },
-    { title: "Ajoute le deuxième" },
-    { title: "On te livre" },
-  ],
   cta: "Choisir mes pots",
   recap: { eyebrow: "L'offre", single: "1 pot", pack: "Le pack de 2" },
 };

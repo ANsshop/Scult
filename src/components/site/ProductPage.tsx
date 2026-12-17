@@ -14,6 +14,7 @@ import { FocusContents, KeyFacts } from "./KeyFacts";
 import { GymDraw } from "./GymDraw";
 import { OfferRecap, SectionHead, Steps } from "./Offre";
 import { PaymentMarks } from "./PaymentMarks";
+import { ProductMosaic } from "./ProductMosaic";
 import FORMULE from "@/lib/content/cri-formule.json";
 import { DEFAULT_FLAVOUR, getFlavour } from "@/lib/content/flavours";
 import { POCHONS, pochonsImage } from "@/lib/content/pochons";
@@ -67,18 +68,25 @@ export function ProductPage({ product, offer, launch }: { product: Product; offe
   const skus = Object.fromEntries((offer?.flavours ?? []).map((id) => [id, offer!.singles[id]!.item.sku])) as Partial<Record<FlavourId, string>>;
   return (
     <FlavourProvider flavours={offer?.flavours ?? []}>
-      <Container className="grid gap-7 pb-20 pt-4 md:grid-cols-[1.15fr_1fr] md:gap-16 md:pb-28 md:pt-12">
-        {/* Ordinateur : la galerie reste à l'écran pendant qu'on lit la colonne de droite */}
-        <div className="min-w-0 md:sticky md:top-28 md:self-start">
+      {/* La grille du haut (2026-12-17, à la façon de la fiche de Kosmetik) : à gauche la galerie puis la mosaïque de
+          photos et de chiffres, à droite le bloc d'achat. Sur téléphone : la galerie, le bloc d'achat, puis la mosaïque. */}
+      <Container className="grid gap-7 pb-20 pt-4 md:grid-cols-[1.15fr_1fr] md:grid-rows-[auto_1fr] md:gap-x-16 md:gap-y-3 md:pb-28 md:pt-12">
+        <div className="min-w-0 md:col-start-1 md:row-start-1">
           {offer ? <FlavourGallery fallback={product.images} /> : <ProductGallery images={product.images} />}
         </div>
-        <div id="commander" className="scroll-mt-28 md:sticky md:top-28 md:self-start">
+        <div id="commander" className="scroll-mt-28 md:col-start-2 md:row-span-2 md:row-start-1 md:self-start">
           <p className="label text-discret">{t(product.categorySlug === "packs" ? "Pack" : "Poudre")} · <FlavourSku skus={skus} fallback={product.variant.sku} /></p>
           {/* Le nom, et ce que c'est : les deux dans le titre de la page, pour les lecteurs comme pour les moteurs */}
           <h1 className="mt-4">
             <span className="display block text-[clamp(2.6rem,6vw,5rem)]">{t(product.name)}</span>
             {info?.label && <span className="display mt-2 block text-[clamp(1.1rem,2.2vw,1.6rem)] text-doux">{t(info.label)}</span>}
           </h1>
+          {/* Trois faits en pastilles, sous le titre : le poids, les doses, le goût — et d'où vient le pot */}
+          {isCri && tags.length > 0 && (
+            <ul className="mt-5 flex flex-wrap gap-2">
+              {[...tags, "Fabriqué aux États-Unis"].map((tag) => <li key={tag} className="label rounded-full border border-texte/25 bg-white/70 px-3 py-1.5 !text-[0.66rem]">{t(tag)}</li>)}
+            </ul>
+          )}
           <p className="mt-6 flex items-baseline gap-3">
             <span className="text-2xl tabular-nums">{money(product.priceCents)}</span>
             {product.compareAtCents && product.compareAtCents > product.priceCents && (
@@ -116,16 +124,35 @@ export function ProductPage({ product, offer, launch }: { product: Product; offe
           {info?.caffeineWarning && (
             <p className="mt-4 rounded-chip border border-rose px-4 py-3 text-sm">{t(info.caffeineWarning)}</p>
           )}
+          {/* Le paiement sécurisé, tout de suite sous le bouton (comme sur la fiche de Kosmetik) : on le voit avant de payer */}
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
+            <span className="flex items-center gap-1.5 text-[0.8rem] text-doux">
+              <svg aria-hidden viewBox="0 0 22 22" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5.5 10.5h11v9h-11zM8 10.5V7.5a3 3 0 016 0v3" /></svg>
+              {t("Paiement sécurisé")}
+            </span>
+            <PaymentMarks />
+          </div>
+          <Reassurance className="mt-5" />
           {/* Le tirage au sort « 1 an de salle », en encart sous le bouton d'achat, à la façon des fiches d'Arntreal (2026-12-04) */}
           {isCri && <GymDraw launch={launch} className="mt-5" />}
+          {/* Les doses sont sur le pot : une ligne qui mène au tableau de la formule */}
+          {isCri && (
+            <a href="#formule" className="group mt-5 flex items-center gap-3.5 rounded-card border bg-white p-4 transition-colors hover:border-rose">
+              <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-rose text-noir">
+                <svg viewBox="0 0 22 22" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 11.5l4 4 8-9" /></svg>
+              </span>
+              <span className="min-w-0 flex-1 text-[0.92rem] leading-snug">
+                <strong className="block font-semibold">{t("Chaque dosage est écrit sur le pot.")}</strong>
+                <span className="text-doux">{t("Voir ce qu'il y a dans une dose")} <span aria-hidden className="inline-block transition-transform group-hover:translate-x-1">→</span></span>
+              </span>
+            </a>
+          )}
           {/* L'essentiel en une liste, comme sur les fiches de BioTechUSA : les chiffres d'une dose, le complexe Focus en tête d'affiche */}
           {product.slug === "cri" && <KeyFacts link className="mt-5" />}
-          <Reassurance className="mt-7" />
-          {/* Les moyens de paiement, sous les garanties : on les voit avant de payer, pas seulement en pied de page */}
-          <PaymentMarks className="mt-5" />
           {/* La description et les questions d'avant achat, en cases à déplier, sous le bloc d'achat : la pile d'Arntreal */}
           {isCri && <ProductFaq description={product.description} offer={offer} launch={launch} flavour={gout} className="mt-8" />}
         </div>
+        {isCri && <ProductMosaic unitPriceCents={product.priceCents} className="md:col-start-1 md:row-start-2 md:self-start" />}
       </Container>
 
       {/* ── Sous le bloc d'achat : la page de vente, déroulée en sections (architecture Arntreal, 2026-12-03) ── */}

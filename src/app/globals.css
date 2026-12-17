@@ -472,3 +472,9 @@ body:has(.admin) { background: #f4f3f0; }
 @keyframes admin-pouls-point { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 .admin-pouls-point { animation: admin-pouls-point 1.8s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .admin-pouls, .admin-pouls-point { animation: none; } }
+
+/* Les étapes numérotées (components/site/Offre.tsx, `Steps`) : le grand chiffre en contour rose dans l'angle de la carte */
+.chiffre-contour { color: transparent; -webkit-text-stroke: 1.5px var(--color-rose); paint-order: stroke fill; opacity: 0.22; }
+
+/* La mosaïque de la fiche produit (ProductMosaic.tsx) : les tuiles de chiffres portent un halo rose */
+.mosaique-halo { background-image: radial-gradient(90% 70% at 85% 8%, rgb(255 46 147 / 0.32), transparent 70%); }

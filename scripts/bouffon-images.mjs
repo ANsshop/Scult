@@ -70,6 +70,9 @@ const IMAGES = {
   // contraster un peu ») : c'est elle qui est dans la section ; la version sombre reste sur /apercu/bouffon-3d.
   // Même commande de reprise, avec docs/3d/mascotte/pot-avant/tirage-scene-blanc-photo.jpg.
   "tirage-scene-blanc": { local: "docs/refonte-bouffon/sources/tirage-scene-blanc.jpg", widths: [480, 800, 1200, 1792] },
+  // Le bouffon qui tend le pot sous la lampe (la source des créas « dose » et de l'e-mail « C'est parti. ») : dans la
+  // mosaïque de la fiche produit depuis le 2026-12-17 (components/site/ProductMosaic.tsx).
+  "pot-avant-serre-net": { local: "docs/refonte-bouffon/sources/pot-avant-serre-net.jpg", widths: [480, 800, 1200] },
   // La photo d'avant de cette section (le bouffon sur son banc, les clés à la main) : plus affichée, gardée.
   "bouffon-cles": { file: "hf_20261204_101403_9bb7c593-e5f7-40f4-9d15-063cf1258228.png", widths: [480, 800, 1200, 1792] },
   "bouffon-face": { file: "hf_20261124_211831_7a9d9a94-9fbc-4c83-877d-2edd84efc413.png", widths: [480, 800, 1200, 1792] },

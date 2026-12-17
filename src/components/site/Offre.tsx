@@ -6,18 +6,19 @@ import { getFlavour } from "@/lib/content/flavours";
 import { HERO, OFFRE } from "@/lib/content/site";
 import type { Launch } from "@/lib/launch";
 import { lp, money, t, tr } from "@/lib/i18n/server";
-import { FREE_SHIPPING_THRESHOLD_CENTS, SHIPPING_ZONES } from "@/lib/shipping";
+import { FREE_SHIPPING_THRESHOLD_CENTS } from "@/lib/shipping";
 
 /**
  * Les briques de la « page de vente » reprise d'Arntreal (2026-12-03, voir OFFRE dans lib/content/site.ts) :
- * un titre de section (petit libellé + grande phrase), des étapes numérotées 01 · 02 · 03, l'offre expliquée
- * en trois étapes, et l'offre rappelée en bas de page. Tous les boutons ramènent au bloc d'achat de la fiche.
+ * un titre de section (petit libellé + grande phrase), des étapes numérotées 01 · 02 · 03, et l'offre rappelée en bas
+ * de page. Tous les boutons ramènent au bloc d'achat de la fiche. (L'offre expliquée en trois étapes, « Comment ça
+ * marche. », a été retirée de l'accueil le 2026-12-17, à sa demande.)
  *
  * Aucun chiffre n'est écrit à la main : prix du pot et du pack (catalogue), seuil de livraison offerte et
  * délais (lib/shipping), poids et doses (cri-formule.json).
  *
  * Langue (lib/i18n) : `SectionHead` et `Steps` affichent ce qu'on leur donne — c'est à qui les appelle de
- * traduire. `OfferSteps` et `OfferRecap` traduisent leurs propres phrases ; une phrase qui contient un chiffre
+ * traduire. `OfferRecap` traduit ses propres phrases ; une phrase qui contient un chiffre
  * passe entière par `t()`, et une règle de lib/i18n/en/home.ts la remet dans l'ordre anglais.
  */
 
@@ -31,17 +32,19 @@ export function SectionHead({ eyebrow, heading, id, className = "" }: { eyebrow?
   );
 }
 
-/** Des étapes numérotées, côte à côte sur ordinateur, l'une sous l'autre sur téléphone. */
+/**
+ * Des étapes numérotées, côte à côte sur ordinateur, l'une sous l'autre sur téléphone. Le numéro est un grand
+ * chiffre en contour rose, posé dans l'angle de la carte ; le titre est dans la police des titres.
+ */
 export function Steps({ items }: { items: { title: string; text: React.ReactNode }[] }) {
   return (
     <ol className={`grid gap-3 md:gap-5 ${items.length >= 3 ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
       {items.map((s, i) => (
-        <li key={s.title} className="flex gap-4 rounded-card border bg-white p-5 md:block md:p-7">
-          <span aria-hidden className="display shrink-0 text-[2.2rem] leading-none text-rose tabular-nums md:block md:text-[3rem]">{String(i + 1).padStart(2, "0")}</span>
-          <div className="md:mt-5">
-            <p className="text-[1.1rem] font-semibold leading-snug">{s.title}</p>
-            <p className="mt-1.5 text-[0.95rem] leading-relaxed text-doux">{s.text}</p>
-          </div>
+        <li key={s.title} className="carte-reflet relative overflow-hidden rounded-card border bg-white p-6 md:p-7">
+          <span aria-hidden className="chiffre-contour display pointer-events-none absolute -right-1 -top-3 text-[5.5rem] leading-none tabular-nums md:text-[7rem]">{String(i + 1).padStart(2, "0")}</span>
+          <p className="label relative text-rose">{String(i + 1).padStart(2, "0")}</p>
+          <p className="display relative mt-4 max-w-[80%] text-[1.35rem] !leading-[1.02] md:text-[1.5rem]">{s.title}</p>
+          <p className="relative mt-3 text-[0.95rem] leading-relaxed text-doux">{s.text}</p>
         </li>
       ))}
     </ol>
@@ -53,38 +56,6 @@ function offerCta(launch: Launch, base: string) {
   return launch.open
     ? { href: lp(`${base}#commander`), label: t(OFFRE.cta) }
     : { href: lp(`${base}#liste`), label: t(launch.waitlist ? `Être prévenu · ${launch.when}` : `Sortie · ${launch.when}`) };
-}
-
-const DAYS = [Math.min(...SHIPPING_ZONES.map((z) => z.delayDays[0])), Math.max(...SHIPPING_ZONES.map((z) => z.delayDays[1]))];
-
-/**
- * « Comment ça marche. » : l'offre en trois étapes — un pot, le deuxième moins cher, la livraison.
- * `base` : l'adresse de la fiche quand on est ailleurs (l'accueil), vide quand on y est déjà.
- */
-export function OfferSteps({ offer, launch, base = "", className = "" }: { offer: FlavourOffer; launch: Launch; base?: string; className?: string }) {
-  const { pack } = offer;
-  const texts: (React.ReactNode | null)[] = [
-    <>{t(`Un pot de ${FORMULE.poids}, ${FORMULE.doses} doses :`)} <strong className="font-semibold text-texte tabular-nums">{money(offer.unitPriceCents)}</strong>.</>,
-    pack && (
-      <>
-        {t(`Le pack de ${pack.units} :`)} <strong className="font-semibold text-texte tabular-nums">{money(pack.priceCents)}</strong> {t("au lieu de")} <span className="tabular-nums line-through">{money(pack.fullPriceCents)}</span>.
-        {offer.flavours.length > 1 && ` ${t("Le deuxième pot peut être d'un autre goût.")}`}
-      </>
-    ),
-    <>{t("Livraison offerte dès")} <strong className="font-semibold text-texte tabular-nums">{money(FREE_SHIPPING_THRESHOLD_CENTS)}</strong>. {t(`En Europe, sous ${DAYS[0]} à ${DAYS[1]} jours ouvrés.`)}</>,
-  ];
-  const offre = tr(OFFRE);
-  const items = offre.steps.map((s, i) => ({ title: s.title, text: texts[i] })).filter((s) => s.text);
-  const cta = offerCta(launch, base);
-  return (
-    <section id="offre" aria-labelledby="offre-titre" className={`scroll-mt-(--entete) border-b bg-surface ${className}`}>
-      <Container className="py-16 md:py-24">
-        <SectionHead eyebrow={offre.eyebrow} heading={offre.heading} id="offre-titre" />
-        <div className="mt-8 md:mt-12"><Steps items={items} /></div>
-        <ButtonLink href={cta.href} className="mt-8 w-full sm:w-auto md:mt-10 md:h-14 md:px-10">{cta.label}</ButtonLink>
-      </Container>
-    </section>
-  );
 }
 
 /**

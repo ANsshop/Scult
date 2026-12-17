@@ -19,7 +19,8 @@ import { lp, t, tr } from "@/lib/i18n/server";
  */
 const amount = (nom: string) => shortAmount(FORMULE.actifs.find((a) => a.nom === nom)?.quantite ?? "TODO");
 const COUNT = FORMULE.complexe.ingredients.length;
-const FACTS: { value: string; label: string; focus?: boolean }[] = [
+/** Les chiffres d'une dose, dans l'ordre de la liste ; la mosaïque de la fiche en reprend quelques-uns (ProductMosaic.tsx). */
+export const KEY_FIGURES: { value: string; label: string; focus?: boolean }[] = [
   { value: amount("L-citrulline"), label: "de L-citrulline" },
   { value: amount("Bêta-alanine"), label: "de bêta-alanine" },
   { value: amount("L-tyrosine"), label: "de L-tyrosine" },
@@ -40,7 +41,7 @@ export function KeyFacts({ className = "", link = false }: { className?: string;
     <div className={`rounded-card bg-surface p-5 md:p-6 ${className}`}>
       <p className="text-[1.05rem] font-semibold">{t(KEY_FACTS.title)}</p>
       <ul className="mt-4 space-y-2.5">
-        {FACTS.map((f) => (
+        {KEY_FIGURES.map((f) => (
           <li key={f.label} className="flex items-baseline gap-3 text-[0.95rem] leading-snug">
             <span aria-hidden className="relative top-[-0.1em] h-1.5 w-1.5 shrink-0 rounded-full bg-rose" />
             <span>

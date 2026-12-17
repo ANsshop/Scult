@@ -92,6 +92,8 @@ export function PurchaseOptions({ offer }: { offer: FlavourOffer }) {
                   </span>
                   <span className="mt-2 text-[0.82rem] leading-snug text-stone">
                     {DOSES_PER_UNIT * units} {t("doses")} · {perDose} {t("la dose")}
+                    {/* Ce que le pack fait gagner, en clair (comme les « économisez » de la fiche de Kosmetik) */}
+                    {off > 0 && <span className="mt-0.5 block font-medium text-klein tabular-nums">{t("Économise")} {money(fullCents - priceCents)}</span>}
                     {freeShipping && <span className="mt-0.5 block font-medium text-klein">{t("Livraison offerte")}</span>}
                   </span>
                 </span>

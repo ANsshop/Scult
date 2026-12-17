@@ -123,6 +123,7 @@ export const HOME: Record<string, string> = {
   "1 pot": "1 tub",
   "Le pack de 2": "The 2-pack",
   "au lieu de": "instead of",
+  "jours ouvrés": "working days",
   "Le deuxième pot peut être d'un autre goût.": "The second tub can be a different flavour.",
   "Livraison offerte dès": "Free shipping from",
 
