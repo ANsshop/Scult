@@ -17,6 +17,7 @@ import { Picture } from "./Picture";
 const TILE = "relative overflow-hidden rounded-card";
 const PHOTO = "absolute inset-0 h-full w-full object-cover";
 const SIZES = "(min-width: 768px) 27vw, 48vw";
+const DOS_SIZES = "(min-width: 768px) 27vw, (min-width: 640px) 48vw, 96vw";
 
 function Figure({ value, label, note, className = "" }: { value: string; label: string; note?: string; className?: string }) {
   return (
@@ -56,8 +57,16 @@ export function ProductMosaic({ unitPriceCents, className = "" }: { unitPriceCen
       {/* Sur le rose : la fin de la phrase du hero (HERO.text, lib/content/site.ts) */}
       <p className={`${TILE} display col-span-2 bg-rose px-6 py-8 text-center text-[clamp(1.7rem,4.4vw,3rem)] !leading-[0.95] text-noir md:py-11`}>{t("Zéro paillettes.")}</p>
 
-      <div aria-hidden className={`${TILE} aspect-[4/5] bg-white`}><Picture name="pre-workout-fools-detail-dos" alt="" sizes={SIZES} className={PHOTO} /></div>
-      <Figure value={t(doses.value)} label={t(doses.label)} note={`${money(Math.round(unitPriceCents / FORMULE.doses))} ${t("la dose")}`} className="aspect-[4/5]" />
+      {/* Le dos de l'étiquette, À PLAT et en entier (2026-12-17 : sur le pot, qui est rond, le début des lignes fuyait et
+          se lisait mal). Deux colonnes, comme sur l'étiquette ; sur téléphone, l'une sous l'autre, chacune à la largeur
+          de l'écran, pour que le texte reste lisible. Le même texte est en clair plus bas, dans « La formule ». */}
+      <div className={`${TILE} col-span-2 grid items-start bg-[#141414] sm:grid-cols-2`}>
+        <Picture name="pre-workout-fools-dos-composition" alt={t("Le dos de l'étiquette, à plat : le tableau de composition par dose de 20 g.")} sizes={DOS_SIZES} className="block h-auto w-full" />
+        <Picture name="pre-workout-fools-dos-mentions" alt={t("Le dos de l'étiquette, à plat : les ingrédients, les conseils d'utilisation et les précautions d'emploi.")} sizes={DOS_SIZES} className="block h-auto w-full" />
+      </div>
+
+      <div aria-hidden className={`${TILE} aspect-square bg-white`}><Picture name="pre-workout-fools-couvercle" alt="" sizes={SIZES} className={PHOTO} /></div>
+      <Figure value={t(doses.value)} label={t(doses.label)} note={`${money(Math.round(unitPriceCents / FORMULE.doses))} ${t("la dose")}`} className="aspect-square" />
 
       {/* D'où vient le pot : trois faits, ceux des mentions légales et de la FAQ */}
       <ul className={`${TILE} col-span-2 grid gap-px border bg-[#e1e0d9] sm:grid-cols-3`}>

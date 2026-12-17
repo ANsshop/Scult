@@ -141,7 +141,6 @@ const UI: Record<string, string> = {
   "Source :": "Source:",
   [`La formule · par dose journalière (1 dose = ${FORMULE.dose})`]: `The formula · per daily serving (1 serving = ${SERVING})`,
   "Voir FOOLS · la fiche complète": "See FOOLS · the full product page",
-  "Gros plan sur le dos du pot FOOLS : le tableau de composition par dose, les ingrédients et les conseils d'utilisation": "Close-up of the back of the FOOLS tub: the per-serving composition table, the ingredients and the directions for use",
   "Transparence": "Transparency",
   "Le tableau au dos. Le lot sur le pot.": "The table on the back. The batch on the tub.",
   "Composition": "Composition",

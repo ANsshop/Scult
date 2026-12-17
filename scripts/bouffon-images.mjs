@@ -100,11 +100,30 @@ const BLANC = {
   // Le couvercle vu de dessus : au milieu du cadre, à la largeur du pot debout.
   "pre-workout-fools-couvercle": { local: POT("couvercle"), canvas: GRAND, height: 0.46, centre: true, widths: [400, 800, 1200, 1600] },
 };
-/** Les gros plans, plein cadre : le nom sur la face, le texte du dos. */
+/** Les gros plans, plein cadre : le nom sur la face. */
 const GROS_PLANS = {
   "pre-workout-fools-detail-nom": POT("detail-nom"),
-  "pre-workout-fools-detail-dos": POT("detail-dos"),
 };
+/**
+ * Le texte du dos, À PLAT (2026-12-17 : « comme le pot est incurvé on ne voit pas tout ce qu'il y a marqué, les
+ * premiers mots sont incurvés et difficiles à lire »). Ce n'est plus un gros plan du pot 3D (docs/3d/bouffon/galerie/
+ * pot-fools-detail-dos.png, gardé) mais le panneau du dos lui-même, tel qu'il est posé sur l'étiquette
+ * (docs/3d/bouffon/textures/dos.jpg, écrit par scripts/3d/pot-bouffon-dos.mjs à partir de cri-formule.json).
+ * Le panneau a deux colonnes ; en entier sur un téléphone, le texte tombait à 5 px. On sort donc chaque colonne
+ * à part, pour qu'elle prenne toute la largeur de l'écran :
+ *  - `pre-workout-fools-dos-composition` et `pre-workout-fools-dos-mentions` : la colonne seule, coupée sous son
+ *    texte — la mosaïque de la fiche produit (côte à côte sur ordinateur, l'une sous l'autre sur téléphone) et la
+ *    page La formule ;
+ *  - `pre-workout-fools-dos-plat-composition` et `pre-workout-fools-dos-plat-mentions` : les mêmes, chacune dans un
+ *    cadre 4:5 noir — deux vues de la galerie. Noms neufs, pour qu'aucun cache ne resserve le gros plan courbe ;
+ *  - `pre-workout-fools-detail-dos` : l'ancien nom du gros plan, que le catalogue en base peut encore citer (plan du
+ *    site, galerie de secours). Il montre désormais la colonne « composition » dans son cadre.
+ */
+const DOS_A_PLAT = "docs/3d/bouffon/textures/dos.jpg";
+/** Les colonnes du panneau (scripts/3d/pot-bouffon-dos.mjs : marge de 56 px, colonnes de 812 px, 64 px entre elles). */
+const DOS_MARGE = 56;
+const DOS_COLONNES = { composition: { left: 0, alias: "pre-workout-fools-detail-dos" }, mentions: { left: 876 } };
+const DOS_LARGEUR = 924;
 /** Le pot détouré, sans fond : les vignettes du panier et l'animation d'ajout au panier. */
 const DETOURE = { name: "pre-workout-fools-detoure", from: "pre-workout-fools-face", widths: [200, 400, 800] };
 /**
@@ -169,6 +188,24 @@ for (const [name, { file, local, widths, crop }] of Object.entries(IMAGES)) {
 for (const [name, path] of Object.entries(GROS_PLANS)) {
   const meta = await sharp(path).metadata();
   await emit(name, () => DENSE(sharp(path)).flatten({ background: "#ffffff" }), [400, 800, 1200, 1600], meta.width, meta.height);
+}
+for (const [colonne, { left, alias }] of Object.entries(DOS_COLONNES)) {
+  const meta = await sharp(DOS_A_PLAT).metadata();
+  const bande = await sharp(DOS_A_PLAT).extract({ left, top: 0, width: DOS_LARGEUR, height: meta.height }).png().toBuffer();
+  // Le bas du texte : ce que `trim` laisse, plus la marge du haut.
+  const { info } = await sharp(bande).trim({ threshold: 40 }).toBuffer({ resolveWithObject: true });
+  const height = Math.min(meta.height, -info.trimOffsetTop + info.height + DOS_MARGE);
+  const seule = await sharp(bande).extract({ left: 0, top: 0, width: DOS_LARGEUR, height }).png().toBuffer();
+  await emit(`pre-workout-fools-dos-${colonne}`, () => sharp(seule), [460, 924], DOS_LARGEUR, height);
+  // Dans le cadre 4:5 de la galerie, sur son propre noir : la colonne aussi grande que le cadre le permet, en
+  // laissant en haut la place du compteur « 04 / 09 » que la galerie pose dans le coin (10 % du cadre).
+  const [W, H] = GRAND;
+  const HAUT = 0.1, PART = 0.86;
+  const k = Math.min(W / DOS_LARGEUR, (H * PART) / height);
+  const posee = await sharp(seule).resize({ width: Math.round(DOS_LARGEUR * k), height: Math.round(height * k), fit: "fill" }).toBuffer({ resolveWithObject: true });
+  const framed = await sharp({ create: { width: W, height: H, channels: 3, background: { r: 20, g: 20, b: 20 } } })
+    .composite([{ input: posee.data, left: Math.round((W - posee.info.width) / 2), top: Math.round(H * HAUT) }]).png().toBuffer();
+  for (const name of [`pre-workout-fools-dos-plat-${colonne}`, ...(alias ? [alias] : [])]) await emit(name, () => sharp(framed), [400, 800, 1200, 1600], W, H);
 }
 for (const [name, { local: path, canvas: [W, H], height, centre = false, widths }] of Object.entries(BLANC)) {
   // Le pot seul : on retire le vide autour, puis on le réduit d'un bloc (largeur et hauteur ensemble).

@@ -44,7 +44,9 @@ export type Flavour = {
 const GALLERY: PpImage[] = [
   imageAt("pre-workout-fools-face", 1200, "Pot FOOLS Pre-Workout vu de face : pot noir, nom FOOLS en rose métallisé, le bouffon masqué en noir et blanc, cartouche rose « caféine 520 mg »"),
   imageAt("pre-workout-fools-dos", 1200, "Le dos du pot FOOLS Pre-Workout : composition par dose de 20 g, ingrédients, conseils d'utilisation et précautions d'emploi"),
-  imageAt("pre-workout-fools-detail-dos", 1200, "Gros plan sur le dos du pot FOOLS : le tableau de composition par dose, la liste d'ingrédients et les conseils d'utilisation"),
+  // Le texte du dos à plat, une colonne par vue (sur le pot, qui est rond, le début des lignes se lisait mal).
+  imageAt("pre-workout-fools-dos-plat-composition", 1200, "Le dos de l'étiquette, à plat : le tableau de composition par dose de 20 g."),
+  imageAt("pre-workout-fools-dos-plat-mentions", 1200, "Le dos de l'étiquette, à plat : les ingrédients, les conseils d'utilisation et les précautions d'emploi."),
   imageAt("pre-workout-fools-trois-quarts", 1200, "Le pot FOOLS Pre-Workout tourné vers la droite : le cœur N°001 et le nom FOOLS"),
   imageAt("pre-workout-fools-trois-quarts-droit", 1200, "Le pot FOOLS Pre-Workout tourné vers la gauche : les dosages de bêta-alanine et de caféine"),
   imageAt("pre-workout-fools-detail-nom", 1200, "Gros plan sur l'étiquette : le nom FOOLS en film rose métallisé au-dessus du bouffon masqué"),

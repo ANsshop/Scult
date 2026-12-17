@@ -153,7 +153,43 @@
       1600
     ]
   },
+  "pre-workout-fools-dos-composition": {
+    "width": 924,
+    "height": 1238,
+    "widths": [
+      460,
+      924
+    ]
+  },
+  "pre-workout-fools-dos-plat-composition": {
+    "width": 1600,
+    "height": 2000,
+    "widths": [
+      400,
+      800,
+      1200,
+      1600
+    ]
+  },
   "pre-workout-fools-detail-dos": {
+    "width": 1600,
+    "height": 2000,
+    "widths": [
+      400,
+      800,
+      1200,
+      1600
+    ]
+  },
+  "pre-workout-fools-dos-mentions": {
+    "width": 924,
+    "height": 1344,
+    "widths": [
+      460,
+      924
+    ]
+  },
+  "pre-workout-fools-dos-plat-mentions": {
     "width": 1600,
     "height": 2000,
     "widths": [

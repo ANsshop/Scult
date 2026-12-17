@@ -29,7 +29,6 @@ export const PRODUCT: Record<string, string> = {
   // la galerie
   "Pot FOOLS Pre-Workout vu de face : pot noir, nom FOOLS en rose métallisé, le bouffon masqué en noir et blanc, cartouche rose « caféine 520 mg »": "FOOLS Pre-Workout tub seen from the front: black tub, the FOOLS name in metallic pink, the masked jester in black and white, pink badge reading “caffeine 520 mg”",
   "Le dos du pot FOOLS Pre-Workout : composition par dose de 20 g, ingrédients, conseils d'utilisation et précautions d'emploi": "The back of the FOOLS Pre-Workout tub: composition per 20 g serving, ingredients, directions for use and precautions",
-  "Gros plan sur le dos du pot FOOLS : le tableau de composition par dose, la liste d'ingrédients et les conseils d'utilisation": "Close-up of the back of the FOOLS tub: the per-serving composition table, the ingredient list and the directions for use",
   "Le pot FOOLS Pre-Workout tourné vers la droite : le cœur N°001 et le nom FOOLS": "The FOOLS Pre-Workout tub turned to the right: the N°001 heart and the FOOLS name",
   "Le pot FOOLS Pre-Workout tourné vers la gauche : les dosages de bêta-alanine et de caféine": "The FOOLS Pre-Workout tub turned to the left: the beta-alanine and caffeine amounts",
   "Gros plan sur l'étiquette : le nom FOOLS en film rose métallisé au-dessus du bouffon masqué": "Close-up of the label: the FOOLS name in metallic pink foil above the masked jester",
@@ -48,6 +47,8 @@ export const PRODUCT: Record<string, string> = {
   "Lots numérotés": "Numbered batches",
   "Économise": "Save",
   "Zéro paillettes.": "Zero glitter.",
+  "Le dos de l'étiquette, à plat : le tableau de composition par dose de 20 g.": "The back of the label, laid flat: the composition table per 20 g serving.",
+  "Le dos de l'étiquette, à plat : les ingrédients, les conseils d'utilisation et les précautions d'emploi.": "The back of the label, laid flat: the ingredients, the directions for use and the warnings.",
   "doses": "servings",
   "1 pot": "1 tub",
   "Quantité": "Quantity",
