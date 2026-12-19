@@ -15,6 +15,9 @@ const CREAS = [
   { id: "banc", nom: "Le banc", titre: "T'as cru quoi ?", alt: "Le pot FOOLS Pre-Workout posé sur un banc de musculation en vinyle noir, à côté d'une trace de main en magnésie, dans une salle en sous-sol ; titre « T'as cru quoi ? »" },
   { id: "casier", nom: "Le casier", titre: "1 an de salle offert.", alt: "Le pot FOOLS Pre-Workout au fond d'un casier de vestiaire ouvert, des clés à étiquette rose suspendues à côté ; titre « 1 an de salle offert. »" },
   { id: "poudre", nom: "La poudre", titre: "Zéro paillettes.", alt: "Le pot FOOLS Pre-Workout sur un sol de salle en caoutchouc, devant un tas de poudre rose et une dosette ; titre « Zéro paillettes. »" },
+  { id: "sac", nom: "Le sac", titre: "Sortie en janvier 2027", alt: "Le pot FOOLS Pre-Workout sur un banc de vestiaire en bois, devant un sac de sport ouvert et un shaker rose ; titre « Sortie en janvier 2027 »" },
+  { id: "barre", nom: "Sous la barre", titre: "520 mg de caféine par dose", alt: "Le pot FOOLS Pre-Workout au sol, vu d'en bas, sous une barre chargée posée sur un rack et un néon rose ; titre « 520 mg de caféine par dose »" },
+  { id: "lampe", nom: "Sous la lampe", titre: "Prends ta dose", alt: "Le pot FOOLS Pre-Workout sur une caisse en bois, dans le cône de lumière d'une baladeuse, salle noire ; titre « Prends ta dose »" },
 ];
 
 export default function Page() {
