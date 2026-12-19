@@ -13,6 +13,8 @@ export const metadata: Metadata = { title: "Créas Soul · le pot mis en scène"
  */
 const CREAS = [
   { id: "banc", nom: "Le banc", titre: "T'as cru quoi ?", alt: "Le pot FOOLS Pre-Workout posé sur un banc de musculation en vinyle noir, à côté d'une trace de main en magnésie, dans une salle en sous-sol ; titre « T'as cru quoi ? »" },
+  { id: "casier", nom: "Le casier", titre: "1 an de salle offert.", alt: "Le pot FOOLS Pre-Workout au fond d'un casier de vestiaire ouvert, des clés à étiquette rose suspendues à côté ; titre « 1 an de salle offert. »" },
+  { id: "poudre", nom: "La poudre", titre: "Zéro paillettes.", alt: "Le pot FOOLS Pre-Workout sur un sol de salle en caoutchouc, devant un tas de poudre rose et une dosette ; titre « Zéro paillettes. »" },
 ];
 
 export default function Page() {
