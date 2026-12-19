@@ -6,15 +6,16 @@ export const metadata: Metadata = { title: "UGC refaites avec Soul", robots: { i
 /**
  * Page de travail, hors du site (aucun lien n'y mène, hors index) : les quatre photos « façon téléphone » de la section
  * « Le pot, partout. » (src/lib/content/ugc.ts) refaites avec Soul (2026-12-19, « maintenant refais les UGC avec
- * Soul »). Les personnes et les décors viennent de Soul ; le pot est le vrai modèle 3D posé par-dessus le pot simple
- * que Soul a dessiné. À côté : la photo actuelle du site (faite en décembre avec Nano Banana). Rien n'est remplacé sur le
+ * Soul »). Les personnes et les décors viennent de Soul ; sur le pot simple que Soul a photographié, la VRAIE étiquette est
+ * projetée (ugc/moi/projette.mjs, scratchpad) en gardant la lumière, les reflets et le grain de la photo (2026-12-19 :
+ * « le pot doit vraiment être réaliste […] on voit que c'est comme un jeu vidéo » sur la première version 3D collée). À côté : la photo actuelle du site (faite en décembre avec Nano Banana). Rien n'est remplacé sur le
  * site avant son accord. Ce sont des images de personnes faites par IA (voir la note de ugc.ts sur la mention).
  */
 const UGC = [
   { id: "miroir", label: "Dans le miroir", pret: false },
-  { id: "vestiaire", label: "Au vestiaire", pret: true },
+  { id: "vestiaire", label: "Au vestiaire", pret: false },
   { id: "dose", label: "La dose", pret: false },
-  { id: "seance", label: "Avant la séance", pret: false },
+  { id: "seance", label: "Avant la séance", pret: true },
 ];
 
 export default function Page() {
