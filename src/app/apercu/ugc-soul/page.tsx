@@ -13,8 +13,8 @@ export const metadata: Metadata = { title: "UGC refaites avec Soul", robots: { i
  */
 const UGC = [
   { id: "miroir", label: "Dans le miroir", pret: true },
-  { id: "vestiaire", label: "Au vestiaire", pret: false },
-  { id: "dose", label: "La dose", pret: false },
+  { id: "vestiaire", label: "Au vestiaire", pret: true },
+  { id: "dose", label: "La dose", pret: true },
   { id: "seance", label: "Avant la séance", pret: true },
 ];
 
