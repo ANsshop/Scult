@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "UGC refaites avec Soul", robots: { i
  * site avant son accord. Ce sont des images de personnes faites par IA (voir la note de ugc.ts sur la mention).
  */
 const UGC = [
-  { id: "miroir", label: "Dans le miroir", pret: false },
+  { id: "miroir", label: "Dans le miroir", pret: true },
   { id: "vestiaire", label: "Au vestiaire", pret: false },
   { id: "dose", label: "La dose", pret: false },
   { id: "seance", label: "Avant la séance", pret: true },
