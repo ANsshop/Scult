@@ -6,9 +6,12 @@ export const metadata: Metadata = { title: "UGC refaites avec Soul", robots: { i
 /**
  * Page de travail, hors du site (aucun lien n'y mène, hors index) : les quatre photos « façon téléphone » de la section
  * « Le pot, partout. » (src/lib/content/ugc.ts) refaites avec Soul (2026-12-19, « maintenant refais les UGC avec
- * Soul »). Les personnes et les décors viennent de Soul ; sur le pot simple que Soul a photographié, la VRAIE étiquette est
- * projetée (ugc/moi/projette.mjs, scratchpad) en gardant la lumière, les reflets et le grain de la photo (2026-12-19 :
- * « le pot doit vraiment être réaliste […] on voit que c'est comme un jeu vidéo » sur la première version 3D collée). À côté : la photo actuelle du site (faite en décembre avec Nano Banana). Rien n'est remplacé sur le
+ * Soul »). Les personnes et les décors viennent de Soul. Deuxième version (même jour, après « le pot est disproportionné,
+ * il se chevauche, l'angle n'est pas bon, il est aplati ») : le pot simple de Soul est remplacé par le vrai produit,
+ * redessiné par Nano Banana 2.1 (édition masquée, vues du vrai pot en référence) pour avoir sa vraie forme, son angle et
+ * la lumière de la scène ; ses petits textes faux sont ensuite remplacés par ceux de la vraie étiquette (N°001,
+ * CITRULLINE 8 G, BÊTA-ALANINE 3,2 G, CAFÉINE 520 MG), et les tons de la photo d'origine rétablis. À côté : la photo
+ * actuelle du site (faite en décembre avec Nano Banana). Rien n'est remplacé sur le
  * site avant son accord. Ce sont des images de personnes faites par IA (voir la note de ugc.ts sur la mention).
  */
 const UGC = [
