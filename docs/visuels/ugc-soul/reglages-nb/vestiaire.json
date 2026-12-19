@@ -1,0 +1,100 @@
+{
+ "T": [
+  678,
+  1462
+ ],
+ "B": [
+  672,
+  1937
+ ],
+ "RT": 157,
+ "RB": 155,
+ "bT": 36,
+ "bB": 46,
+ "bague": 0.17,
+ "vue": [
+  440,
+  1300,
+  900,
+  2040
+ ],
+ "texture": "docs/visuels/ugc-soul/albedo-face.png",
+ "texture_boite": [
+  0,
+  12,
+  879,
+  1412
+ ],
+ "bague_texture": 0.15,
+ "couvercle_photo": 0.17,
+ "encadres": [
+  {
+   "nom": "coeur",
+   "boite": [
+    28,
+    282,
+    135,
+    392
+   ],
+   "auto2": true,
+   "recherche": 33,
+   "marge": 4,
+   "fondu": 4,
+   "centre_estime": [
+    0,
+    -90
+   ]
+  },
+  {
+   "nom": "citrulline",
+   "boite": [
+    30,
+    667,
+    215,
+    725
+   ],
+   "auto2": true,
+   "recherche": 33,
+   "marge": 6,
+   "fondu": 4,
+   "centre_estime": [
+    -23,
+    -65
+   ]
+  },
+  {
+   "nom": "beta",
+   "boite": [
+    632,
+    650,
+    857,
+    716
+   ],
+   "auto2": true,
+   "recherche": 33,
+   "marge": 6,
+   "fondu": 4,
+   "centre_estime": [
+    0,
+    -61
+   ]
+  },
+  {
+   "nom": "cafeine",
+   "boite": [
+    577,
+    910,
+    824,
+    1000
+   ],
+   "auto2": true,
+   "recherche": 33,
+   "marge": 6,
+   "fondu": 4,
+   "centre_estime": [
+    0,
+    -41
+   ]
+  }
+ ]
+}

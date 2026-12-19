@@ -1,0 +1,102 @@
+{
+ "T": [
+  892,
+  868
+ ],
+ "B": [
+  977,
+  1257
+ ],
+ "RT": 130,
+ "RB": 127,
+ "bT": 35,
+ "bB": 28,
+ "bague": 0.14,
+ "vue": [
+  690,
+  780,
+  1152,
+  1340
+ ],
+ "texture": "docs/visuels/ugc-soul/albedo-face.png",
+ "texture_boite": [
+  0,
+  12,
+  879,
+  1412
+ ],
+ "bague_texture": 0.15,
+ "couvercle_photo": 0.14,
+ "couvercle_echelle": 0.92,
+ "lumiere": {
+  "angle": -35,
+  "force": 0.85,
+  "ambiance": 0.16,
+  "douceur": 0.5
+ },
+ "metal": 9,
+ "grain": 0.012,
+ "nettoyage": 9,
+ "seuil_impression": 0.015,
+ "devant_seuil": 0.45,
+ "reflet_noir": true,
+ "patch_fondu": 14,
+ "encadres": [
+  {
+   "nom": "coeur",
+   "boite": [
+    28,
+    282,
+    135,
+    392
+   ],
+   "dx": -8,
+   "dy": 4,
+   "fixe": true,
+   "marge": 3,
+   "fondu": 4
+  },
+  {
+   "nom": "citrulline",
+   "boite": [
+    30,
+    667,
+    215,
+    725
+   ],
+   "dx": -20,
+   "dy": 10,
+   "fixe": true,
+   "marge": 3,
+   "fondu": 4
+  },
+  {
+   "nom": "beta",
+   "boite": [
+    632,
+    650,
+    857,
+    716
+   ],
+   "dx": -12,
+   "dy": -8,
+   "fixe": true,
+   "marge": 3,
+   "fondu": 4
+  },
+  {
+   "nom": "cafeine",
+   "boite": [
+    577,
+    910,
+    824,
+    1000
+   ],
+   "dx": -2,
+   "dy": 22,
+   "fixe": true,
+   "marge": 3,
+   "fondu": 4
+  }
+ ]
+}

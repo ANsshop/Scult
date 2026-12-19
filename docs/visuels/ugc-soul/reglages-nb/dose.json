@@ -1,0 +1,83 @@
+{
+ "T": [
+  612,
+  678
+ ],
+ "B": [
+  606,
+  904
+ ],
+ "RT": 228,
+ "RB": 214,
+ "bT": 196,
+ "bB": 199,
+ "bague": 0.02,
+ "vue": [
+  300,
+  400,
+  920,
+  1120
+ ],
+ "texture": "docs/visuels/ugc-soul/albedo-face.png",
+ "texture_boite": [
+  0,
+  12,
+  879,
+  1412
+ ],
+ "bague_texture": 0.14,
+ "couvercle_photo": 0.0,
+ "encadres": [
+  {
+   "nom": "coeur",
+   "boite": [
+    28,
+    282,
+    135,
+    392
+   ],
+   "auto2": true,
+   "centre_estime": [
+    10,
+    150
+   ],
+   "recherche": 75,
+   "marge": 4,
+   "fondu": 4
+  },
+  {
+   "nom": "citrulline",
+   "boite": [
+    30,
+    667,
+    215,
+    725
+   ],
+   "auto2": true,
+   "centre_estime": [
+    10,
+    180
+   ],
+   "recherche": 75,
+   "marge": 6,
+   "fondu": 4
+  },
+  {
+   "nom": "beta",
+   "boite": [
+    632,
+    650,
+    857,
+    716
+   ],
+   "auto2": true,
+   "centre_estime": [
+    -10,
+    180
+   ],
+   "recherche": 75,
+   "marge": 6,
+   "fondu": 4
+  }
+ ]
+}
