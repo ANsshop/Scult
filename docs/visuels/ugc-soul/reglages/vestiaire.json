@@ -1,0 +1,50 @@
+{
+ "T": [
+  671,
+  1503
+ ],
+ "B": [
+  657,
+  1910
+ ],
+ "RT": 142,
+ "RB": 144,
+ "bT": 84,
+ "bB": 65,
+ "bague": 0.27,
+ "vue": [
+  340,
+  1380,
+  860,
+  2048
+ ],
+ "texture": "docs/visuels/ugc-soul/albedo-face.png",
+ "texture_boite": [
+  0,
+  12,
+  879,
+  1412
+ ],
+ "bague_texture": 0.15,
+ "couvercle_photo": 0.27,
+ "couvercle_texture": "docs/3d/bouffon/textures/lid-top.jpg",
+ "couvercle_echelle": 0.92,
+ "lumiere": {
+  "angle": 0,
+  "force": 0.7,
+  "ambiance": 0.15,
+  "douceur": 0.6
+ },
+ "metal": 8,
+ "nettoyage": 9,
+ "seuil_impression": 0.015,
+ "devant_seuil": 0.45,
+ "proteger": [
+  [
+   340,
+   1400,
+   522,
+   2000
+  ]
+ ]
+}

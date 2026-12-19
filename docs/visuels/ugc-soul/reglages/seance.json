@@ -1,0 +1,42 @@
+{
+ "T": [
+  879,
+  866
+ ],
+ "B": [
+  977,
+  1251
+ ],
+ "RT": 124,
+ "RB": 130,
+ "bT": 15,
+ "bB": 17,
+ "bague": 0.1,
+ "vue": [
+  690,
+  780,
+  1152,
+  1340
+ ],
+ "texture": "docs/visuels/ugc-soul/albedo-face.png",
+ "texture_boite": [
+  0,
+  12,
+  879,
+  1412
+ ],
+ "bague_texture": 0.15,
+ "couvercle_photo": 0.1,
+ "couvercle_echelle": 0.92,
+ "lumiere": {
+  "angle": -35,
+  "force": 0.85,
+  "ambiance": 0.16,
+  "douceur": 0.5
+ },
+ "metal": 9,
+ "grain": 0.012,
+ "nettoyage": 9,
+ "seuil_impression": 0.015,
+ "devant_seuil": 0.45
+}
