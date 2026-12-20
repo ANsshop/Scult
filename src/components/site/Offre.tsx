@@ -26,8 +26,8 @@ import { FREE_SHIPPING_THRESHOLD_CENTS } from "@/lib/shipping";
 export function SectionHead({ eyebrow, heading, id, className = "" }: { eyebrow?: string; heading: string; id?: string; className?: string }) {
   return (
     <div className={className}>
-      {eyebrow && <p className="label text-discret">{eyebrow}</p>}
-      <h2 id={id} className={`display text-[clamp(1.9rem,4.6vw,3.6rem)] ${eyebrow ? "mt-3" : ""}`}>{heading}</h2>
+      {eyebrow && <p data-reveal className="label text-discret">{eyebrow}</p>}
+      <h2 id={id} data-reveal="titre" style={{ "--i": eyebrow ? 1 : 0 } as React.CSSProperties} className={`display text-[clamp(1.9rem,4.6vw,3.6rem)] ${eyebrow ? "mt-3" : ""}`}>{heading}</h2>
     </div>
   );
 }
@@ -77,11 +77,11 @@ export function OfferRecap({ offer, launch, base = "" }: { offer: FlavourOffer; 
     <section aria-labelledby="rappel-titre" className="sombre overflow-hidden bg-fond text-texte">
       <Container className="grid items-center gap-10 py-16 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] md:gap-16 md:py-24">
         <div>
-          <p className="label text-discret">{recap.eyebrow}</p>
-          <h2 id="rappel-titre" className="display mt-3 text-[clamp(2.4rem,6vw,5rem)]">{t(HERO.cta.label)}<span className="text-rose">.</span></h2>
+          <p data-reveal className="label text-discret">{recap.eyebrow}</p>
+          <h2 id="rappel-titre" data-reveal="titre" style={{ "--i": 1 } as React.CSSProperties} className="display mt-3 text-[clamp(2.4rem,6vw,5rem)]">{t(HERO.cta.label)}<span className="text-rose">.</span></h2>
           <ul className="mt-8 divide-y border-y">
-            {lines.map((l) => (
-              <li key={l.title} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-4">
+            {lines.map((l, i) => (
+              <li key={l.title} data-reveal style={{ "--i": i + 2 } as React.CSSProperties} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-4">
                 <span className="text-[1.15rem] font-semibold">{l.title}</span>
                 <span className="flex items-baseline gap-2.5 tabular-nums">
                   {l.fullCents > l.priceCents && <span className="text-discret line-through">{money(l.fullCents)}</span>}
@@ -97,7 +97,7 @@ export function OfferRecap({ offer, launch, base = "" }: { offer: FlavourOffer; 
           <ButtonLink href={cta.href} className="mt-8 w-full sm:w-auto md:h-14 md:px-10">{cta.label}</ButtonLink>
         </div>
         {/* Deux pots, l'un devant l'autre : le pack. Décor : le texte à côté dit déjà tout. */}
-        <div aria-hidden className="relative mx-auto h-56 w-64 md:h-80 md:w-[22rem]">
+        <div aria-hidden data-reveal="zoom" style={{ "--i": 2 } as React.CSSProperties} className="relative mx-auto h-56 w-64 md:h-80 md:w-[22rem]">
           {/* eslint-disable-next-line @next/next/no-img-element -- petit fichier fixe, déjà à la bonne taille */}
           <img src={mini} alt="" loading="lazy" className="absolute bottom-0 left-[6%] h-[88%] w-auto -rotate-6" />
           {/* eslint-disable-next-line @next/next/no-img-element -- idem */}

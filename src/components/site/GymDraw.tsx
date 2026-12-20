@@ -35,7 +35,7 @@ export async function GymDraw({ launch, className = "" }: { launch: Launch; clas
     : t(`${stats.participants.toLocaleString("fr-FR")} participant${stats.participants > 1 ? "s" : ""} · ${stats.chances.toLocaleString("fr-FR")} chance${stats.chances > 1 ? "s" : ""} en jeu`);
   const when = t(launch.open && end ? `Jusqu'au ${DATE.format(end)}.` : `Pendant les ${GYM_DRAW.days} jours qui suivent la sortie${launch.open ? "" : ` (${launch.when})`}.`);
   return (
-    <section id={GYM_DRAW.id} aria-labelledby="tirage-titre" className={`tirage-encart sombre relative scroll-mt-(--entete) overflow-hidden rounded-card p-4 text-center text-white md:p-5 ${className}`}>
+    <section id={GYM_DRAW.id} aria-labelledby="tirage-titre" data-reveal style={{ "--i": 3 } as React.CSSProperties} className={`tirage-encart sombre relative scroll-mt-(--entete) overflow-hidden rounded-card p-4 text-center text-white md:p-5 ${className}`}>
       <p className="label inline-block rounded-full bg-rose px-3 py-1 !text-[0.66rem] font-bold text-noir">{t(GYM_DRAW.eyebrow)}</p>
       <h2 id="tirage-titre" className="mt-3.5 text-[1.12rem] leading-snug">
         <strong className="font-bold">{t(GYM_DRAW.rule)}</strong><br />
@@ -81,21 +81,29 @@ export async function GymDrawSection({ launch }: { launch: Launch }) {
           scripts/bouffon-images.mjs ; la version sombre, `tirage-scene`, est sur /apercu/bouffon-3d). */}
       {/* La vidéo du tirage joue dans une maquette de téléphone (2026-12-08 : plein cadre, « elle est très mal adaptée,
           mets-la sur un mockup iPhone »). Écran au repos : l'image du banc, qui est aussi la première image du film. */}
-      <div className="relative flex items-center justify-center overflow-hidden px-6 pb-4 pt-14 md:py-16">
+      {/* Sur téléphone, 1 rem passe du haut au bas (même hauteur totale) : le téléphone qui descend de 15 px avec la
+          profondeur ne vient pas buter contre le bas du cadre. */}
+      <div className="relative flex items-center justify-center overflow-hidden px-6 pb-8 pt-10 md:py-16">
         <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_52%,rgb(255_46_147/0.2),transparent_58%)]" />
-        <PhoneMockup className="w-[min(68vw,18rem)] md:w-[clamp(14.5rem,22vw,20rem)]">
-          <picture className="absolute inset-0 block">
-            <source type="image/avif" srcSet={imageSrcSet("tirage-scene-blanc", "avif")} sizes="(min-width: 768px) 24vw, 70vw" />
-          <img src={imageUrl("tirage-scene-blanc", 1200)} srcSet={imageSrcSet("tirage-scene-blanc", "webp")} sizes="(min-width: 768px) 24vw, 70vw" width={imageSize("tirage-scene-blanc").width} height={imageSize("tirage-scene-blanc").height} loading="lazy" alt={c.alt} className="block h-full w-full object-cover object-[44%_50%]" />
-          </picture>
-          <TirageLoop src="/tirage/fools-tirage-telephone.mp4" />
-        </PhoneMockup>
+        {/* La profondeur : le téléphone glisse un peu moins vite que la page (N positif, Mouvement.tsx) ; il entre par
+            un léger zoom */}
+        <div data-profondeur="30" className="relative">
+          <div data-reveal="zoom">
+            <PhoneMockup className="w-[min(68vw,18rem)] md:w-[clamp(14.5rem,22vw,20rem)]">
+              <picture className="absolute inset-0 block">
+                <source type="image/avif" srcSet={imageSrcSet("tirage-scene-blanc", "avif")} sizes="(min-width: 768px) 24vw, 70vw" />
+              <img src={imageUrl("tirage-scene-blanc", 1200)} srcSet={imageSrcSet("tirage-scene-blanc", "webp")} sizes="(min-width: 768px) 24vw, 70vw" width={imageSize("tirage-scene-blanc").width} height={imageSize("tirage-scene-blanc").height} loading="lazy" alt={c.alt} className="block h-full w-full object-cover object-[44%_50%]" />
+              </picture>
+              <TirageLoop src="/tirage/fools-tirage-telephone.mp4" />
+            </PhoneMockup>
+          </div>
+        </div>
       </div>
       <div className="px-5 py-14 md:px-12 md:py-20 lg:px-16">
         <div className="max-w-[36rem]">
-          <p className="label text-rose">{c.eyebrow}</p>
-          <h2 id="tirage-accueil" className="display mt-3 text-[clamp(2.2rem,5.4vw,4.4rem)] !leading-[0.9]">{c.heading}</h2>
-          <p className="mt-5 text-[1.05rem] leading-relaxed text-doux">{c.text}</p>
+          <p data-reveal className="label text-rose">{c.eyebrow}</p>
+          <h2 id="tirage-accueil" data-reveal="titre" style={{ "--i": 1 } as React.CSSProperties} className="display mt-3 text-[clamp(2.2rem,5.4vw,4.4rem)] !leading-[0.9]">{c.heading}</h2>
+          <p data-reveal style={{ "--i": 2 } as React.CSSProperties} className="mt-5 text-[1.05rem] leading-relaxed text-doux">{c.text}</p>
           <GymDraw launch={launch} className="mt-7" />
           <ButtonLink href={c.cta.href} className="mt-6 w-full sm:w-auto md:h-14 md:px-10">{c.cta.label}</ButtonLink>
         </div>

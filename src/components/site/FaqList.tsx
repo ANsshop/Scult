@@ -16,8 +16,8 @@ import { t } from "@/lib/i18n/server";
 export function FaqList({ items, group, className = "" }: { items: FaqItem[]; group: string; className?: string }) {
   return (
     <div className={`divide-y border-y ${className}`}>
-      {items.map((i) => (
-        <details key={i.question} name={group} className="faq-item group">
+      {items.map((i, n) => (
+        <details key={i.question} name={group} data-reveal style={{ "--i": n } as React.CSSProperties} className="faq-item group">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-left font-medium transition-colors hover:text-rose [&::-webkit-details-marker]:hidden">
             <span>{t(i.question)}</span>
             <ToggleArrow />

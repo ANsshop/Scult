@@ -75,6 +75,8 @@ export async function Hero() {
   // Les clés de l'affiche sont un bouton caché : il ouvre le film du casier. Leur place dans chaque image, en fractions.
   // L'œuf de Pâques des clés est débranché (2026-12-08) : son film n'est pas validé (la version animée « n'est plus
   // de la 3D », la salle 3D a été refusée) et le sujet est mis de côté. Le code reste ; `EGG_ON` le rebranche.
+  // Si on le rebranche : KeysEgg place le bouton d'après la boîte de l'image, sans voir ses transformations (zoom
+  // lent, parallaxe, sortie au défilement : jusqu'à ~4 % d'écart) ; le poser dans `.hero-image` ou couper le zoom ici.
   const EGG_ON = false;
   const egg = (
     <KeysEgg
@@ -137,19 +139,23 @@ function SlideAffiche({ first = false, clair = false, cadree = false, bouton = "
       <span aria-hidden className="absolute left-0 top-(--entete) z-10 h-1.5 w-[min(44vw,36rem)] bg-rose" />
 
       {/* Sur-titre et titre. Mobile : en bas, sur les jambes du bouffon, juste au-dessus du bouton. */}
-      <div className={`absolute inset-x-0 ${badge ? "bottom-[9.6rem]" : "bottom-[6.75rem]"} z-10 px-5 text-center lg:static lg:w-[min(46rem,45vw)] lg:pr-0 lg:text-left ${COLONNE}`}>
-        {eyebrow && <p className="label hidden text-doux lg:block">{eyebrow}</p>}
-        {badge && <p className="label hidden rounded-full bg-rose px-4 py-1.5 !text-[0.82rem] font-bold text-noir lg:mt-4 lg:inline-block">{badge}</p>}
+      {/* `hero-texte` : la sortie au défilement ; `hero-texte-titre` : la parallaxe à la souris ; `data-entree` : l'entrée en cascade (globals.css, fin) */}
+      <div className={`hero-texte hero-texte-titre absolute inset-x-0 ${badge ? "bottom-[9.6rem]" : "bottom-[6.75rem]"} z-10 px-5 text-center lg:static lg:w-[min(46rem,45vw)] lg:pr-0 lg:text-left ${COLONNE}`}>
+        {eyebrow && <p data-entree="haut" className="label hidden text-doux lg:block">{eyebrow}</p>}
+        {badge && <p data-entree="haut" className="label hidden rounded-full bg-rose px-4 py-1.5 !text-[0.82rem] font-bold text-noir lg:mt-4 lg:inline-block">{badge}</p>}
         {/* `data-texte` : le double rose du titre, qui saute pendant le glitch (intro.css) */}
         <Title {...(first ? { "data-texte": `${title.main}\n${title.accent}` } : {})} className={`${first ? "hero-titre " : ""}affiche lg:mt-5 ${size}`}>
           {first && <span className="sr-only">{t("FOOLS Pre-Workout, le pre workout fortement dosé. ")}</span>}
-          {title.main}<br /><span className="text-rose [text-shadow:none]">{title.accent}</span>
+          {/* Une ligne par masque : elle monte de sous sa ligne de base à l'entrée */}
+          <span className="hero-ligne"><span data-entree="ligne">{title.main}</span></span>{" "}
+          <span className="hero-ligne"><span data-entree="ligne-rose" className="text-rose [text-shadow:none]">{title.accent}</span></span>
         </Title>
       </div>
 
       {/* L'image, plein cadre, derrière le texte */}
-      <div className="absolute inset-0 -z-10">
-        <picture>
+      {/* `hero-media` zoome à la sortie du hero, `hero-image` suit la souris, l'image zoome lentement (globals.css, fin) */}
+      <div className="hero-media absolute inset-0 -z-10">
+        <picture className="hero-image">
           <source media={MOBILE} type="image/avif" srcSet={imageSrcSet(images.mobile, "avif")} sizes={SIZES_MOBILE} width={mobile.width} height={mobile.height} />
           <source media={MOBILE} type="image/webp" srcSet={imageSrcSet(images.mobile, "webp")} sizes={SIZES_MOBILE} width={mobile.width} height={mobile.height} />
           <source type="image/avif" srcSet={imageSrcSet(images.desktop, "avif")} sizes={SIZES_DESKTOP} width={desktop.width} height={desktop.height} />
@@ -172,15 +178,17 @@ function SlideAffiche({ first = false, clair = false, cadree = false, bouton = "
         {!clair && <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/75 to-transparent lg:h-44" />}
         {/* Mobile : le bas de l'affiche se fond dans le fond (noir, ou blanc sur un visuel clair), derrière le titre et le bouton */}
         <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-80 bg-gradient-to-t from-fond via-fond/80 via-45% to-transparent lg:hidden" />
+        {/* L'image se fond dans le fond (noir, ou blanc sur la slide claire) quand on quitte le hero en défilant */}
+        <div aria-hidden className="hero-voile pointer-events-none absolute inset-0 bg-fond" />
       </div>
 
       {extra}
 
       {/* Texte et boutons. Mobile : le bouton seul, en bas de l'écran. */}
-      <div className={`absolute inset-x-0 bottom-10 px-5 lg:static lg:w-[min(46rem,45vw)] lg:pr-0 lg:pt-8 ${COLONNE}`}>
+      <div className={`hero-texte absolute inset-x-0 bottom-10 px-5 lg:static lg:w-[min(46rem,45vw)] lg:pr-0 lg:pt-8 ${COLONNE}`}>
         {/* Visuel clair : la phrase s'arrête avant les doigts (un texte noir sur la main grise ne se lit pas) */}
-        <p className={`hidden text-balance text-[1.05rem] leading-relaxed text-doux lg:block ${clair ? "lg:max-w-[min(30rem,27vw)]" : ""}`}>{text}</p>
-        <div className="flex flex-col items-center gap-2.5 lg:mt-9 lg:flex-row lg:gap-8">
+        <p data-entree="texte" className={`hidden text-balance text-[1.05rem] leading-relaxed text-doux lg:block ${clair ? "lg:max-w-[min(30rem,27vw)]" : ""}`}>{text}</p>
+        <div data-entree="bouton" className="flex flex-col items-center gap-2.5 lg:mt-9 lg:flex-row lg:gap-8">
           {/* Mobile : la pastille au-dessus du bouton (en haut, elle tomberait sur le bonnet) */}
           {badge && <p className="label rounded-full bg-rose px-3.5 py-1.5 !text-[0.8rem] font-bold text-noir lg:hidden">{badge}</p>}
           <ButtonLink variant={bouton} href={cta.href} className="h-[3.25rem] w-full !text-[0.85rem] lg:h-14 lg:w-auto lg:px-10">{cta.label}</ButtonLink>

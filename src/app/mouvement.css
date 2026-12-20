@@ -1,0 +1,55 @@
+/*
+ * Les apparitions au défilement de l'accueil (voir components/site/Mouvement.tsx).
+ * Tout est sous `html.mv`, classe posée par JS hors mouvement réduit, et ne cache que `[data-attente]` (posé par JS
+ * sur les seuls éléments qu'il surveille) : sans JS, à l'impression ou pour un élément inconnu, rien n'est caché.
+ * Seulement transform, opacity, clip-path : rien qui recalcule la mise en page. Rapide et sobre (≈ 0,6 s).
+ *
+ * Variantes (`data-reveal="…"`) :
+ *  - (vide) ou « monte » : un fondu qui monte de 1,1 rem ; `--i` décale l'entrée pour une cascade ;
+ *  - « titre » : le titre monte et se dévoile de haut en bas derrière un masque — les lignes sortent l'une après
+ *    l'autre, sans découper le texte (React garde ses nœuds intacts) ;
+ *  - « image » : fondu, et l'image à l'intérieur passe de 1,06 à 1 (le cadre, lui, ne bouge pas) ;
+ *  - « zoom » : l'élément entier fait de même (la maquette du téléphone, les pots de l'offre).
+ */
+@media screen and (prefers-reduced-motion: no-preference) {
+  html.mv [data-reveal] {
+    --rv-delai: calc(var(--i, 0) * 70ms);
+    transition:
+      opacity 0.6s var(--ease-scult) var(--rv-delai),
+      transform 0.6s var(--ease-scult) var(--rv-delai),
+      clip-path 0.7s var(--ease-scult) var(--rv-delai);
+  }
+  html.mv [data-reveal][data-attente] {
+    opacity: 0;
+  }
+  /* Le focus clavier n'est jamais caché, même avant l'apparition (le JS la déclenche aussi au focus). */
+  html.mv [data-reveal][data-attente]:focus-within,
+  html.mv [data-reveal][data-attente]:focus-within :is(img, video) {
+    opacity: 1;
+    transform: none;
+    clip-path: none;
+  }
+  html.mv [data-reveal=""][data-attente],
+  html.mv [data-reveal="monte"][data-attente] {
+    transform: translateY(1.1rem);
+  }
+
+  html.mv [data-reveal="titre"] {
+    clip-path: inset(-0.6em -0.4em -0.6em -0.4em);
+  }
+  html.mv [data-reveal="titre"][data-attente] {
+    opacity: 1;
+    transform: translateY(0.45em);
+    clip-path: inset(0 0 100% 0);
+  }
+
+  html.mv [data-reveal="image"] :is(img, video) {
+    transition: transform 0.9s var(--ease-scult) var(--rv-delai, 0ms);
+  }
+  html.mv [data-reveal="image"][data-attente] :is(img, video) {
+    transform: scale(1.06);
+  }
+  html.mv [data-reveal="zoom"][data-attente] {
+    transform: scale(1.06);
+  }
+}

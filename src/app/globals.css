@@ -488,3 +488,138 @@ body:has(.admin) { background: #f4f3f0; }
 
 /* La mosaïque de la fiche produit (ProductMosaic.tsx) : les tuiles de chiffres portent un halo rose */
 .mosaique-halo { background-image: radial-gradient(90% 70% at 85% 8%, rgb(255 46 147 / 0.32), transparent 70%); }
+
+/* — Hero dynamique (2026-12-20) —
+   HeroSlider.tsx et Hero.tsx (SlideAffiche). « Rends le slider plus dynamique, même au défilement » : glitch entre
+   les slides (comme l'intro), entrée du texte en cascade, zoom lent de l'image, progression du défilement automatique,
+   parallaxe à la souris (ordinateur), sortie du hero au défilement. Rien que transform, opacity et clip-path.
+   Le JS pose les attributs (data-actif, data-sortant, data-glitch, data-anim) et les variables (--hero-sortie,
+   --hero-px/py, --hero-tx/ty, --hero-progres) ; sans lui, tout est affiché, immobile. Mouvement réduit : rien ne bouge
+   (la règle globale coupe les animations, le JS ne pose ni variables ni glitch). */
+
+/* Le zoom lent de l'image de la slide affichée, relancé à chaque nouvelle slide. CSS seul : l'image de la première
+   slide part de son cadre normal, dès le premier affichage (LCP). Il continue sur la slide qui s'en va, sinon elle
+   reviendrait d'un coup à sa taille pendant le glitch (en aller-retour très rapide, moins de 650 ms, la slide reste
+   couverte et son zoom continue au lieu de repartir : sans gravité). En pause sous l'intro rose. */
+.hero-slide:is([data-actif], [data-sortant]) .hero-affiche {
+  transform-origin: 62% 42%;
+  animation: hero-zoom 9s linear both;
+}
+@keyframes hero-zoom {
+  from { transform: none; }
+  to   { transform: translate3d(-1%, -0.8%, 0) scale(1.08); }
+}
+/* Téléphone : les affiches sont composées pour l'écran (pot au-dessus du titre, rien de coupé sur les côtés) ; un
+   zoom plus léger, sans glissement, ancré vers le bas pour que le bonnet ne remonte pas sous l'en-tête. */
+@media (max-width: 1023px) {
+  .hero-slide:is([data-actif], [data-sortant]) .hero-affiche { transform-origin: 50% 70%; animation-name: hero-zoom-mobile; }
+}
+@keyframes hero-zoom-mobile {
+  from { transform: none; }
+  to   { transform: scale(1.04); }
+}
+html[data-intro="play"] .hero-slide .hero-affiche { animation-play-state: paused; }
+
+/* Le glitch entre deux slides, en 600 ms, par pas francs (comme l'intro) : la slide qui arrive apparaît en bandes
+   horizontales de plus en plus nombreuses, décalées d'un côté puis de l'autre, puis se pose. Une bande apparue ne
+   disparaît plus : aucune zone ne clignote. L'ancienne slide, dessous, tremble à l'opposé. */
+.hero-slide[data-glitch] { will-change: clip-path, transform; animation: hero-glitch 600ms steps(1, end) both; }
+@keyframes hero-glitch {
+  0%   { transform: translate3d(-4%, 0, 0); clip-path: polygon(0 10%, 100% 10%, 100% 23%, 0 23%, 0 34.5%, 100% 34.5%, 100% 49.5%, 0 49.5%, 0 69.5%, 100% 69.5%, 100% 83.5%, 0 83.5%); }
+  18%  { transform: translate3d(2.5%, 0, 0); clip-path: polygon(0 0%, 100% 0%, 100% 7%, 0 7%, 0 10%, 100% 10%, 100% 23%, 0 23%, 0 34.5%, 100% 34.5%, 100% 49.5%, 0 49.5%, 0 55.5%, 100% 55.5%, 100% 66.5%, 0 66.5%, 0 69.5%, 100% 69.5%, 100% 83.5%, 0 83.5%); }
+  36%  { transform: translate3d(-1.5%, 0, 0); clip-path: polygon(0 0%, 100% 0%, 100% 7%, 0 7%, 0 10%, 100% 10%, 100% 32%, 0 32%, 0 34.5%, 100% 34.5%, 100% 49.5%, 0 49.5%, 0 55.5%, 100% 55.5%, 100% 66.5%, 0 66.5%, 0 69.5%, 100% 69.5%, 100% 92%, 0 92%); }
+  54%  { transform: translate3d(0.8%, 0, 0); clip-path: polygon(0 0%, 100% 0%, 100% 7%, 0 7%, 0 10%, 100% 10%, 100% 32%, 0 32%, 0 34.5%, 100% 34.5%, 100% 66.5%, 0 66.5%, 0 69.5%, 100% 69.5%, 100% 100%, 0 100%); }
+  72%  { transform: translate3d(-0.3%, 0, 0); clip-path: inset(0); }
+  86%, 100% { transform: none; clip-path: inset(0); }
+}
+.hero-slide[data-sortant="glitch"] { animation: hero-glitch-sortie 600ms steps(1, end) both; }
+@keyframes hero-glitch-sortie {
+  0%   { transform: translate3d(2%, 0, 0); }
+  18%  { transform: translate3d(-1.5%, 0, 0); }
+  36%  { transform: translate3d(1%, 0, 0); }
+  54%  { transform: translate3d(-0.5%, 0, 0); }
+  72%, 100% { transform: none; }
+}
+/* Les trois barres roses qui traversent la scène pendant le glitch (positions et départs : HeroSlider.tsx) */
+.hero-barres > span {
+  position: absolute; left: 0; width: 100%;
+  background: #ff2e93;
+  transform: translate3d(-101%, 0, 0);
+  animation: hero-barre 240ms steps(5, end) both;
+}
+@keyframes hero-barre {
+  from { transform: translate3d(-101%, 0, 0); }
+  to   { transform: translate3d(101%, 0, 0); }
+}
+
+/* L'entrée du texte en cascade (`data-anim`, posé par le JS seulement : sans lui, le h1 est là d'emblée).
+   Sur-titre et pastille, puis chaque ligne du titre qui monte de sous sa ligne de base (le masque `hero-ligne`
+   ne coupe que le bas, et seulement pendant l'entrée : les accents et l'italique débordent librement), la ligne
+   rose qui saute un peu à l'arrivée, la phrase, le bouton. Environ 800 ms en tout. */
+.hero-ligne, .hero-ligne > [data-entree] { display: block; }
+.hero-slide[data-anim] [data-entree] { animation: hero-apparait 460ms var(--ease-scult) both; }
+.hero-slide[data-anim] [data-entree="haut"] { animation-delay: 60ms; }
+.hero-slide[data-anim] [data-entree="ligne"] { animation-name: hero-monte; animation-delay: 120ms; }
+.hero-slide[data-anim] [data-entree="ligne-rose"] {
+  animation: hero-monte 460ms var(--ease-scult) 190ms both, hero-saute 240ms steps(1, end) 610ms;
+}
+.hero-slide[data-anim] [data-entree="texte"] { animation-delay: 280ms; }
+.hero-slide[data-anim] [data-entree="bouton"] { animation-delay: 340ms; }
+.hero-slide[data-anim] .hero-ligne { animation: hero-masque 460ms linear 120ms backwards; }
+.hero-slide[data-anim] .hero-ligne:has([data-entree="ligne-rose"]) { animation-delay: 190ms; }
+@keyframes hero-apparait {
+  from { opacity: 0; transform: translate3d(0, 0.9rem, 0); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes hero-monte {
+  from { opacity: 0; transform: translate3d(0, 105%, 0); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes hero-masque {
+  from, to { clip-path: inset(-60% -15% 0 -15%); }
+}
+/* Le petit décalage glitch de la ligne rose (sur `translate`, pour ne pas toucher à la montée) */
+@keyframes hero-saute {
+  0%   { translate: -7px 0; }
+  25%  { translate: 6px 0; }
+  50%  { translate: -3px 0; }
+  75%  { translate: 2px 0; }
+  100% { translate: none; }
+}
+/* Sous l'intro rose, l'entrée attend ; elle part dès que l'intro glitche (data-intro="glitch", 700 ms) : ses délais
+   (60 à 340 ms) et ses 460 ms tombent dans le dévoilement, et le titre se pose sous les bandes roses, avec son double
+   rose qui saute. */
+html[data-intro="play"] .hero-slide[data-anim] :is([data-entree], .hero-ligne) { animation-play-state: paused; }
+
+/* Le défilement automatique : le trait de la slide active (mobile) et la barre du compteur (ordinateur) se
+   remplissent ; sans JS ou défilement arrêté, la variable n'existe pas et le trait est plein. */
+.hero-progres { transform: scaleX(var(--hero-progres, 1)); transform-origin: left; }
+
+/* La sortie du hero au défilement (`--hero-sortie` : 0 en haut de page, 1 après un écran) : l'image zoome et
+   s'assombrit (s'éclaircit sur la slide claire), le texte monte plus vite que la page et s'estompe. Et la parallaxe
+   à la souris (ordinateur), sur le titre seulement : le bouton d'achat ne bouge pas pendant qu'on le vise. */
+.hero-media { scale: calc(1 + var(--hero-sortie, 0) * 0.12); }
+.hero-voile { opacity: calc(var(--hero-sortie, 0) * 0.5); }
+.hero-image { position: absolute; inset: 0; display: block; translate: var(--hero-px, 0px) var(--hero-py, 0px); }
+.hero-texte {
+  translate: 0 calc(var(--hero-sortie, 0) * -80px);
+  opacity: calc(1 - var(--hero-sortie, 0) * 0.6);
+}
+.hero-texte-titre { translate: var(--hero-tx, 0px) calc(var(--hero-ty, 0px) - var(--hero-sortie, 0) * 80px); }
+/* Téléphone : la sortie zoome moins, depuis le bas (l'affiche est cadrée pour l'écran) */
+@media (max-width: 1023px) {
+  .hero-media { transform-origin: 50% 70%; scale: calc(1 + var(--hero-sortie, 0) * 0.06); }
+}
+/* Seule l'image de la slide affichée est préparée pour le zoom de sortie : Safari ne la repeint pas à chaque image */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-slide[data-actif] .hero-media { will-change: scale; }
+}
+/* Ordinateur à la souris : l'image est un peu plus grande que le cadre, pour que la parallaxe n'en montre jamais le bord */
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .hero-image { scale: 1.03; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-media, .hero-image { scale: none; translate: none; }
+  .hero-texte, .hero-texte-titre { translate: none; opacity: 1; }
+  .hero-voile { opacity: 0; }
+}

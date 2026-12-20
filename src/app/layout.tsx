@@ -10,6 +10,7 @@ import { LaunchProvider } from "@/components/site/LaunchContext";
 import { ScratchTicket } from "@/components/site/ScratchTicket";
 import { getLaunch } from "@/lib/launch";
 import "./globals.css";
+import "./mouvement.css";
 
 // Polices auto-hébergées (fichiers Fontsource, licence OFL) : aucun appel à
 // Google Fonts, ni au build ni à l'exécution. Les trois polices de l'ancien
