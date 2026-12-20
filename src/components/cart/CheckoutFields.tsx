@@ -62,16 +62,19 @@ export function PromoField({ checkout, id, className = "" }: { checkout: Checkou
  */
 export function PromoBox({ checkout, id }: { checkout: Checkout; id: string }) {
   const { t, money } = useI18n();
-  const { promo, setPromo, applyPromo, checking, promoError, applied, discountCents } = checkout;
+  const { promo, setPromo, applyPromo, checking, rechecking, promoError, applied, discountCents } = checkout;
   const on = !!applied && discountCents > 0;
+  const pill = on || rechecking;
   const status = useRef<HTMLDivElement>(null);
   const undo = useRef<HTMLButtonElement>(null);
-  useEffect(() => { if (promoError) status.current?.scrollIntoView({ block: "nearest" }); }, [promoError]);
-  // Le champ laisse la place à la pastille : le focus passe sur « Retirer » plutôt que de se perdre.
-  useEffect(() => { if (on && (!document.activeElement || document.activeElement === document.body)) undo.current?.focus({ preventScroll: true }); }, [on]);
+  // Le client vient de demander l'application : quand la pastille remplace le champ, le focus passe sur « Retirer ».
+  const asked = useRef(false);
+  const ask = () => { asked.current = true; applyPromo(); };
+  useEffect(() => { if (promoError) { asked.current = false; status.current?.scrollIntoView({ block: "nearest" }); } }, [promoError]);
+  useEffect(() => { if (on && asked.current) { asked.current = false; undo.current?.focus({ preventScroll: true }); } }, [on]);
   return (
     <div>
-      {!on && (
+      {!pill && (
         <div className="flex items-center gap-2 rounded-chip border-2 border-dashed border-rose bg-rose/[0.07] py-1 pl-3 pr-1 transition-colors focus-within:border-solid focus-within:bg-rose/[0.12]">
           <svg aria-hidden viewBox="0 0 16 16" className="h-4 w-4 shrink-0 text-ruby" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M2.5 8.6V3.2c0-.4.3-.7.7-.7h5.4l5 5a1 1 0 010 1.4l-4.6 4.6a1 1 0 01-1.4 0z" strokeLinejoin="round" /><circle cx="5.6" cy="5.6" r="1.1" fill="currentColor" stroke="none" /></svg>
           <label htmlFor={id} className="sr-only">{t("Code promo")}</label>
@@ -79,7 +82,7 @@ export function PromoBox({ checkout, id }: { checkout: Checkout; id: string }) {
             id={id}
             value={promo}
             onChange={(e) => setPromo(e.target.value)}
-            onKeyDown={(e) => { if (e.key === "Enter" && promo.trim()) { e.preventDefault(); applyPromo(); } }}
+            onKeyDown={(e) => { if (e.key === "Enter" && promo.trim()) { e.preventDefault(); ask(); } }}
             placeholder={t("Code promo")}
             className="h-10 min-w-0 flex-1 bg-transparent !text-base font-medium uppercase tracking-wide outline-none placeholder:font-normal placeholder:normal-case placeholder:tracking-normal placeholder:text-stone"
             autoComplete="off"
@@ -88,15 +91,23 @@ export function PromoBox({ checkout, id }: { checkout: Checkout; id: string }) {
             aria-invalid={promoError ? true : undefined}
             aria-describedby={`${id}-etat`}
           />
-          <button type="button" onClick={applyPromo} disabled={!promo.trim() || checking} className="label h-9 shrink-0 rounded-full bg-ink px-4 !text-[0.7rem] font-bold text-white transition-opacity disabled:opacity-35">{checking ? "…" : t("Appliquer")}</button>
+          <button type="button" onClick={ask} disabled={!promo.trim() || checking} className="label h-9 shrink-0 rounded-full bg-ink px-4 !text-[0.7rem] font-bold text-white transition-opacity disabled:opacity-35">{checking ? "…" : t("Appliquer")}</button>
         </div>
       )}
       <div ref={status} id={`${id}-etat`} aria-live="polite">
-        {on ? (
-          <div className="flex items-center gap-2 rounded-chip bg-rose px-3 py-2.5 text-sm text-ink">
+        {pill ? (
+          // Le code en gras et la remise, sur une ligne même à 375 px ; la phrase entière pour les lecteurs d'écran
+          <div className="flex items-center gap-2 rounded-chip bg-rose py-2 pl-3 pr-2 text-sm text-ink">
             <svg aria-hidden viewBox="0 0 16 16" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 8.5l3.2 3L13 4.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
-            <span className="min-w-0 flex-1 font-medium">{t(`Code ${applied.code} appliqué : −${money(discountCents)}`)}</span>
-            <button ref={undo} type="button" onClick={() => { setPromo(""); requestAnimationFrame(() => document.getElementById(id)?.focus({ preventScroll: true })); }} className="label -my-2 shrink-0 py-2 !text-[0.65rem] underline underline-offset-2">{t("Retirer")}</button>
+            {on && applied ? (
+              <>
+                <span className="sr-only">{t(`Code ${applied.code} appliqué : −${money(discountCents)}`)}</span>
+                <span aria-hidden className="min-w-0 flex-1 truncate"><strong className="tracking-wide">{applied.code}</strong><span className="ml-2 tabular-nums">−{money(discountCents)}</span></span>
+              </>
+            ) : (
+              <span className="min-w-0 flex-1 truncate"><strong className="tracking-wide">{promo.trim()}</strong><span aria-hidden className="ml-2">…</span></span>
+            )}
+            <button ref={undo} type="button" onClick={() => { setPromo(""); requestAnimationFrame(() => document.getElementById(id)?.focus({ preventScroll: true })); }} className="label shrink-0 px-1.5 py-2 !text-[0.65rem] underline underline-offset-2">{t("Retirer")}</button>
           </div>
         ) : promoError ? <p className="mt-1.5 flex items-start gap-1.5 text-sm font-medium"><svg aria-hidden viewBox="0 0 16 16" className="mt-0.5 h-4 w-4 shrink-0 text-ruby" fill="currentColor"><path d="M8 1.5a6.5 6.5 0 110 13 6.5 6.5 0 010-13zm0 3a.9.9 0 00-.9.9v3.2a.9.9 0 001.8 0V5.4A.9.9 0 008 4.5zm0 6.1a1 1 0 100 2 1 1 0 000-2z" /></svg>{t(promoError)}</p> : null}
       </div>

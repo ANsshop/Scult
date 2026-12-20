@@ -64,6 +64,10 @@ export function useCheckout({ vatRate, active }: { vatRate: number; active: bool
   const setCountry = countryStore.set;
   const [promo, setPromoState] = useState("");
   const [won, setWon] = useState<string | null>(null);
+  // Le dernier code accepté par le serveur : il suit les changements du panier et du pays (revérifié tout seul).
+  const [okCode, setOkCode] = useState<string | null>(null);
+  // Le client a touché au champ : le code du ticket ne s'applique plus tout seul (sauf s'il en gagne un nouveau).
+  const [touched, setTouched] = useState(false);
 
   // Un code nouveau (gagné pendant la visite) prend place dans le champ, sans écraser un code déjà saisi ; un code déjà
   // connu que le client a retiré ne revient pas.
@@ -71,7 +75,7 @@ export function useCheckout({ vatRate, active }: { vatRate: number; active: bool
     if (!active) return;
     let code: string | undefined;
     try { code = localStorage.getItem(WON_KEY)?.trim().toUpperCase() || undefined; } catch { /* stockage indisponible */ }
-    if (code && code !== won) { setWon(code); setPromoState((p) => p || code); }
+    if (code && code !== won) { setWon(code); setTouched(false); setPromoState((p) => p || code); }
   }, [active, won]);
 
   // Le code vérifié par le serveur et sa remise ; ne vaut plus dès que le code, le pays ou le panier change.
@@ -98,7 +102,8 @@ export function useCheckout({ vatRate, active }: { vatRate: number; active: bool
   const discountCents = valid?.discountCents ?? 0;
   const lines = useCallback(() => items.map((i) => ({ sku: i.sku, quantity: i.quantity })), [items]);
 
-  const setPromo = useCallback((value: string) => { setPromoState(value.toUpperCase()); setPromoError(null); }, []);
+  // Toute saisie oublie la réponse précédente : retaper un code retiré ne doit pas le réappliquer sans clic.
+  const setPromo = useCallback((value: string) => { setPromoState(value.toUpperCase()); setPromoError(null); setApplied(null); setOkCode(null); setTouched(true); }, []);
 
   const applyPromo = useCallback(() => {
     if (!code) return;
@@ -107,23 +112,31 @@ export function useCheckout({ vatRate, active }: { vatRate: number; active: bool
     check(async () => {
       const r = await safeCheckPromo({ countryCode: country, items: lines(), promoCode: code });
       if (keyRef.current !== key) return;
-      if (r.ok) setApplied({ key, code: r.code, discountCents: r.discountCents });
+      if (r.ok) { setApplied({ key, code: r.code, discountCents: r.discountCents }); setOkCode(code); }
       else { setApplied(null); setPromoError(r.error); }
     });
   }, [code, country, cartKey, lines]);
 
-  // Le code du ticket se vérifie tout seul, une fois par état du panier ; refusé (expiré, déjà servi), il reste dans
-  // le champ sans message : le client n'a rien demandé, et rien ne l'empêche de payer.
+  // Le code du ticket, et un code déjà accepté, se revérifient tout seuls, une fois par état du panier. Le code du
+  // ticket refusé (expiré, déjà servi) reste dans le champ sans message : le client n'a rien demandé, et rien ne
+  // l'empêche de payer. Un code tapé et accepté, puis refusé pour le nouveau panier, dit pourquoi.
   const autoTried = useRef<string | null>(null);
+  const auto = !!code && ((code === won && !touched) || code === okCode);
   useEffect(() => {
-    if (!active || !won || code !== won || items.length === 0 || valid || checking || autoTried.current === cartKey) return;
+    if (!active || !auto || items.length === 0 || valid || checking || autoTried.current === cartKey) return;
     const key = cartKey;
+    const typed = code === okCode;
     autoTried.current = key;
     check(async () => {
       const r = await safeCheckPromo({ countryCode: country, items: lines(), promoCode: code });
-      if (r.ok && keyRef.current === key) setApplied({ key, code: r.code, discountCents: r.discountCents });
+      if (keyRef.current !== key) return;
+      if (r.ok) setApplied({ key, code: r.code, discountCents: r.discountCents });
+      else if (typed) { setOkCode(null); setPromoError(r.error); }
     });
-  }, [active, won, code, items.length, valid, checking, cartKey, country, lines]);
+  }, [active, auto, code, won, items.length, valid, checking, cartKey, country, lines]);
+  // Pendant cette revérification (ou juste avant qu'elle parte), la pastille du code reste affichée, sans montant,
+  // plutôt que de rouvrir le champ une fraction de seconde.
+  const rechecking = active && auto && items.length > 0 && !valid && (checking || autoTried.current !== cartKey);
 
   const shipping = shippingCentsFor(country, subtotalCents - discountCents);
   const base = subtotalCents - discountCents + (shipping?.cents ?? 0);
@@ -139,18 +152,18 @@ export function useCheckout({ vatRate, active }: { vatRate: number; active: bool
       if (code && !valid) {
         const r = await safeCheckPromo({ countryCode: country, items: lines(), promoCode: code });
         if (r.ok) { setApplied({ key, code: r.code, discountCents: r.discountCents }); promoCode = r.code; }
-        else if (code !== won) { if (keyRef.current === key) { setApplied(null); setPromoError(r.error); } return; }
+        else if (code !== won || touched) { if (keyRef.current === key) { setApplied(null); setPromoError(r.error); } return; }
       }
       // La visite en cours part avec la commande : c'est ce qui dit à l'admin d'où elle vient (nul si le navigateur refuse le suivi).
       const r = await safeStartCheckout({ countryCode: country, items: lines(), promoCode, lang, visit: currentVisit() ?? undefined });
       if (r.ok) { setRedirecting(true); window.location.href = r.url; }
       else setError(r.error);
     });
-  }, [valid, code, won, country, cartKey, lines, lang]);
+  }, [valid, code, won, touched, country, cartKey, lines, lang]);
 
   return {
     country, setCountry,
-    promo, setPromo, applyPromo, checking, promoError, applied: valid, discountCents,
+    promo, setPromo, applyPromo, checking, rechecking, promoError, applied: valid, discountCents,
     shipping, vatCents: vat, totalCents: base + vat,
     pay, paying: paying || redirecting, error,
   };

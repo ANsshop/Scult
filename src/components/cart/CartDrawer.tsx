@@ -29,11 +29,11 @@ export const flavourText = (detail: string, t: (text: string) => string) =>
  * Depuis le 2026-12-20 (« améliore l'UX du panier pour la conversion ») on paie depuis le tiroir : pays de livraison
  * et code promo dedans (le code mis en évidence au-dessus du total, à sa demande), le bouton part droit sur Stripe
  * (la page /checkout reste, pour le retour d'un paiement annulé). En haut, la barre vers la livraison offerte ; le
- * pack juste sous la ligne ; le rappel du tirage pendant le jeu (`tirage`, calculé dans le layout) ; sous le bouton,
+ * pack juste sous la ligne ; le rappel du tirage pendant le jeu (`drawEnd`, venu du layout) ; sous le bouton,
  * le paiement sécurisé ; près du pays, les délais et les retours tels que la FAQ les décrit. `vatRate` : celle du
  * catalogue, pour un total identique à celui de la page de commande.
  */
-export function CartDrawer({ offer, vatRate = 0, tirage = false }: { offer?: FlavourOffer | null; vatRate?: number; tirage?: boolean }) {
+export function CartDrawer({ offer, vatRate = 0, drawEnd = null }: { offer?: FlavourOffer | null; vatRate?: number; drawEnd?: string | null }) {
   const { items, count, subtotalCents, savingCents, isOpen, closeCart, setQuantity, add, remove } = useCart();
   const [picked, setPicked] = useState<FlavourId | null>(null);
   const { t, lp, money } = useI18n();
@@ -42,6 +42,11 @@ export function CartDrawer({ offer, vatRate = 0, tirage = false }: { offer?: Fla
   const asideRef = useRef<HTMLElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const swatches = useRef<Record<string, HTMLButtonElement | null>>({});
+  // Le rappel du tirage : seulement pendant le jeu (`drawEnd`, la fin du jeu quand la boutique vend, calculée dans le
+  // layout). L'heure se lit à l'ouverture, dans le navigateur : une page mise en cache ne le montre pas après la fin.
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => { if (isOpen) setNow(Date.now()); }, [isOpen]);
+  const tirage = drawEnd !== null && now !== null && now < Date.parse(drawEnd);
 
   // Ouvert, le tiroir est une vraie fenêtre : le focus y entre, Échap le ferme, la page derrière ne défile plus et
   // devient inerte (ni clavier ni lecteur d'écran n'y retombent). Fermé : tout revient, et le focus d'où il venait.
@@ -64,7 +69,11 @@ export function CartDrawer({ offer, vatRate = 0, tirage = false }: { offer?: Fla
     };
   }, [isOpen, closeCart]);
 
-  // Un bouton qui fait disparaître sa ligne (−, Retirer, Passer au pack) : le focus reste dans le tiroir.
+  // Un paiement refusé : le bouton, désactivé pendant l'appel, reprend le focus pour qu'on puisse réessayer.
+  // (une fois le bouton réactivé : l'erreur arrive alors que l'appel n'est pas tout à fait fini)
+  useEffect(() => { if (checkout.error && !checkout.paying && isOpen) document.getElementById("tiroir-payer")?.focus({ preventScroll: true }); }, [checkout.error, checkout.paying, isOpen]);
+
+  // Un bouton qui fait disparaître sa ligne (−, +, Retirer, Passer au pack) : le focus reste dans le tiroir.
   const keepFocus = () => requestAnimationFrame(() => { if (!asideRef.current?.contains(document.activeElement)) asideRef.current?.focus({ preventScroll: true }); });
 
   // La livraison offerte se compte après la remise du code, comme au serveur (lib/shipping.ts).
@@ -170,7 +179,7 @@ export function CartDrawer({ offer, vatRate = 0, tirage = false }: { offer?: Fla
                           {/* Des boutons de 36 px, touchables sur 48 : la zone déborde sans changer le dessin */}
                           <button type="button" aria-label={`${t("Diminuer la quantité")} · ${name}`} onClick={() => { setQuantity(i.sku, i.quantity - 1); if (i.quantity <= 1) keepFocus(); }} className="relative h-9 w-9 rounded-full border transition-colors after:absolute after:-inset-1.5 after:content-[''] hover:border-ink">−</button>
                           <span aria-label={`${t("Quantité")} ${i.quantity}`} className="min-w-4 text-center tabular-nums">{i.quantity}</span>
-                          <button type="button" aria-label={`${t("Augmenter la quantité")} · ${name}`} onClick={() => setQuantity(i.sku, i.quantity + 1)} disabled={i.quantity >= MAX_QUANTITY} className="relative h-9 w-9 rounded-full border transition-colors after:absolute after:-inset-1.5 after:content-[''] hover:border-ink disabled:opacity-40">+</button>
+                          <button type="button" aria-label={`${t("Augmenter la quantité")} · ${name}`} onClick={() => { setQuantity(i.sku, i.quantity + 1); keepFocus(); }} disabled={i.quantity >= MAX_QUANTITY} className="relative h-9 w-9 rounded-full border transition-colors after:absolute after:-inset-1.5 after:content-[''] hover:border-ink disabled:opacity-40">+</button>
                           <button type="button" aria-label={`${t("Retirer")} · ${name}`} onClick={() => { remove(i.sku); keepFocus(); }} className="label -my-3 -mr-2 ml-auto px-2 py-3 hover:text-ruby">{t("Retirer")}</button>
                         </div>
                       </div>
@@ -185,8 +194,8 @@ export function CartDrawer({ offer, vatRate = 0, tirage = false }: { offer?: Fla
                   {/* Les deux pots du pack, à droite de l'encart : celui du panier et celui qu'on ajoute */}
                   <PotStack flavours={[upsell.base, upsell.second]} className="pointer-events-none !absolute -right-4 top-3 h-24 w-32" />
                   <div className="relative max-w-[64%]">
-                    <p className="label"><span className="inline-block rounded-full bg-noir px-2.5 py-0.5 !text-[0.62rem] font-bold text-white">{upsell.units === 2 ? t(`−${upsell.secondPercent} % sur le 2ᵉ pot`) : t(`Pack de ${upsell.units}`)}</span></p>
-                    <p className="display mt-2 text-[1.2rem] leading-[0.95]">{t(upsell.units === 2 ? "Ajoute un 2ᵉ pot." : "Ajoute un autre pot.")}</p>
+                    <p className="label"><span className="inline-block whitespace-nowrap rounded-full bg-noir px-2.5 py-0.5 !text-[0.62rem] font-bold text-white">{upsell.units === 2 ? t(`−${upsell.secondPercent} % sur le 2ᵉ pot`) : t(`Pack de ${upsell.units}`)}</span></p>
+                    <p className="display mt-2 text-[1.1rem] leading-[0.95] min-[390px]:text-[1.2rem]">{t(upsell.units === 2 ? "Ajoute un 2ᵉ pot." : "Ajoute un autre pot.")}</p>
                     <p className="mt-1.5 text-sm leading-snug">
                       {t(`${money(upsell.pack.priceCents)} au lieu de ${money(upsell.full)} : tu économises ${money(upsell.saving)}${upsell.freeShipping ? ", et la livraison est offerte" : ""}.`)}
                       {/* Le tirage compte les pots : le pack vaut autant de participations qu'il a de pots */}
@@ -257,7 +266,6 @@ export function CartDrawer({ offer, vatRate = 0, tirage = false }: { offer?: Fla
             <dl className="mt-2 space-y-0.5 text-sm">
               {/* Le sous-total ne s'affiche que s'il y a quelque chose à en déduire : sinon la ligne répète le prix */}
               {(checkout.discountCents > 0 || savingCents > 0) && <div className="flex justify-between"><dt>{t("Sous-total")}</dt><dd className="tabular-nums">{money(subtotalCents)}</dd></div>}
-              {checkout.applied && checkout.discountCents > 0 && <div className="flex justify-between font-medium text-ruby"><dt>Code {checkout.applied.code}</dt><dd className="tabular-nums">−{money(checkout.discountCents)}</dd></div>}
               {savingCents > 0 && <div className="flex justify-between font-medium text-ruby"><dt>{t("Tu économises")}</dt><dd className="tabular-nums">{money(savingCents)}</dd></div>}
               <div className={`flex justify-between ${ship?.cents === 0 ? "font-medium text-ruby" : ""}`}><dt>{t("Livraison")}{ship ? ` · ${t(ship.zone.label)}` : ""}</dt><dd className="tabular-nums">{ship ? (ship.cents === 0 ? t("Offerte") : money(ship.cents)) : "—"}</dd></div>
               {checkout.vatCents > 0 && <div className="flex justify-between"><dt>{t(`TVA ${vatRate} %`)}</dt><dd className="tabular-nums">{money(checkout.vatCents)}</dd></div>}
@@ -269,7 +277,7 @@ export function CartDrawer({ offer, vatRate = 0, tirage = false }: { offer?: Fla
                 {t(checkout.error)}
               </p>
             )}
-            <Button type="button" onClick={checkout.pay} disabled={checkout.paying} className="mt-2 w-full">
+            <Button id="tiroir-payer" type="button" onClick={checkout.pay} disabled={checkout.paying} className="mt-2 w-full">
               {checkout.paying ? t("Redirection…") : `${t("Payer")} · ${money(checkout.totalCents)}`}
             </Button>
             <div className="mt-2 flex items-center justify-between gap-3">

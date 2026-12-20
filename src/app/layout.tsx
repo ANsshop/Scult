@@ -78,8 +78,9 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const [offer, launch, vatRate] = await Promise.all([cartOffer(), getLaunch(), cartVatRate()]);
   // Le rappel du tirage dans le panier : seulement pendant le jeu (boutique ouverte, avant la fin des 30 jours), car
   // l'outil de tirage ne compte que ces commandes-là ; l'affiche du hero, elle, l'annonce aussi avant la sortie.
+  // Le tiroir reçoit la date de fin et compare à l'heure du navigateur.
   const drawEnd = gymDrawEnd(launch.openedAt);
-  const tirage = Boolean(launch.open && drawEnd && Date.now() < drawEnd.getTime());
+  const drawEndIso = launch.open && drawEnd ? drawEnd.toISOString() : null;
   return (
     // `data-intro` est posé sur <html> par le script du <head>, avant l'hydratation : d'où suppressHydrationWarning.
     <html lang="fr" className={`${display.variable} ${affiche.variable} ${inter.variable} ${mono.variable} h-full`} suppressHydrationWarning>
@@ -92,7 +93,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <LaunchProvider value={launch}>
           <CartProvider bundle={bundleRule(offer)}>
             {children}
-            <CartDrawer offer={offer} vatRate={vatRate} tirage={tirage} />
+            <CartDrawer offer={offer} vatRate={vatRate} drawEnd={drawEndIso} />
           </CartProvider>
           {/* Le ticket à gratter de l'arrivée (2026-12-04) ; `TICKET_OFF=1` le retire */}
           {process.env.TICKET_OFF !== "1" && <ScratchTicket />}
