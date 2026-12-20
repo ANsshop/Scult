@@ -45,6 +45,8 @@ type Affiche = {
    * l'ancienne affiche (`.hero-affiche.cadree`, globals.css).
    */
   cadree?: boolean;
+  /** La couleur du bouton principal : blanc sur les deux affiches sombres (2026-12-20), rose sinon. */
+  bouton?: "rose" | "blanc";
   /** Un élément posé sur l'image, cliquable (les clés de l'affiche du tirage : KeysEgg). */
   extra?: ReactNode;
 };
@@ -63,8 +65,8 @@ type Affiche = {
 export async function Hero() {
   // Les textes dans la langue de la page (lib/i18n) : en français, HERO tel quel.
   const hero = tr(HERO);
-  const pre: Affiche = { ...hero, images: { desktop: "hero-dechirure-desktop", mobile: "hero-dechirure-mobile" }, cadree: true };
-  const cafeine: Affiche = { ...tr(HERO_CAFEINE), images: { desktop: "hero-levitation-desktop", mobile: "hero-levitation-mobile" }, cadree: true };
+  const pre: Affiche = { ...hero, images: { desktop: "hero-dechirure-desktop", mobile: "hero-dechirure-mobile" }, cadree: true, bouton: "blanc" };
+  const cafeine: Affiche = { ...tr(HERO_CAFEINE), images: { desktop: "hero-levitation-desktop", mobile: "hero-levitation-mobile" }, cadree: true, bouton: "blanc" };
   // La deuxième affiche : le tirage au sort « 1 an de salle », tant que le jeu n'est pas fini.
   // Depuis le 2026-12-05 dans la pièce blanche, comme la section du tirage plus bas : slide claire.
   const launch = await getLaunch();
@@ -114,7 +116,7 @@ export async function Hero() {
  * le plus grand élément de la page (LCP) — est préchargée en priorité haute.
  * Les autres slides ne sont pas visibles à l'arrivée : image en basse priorité.
  */
-function SlideAffiche({ first = false, clair = false, cadree = false, extra, images, alt, eyebrow, badge, title, text, cta, secondary }: Affiche & { first?: boolean }) {
+function SlideAffiche({ first = false, clair = false, cadree = false, bouton = "rose", extra, images, alt, eyebrow, badge, title, text, cta, secondary }: Affiche & { first?: boolean }) {
   const desktop = imageSize(images.desktop);
   const mobile = imageSize(images.mobile);
   const Title = first ? "h1" : "h2";
@@ -181,7 +183,7 @@ function SlideAffiche({ first = false, clair = false, cadree = false, extra, ima
         <div className="flex flex-col items-center gap-2.5 lg:mt-9 lg:flex-row lg:gap-8">
           {/* Mobile : la pastille au-dessus du bouton (en haut, elle tomberait sur le bonnet) */}
           {badge && <p className="label rounded-full bg-rose px-3.5 py-1.5 !text-[0.8rem] font-bold text-noir lg:hidden">{badge}</p>}
-          <ButtonLink href={cta.href} className="h-[3.25rem] w-full !text-[0.85rem] lg:h-14 lg:w-auto lg:px-10">{cta.label}</ButtonLink>
+          <ButtonLink variant={bouton} href={cta.href} className="h-[3.25rem] w-full !text-[0.85rem] lg:h-14 lg:w-auto lg:px-10">{cta.label}</ButtonLink>
           {secondary && <Link href={secondary.href} className={`${LIEN} hidden lg:inline`}>{secondary.label}</Link>}
         </div>
       </div>

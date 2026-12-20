@@ -57,7 +57,7 @@ function Telephone({ src, alt, remonte = 0 }: { src: string; alt: string; remont
       </p>
       <div className="absolute inset-x-0 bottom-[10.3cqw] flex flex-col items-center gap-[2.6cqw] px-[5cqw]">
         <span className="label rounded-full bg-rose px-[3.6cqw] py-[1.5cqw] !text-[3.3cqw] font-bold text-noir">{HERO.badge}</span>
-        <ButtonLink href="/produits/pre-workout" className="h-[13.3cqw] w-full !text-[3.5cqw]">{HERO.cta.label}</ButtonLink>
+        <ButtonLink variant="blanc" href="/produits/pre-workout" className="h-[13.3cqw] w-full !text-[3.5cqw]">{HERO.cta.label}</ButtonLink>
       </div>
     </div>
   );
