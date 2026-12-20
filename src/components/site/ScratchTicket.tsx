@@ -11,7 +11,7 @@ import { useI18n } from "@/lib/i18n/client";
 /**
  * Le ticket à gratter (demandé le 2026-12-04, « comme sur les sites américains ») : il s'ouvre une fois, quelques
  * secondes après l'arrivée ; on gratte, on voit son lot, on laisse son e-mail pour recevoir le code.
- * Refermé sans gratter, il reste accessible par un onglet rose sur le bord droit de l'écran.
+ * Refermé sans gratter, il reste accessible par un onglet noir chromé sur le bord droit de l'écran.
  *
  * Le lot n'est pas choisi ici : `drawTicketAction` le tire sur le serveur à l'ouverture, et ce composant ne fait
  * que le cacher sous une couche à gratter. Lots, chances et textes : lib/content/ticket.ts.
@@ -104,7 +104,7 @@ export function ScratchTicket() {
         // bouton en `position: relative`, ce qui l'emportait sur `fixed` — l'onglet tombait alors sous le pied de page,
         // étiré sur toute la largeur (« le ticket en bas du footer, c'est pas du tout esthétique », 2026-12-16).
         <div className="ticket-onglet fixed right-0 top-1/2 z-40">
-          <button type="button" onClick={show} className="ticket-onglet-bouton btn-shine label block rounded-l-xl px-2.5 py-4 !text-[0.72rem] font-bold text-noir shadow-[0_6px_28px_rgb(255_47_146/0.55)]">
+          <button type="button" onClick={show} className="ticket-onglet-bouton btn-shine label block rounded-l-xl px-2.5 py-4 !text-[0.72rem] font-bold">
             <span className="[writing-mode:vertical-rl] rotate-180">{ticket.tab}</span>
           </button>
         </div>
