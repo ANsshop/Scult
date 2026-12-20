@@ -1,0 +1,163 @@
+/*
+ * La section « Ce qu'il y a dans une dose » de l'accueil (DoseSection, KeyFacts.tsx), piste « Les chiffres géants »
+ * choisie le 2026-12-20 (« je suis pas fan de la section ingrédient, trop fade et trop IA » ; « on part sur les
+ * chiffres géants ») parmi cinq, dessinées sur /apercu/ingredients : une affiche de combat.
+ * Chaque ligne : le chiffre géant dans une couleur, le nom en titre dans l'autre (le « 520 MG / PAR SCOOP. » du hero).
+ * Le coup : la ligne est là (pas de fondu d'ensemble), son filet se trace, le chiffre glisse de la gauche derrière un
+ * masque, le nom se découvre ; à la fin du compte, le double du chiffre saute dans l'autre couleur (le glitch de l'intro).
+ * Seulement transform, opacity, clip-path. Tout est sous html.mv + [data-attente] (Mouvement.tsx) : sans JS, rien de caché.
+ */
+
+.section { --coup: cubic-bezier(0.12, 0.9, 0.18, 1); }
+
+/* — Les chiffres — */
+.geant {
+  position: relative;
+  display: block;
+  font-size: min(28vw, 15rem);
+  line-height: 0.8;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  padding-right: 0.08em; /* l'italique déborde à droite */
+  --fantome: var(--color-rose);
+}
+/* Le nombre est sa propre pile : son double (::after, z-index -1) passe derrière le texte, jamais derrière la page. */
+.nombre { display: block; position: relative; isolation: isolate; font-variant-numeric: tabular-nums; }
+.rose { color: var(--color-rose); --fantome: #fff; }
+.geantOuverture { font-size: min(34vw, 30rem); }
+.geantFocus { font-size: min(27vw, 11.5rem); --fantome: #fff; }
+
+/* Le double, pour le saut de couleur à l'impact (un pseudo-élément : le compteur ne voit que le nœud texte) */
+.nombre::after {
+  content: attr(data-texte);
+  content: attr(data-texte) / ""; /* muet pour les lecteurs d'écran */
+  position: absolute; left: 0; top: 0; z-index: -1;
+  color: var(--fantome);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sous { margin-top: 0.35em; line-height: 0.9; }
+
+/* — Les lignes — */
+.ligne { position: relative; }
+.filet {
+  display: block; height: 1px;
+  background: var(--texte); opacity: 0.28;
+  transform-origin: left center;
+}
+.ouverture .filet { height: 2px; opacity: 1; background: var(--color-rose); }
+
+/* Téléphone : le rang au-dessus, le chiffre pleine largeur, le nom dessous ; la ligne rose part à droite */
+.grille {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  padding-block: 0.75rem 1.6rem;
+}
+.legende { display: contents; }
+.rang { order: -1; line-height: 1.35; }
+.grille .geant { font-size: min(44vw, 17rem); margin-top: 0.12em; }
+.nom {
+  display: block;
+  position: relative; z-index: 1; /* au-dessus du pot, s'il remonte */
+  margin-top: 0.4em; /* la virgule de « 3,2 G » descend sous la ligne */
+  font-size: clamp(2rem, 10.4vw, 3rem);
+  line-height: 0.88;
+  text-wrap: balance;
+}
+.droite { justify-items: end; }
+.droite .nom { text-align: right; }
+.grille.grilleDoses .geant { font-size: min(27.5vw, 16rem); }
+
+/* — Le complexe Focus : la bande rose, légèrement penchée, pleine largeur — */
+.focus { position: relative; isolation: isolate; }
+.bande {
+  position: absolute; inset: -1.2rem 0; z-index: -1;
+  background: var(--color-rose);
+  transform: skewY(-3deg);
+}
+
+/* — La fin : la ligne des doses, puis le bouton et le pot — */
+.fin {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+.finLigne { grid-column: 1 / -1; }
+.finBouton { grid-column: 1; grid-row: 2; align-self: end; padding-bottom: 12%; }
+.pot {
+  grid-column: 2; grid-row: 2;
+  width: 40vw; max-width: 320px;
+  margin: -1.6rem -0.6rem 0 0;
+  rotate: 7deg;
+}
+
+@media (min-width: 768px) {
+  /* Ordinateur : le chiffre d'un côté, le rang et le nom de l'autre, calés sur sa ligne de pied */
+  .grille {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end; column-gap: 3rem;
+    padding-block: 1.6rem 1.8rem;
+  }
+  .legende { display: flex; flex-direction: column; align-items: flex-end; text-align: right; padding-bottom: 0.15em; }
+  .rang { order: 0; }
+  .nom { margin-top: 0.35rem; font-size: clamp(3rem, 5vw, 5.2rem); text-align: right; }
+  .grille .geant { margin-top: 0; }
+  .droite { grid-template-columns: auto minmax(0, 1fr); justify-items: stretch; }
+  .droite .geant { justify-self: end; }
+  .droite .legende { order: -1; align-items: flex-start; text-align: left; }
+  .droite .nom { text-align: left; }
+  /* Les doses : le pot tient la droite, la ligne se lit donc de haut en bas, comme sur téléphone */
+  .grilleDoses { grid-template-columns: minmax(0, 1fr); }
+  .grilleDoses .legende { display: contents; }
+  .grilleDoses .rang { order: -1; }
+  .grilleDoses .geant { margin-top: 0.1em; }
+  .grilleDoses .nom { text-align: left; }
+  .bande { inset: -2.5rem 0; transform: skewY(-2deg); }
+  .fin { grid-template-columns: minmax(0, 1fr) auto; column-gap: 3rem; align-items: start; }
+  .finLigne { grid-column: 1; grid-row: 1; }
+  .finBouton { grid-column: 1; grid-row: 2; align-self: start; padding: 0.6rem 0 0; }
+  .pot { grid-column: 2; grid-row: 1 / span 2; align-self: center; width: 300px; margin: 2.5rem 1rem 0 0; }
+}
+
+/* — Le mouvement — */
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* La ligne reste visible : ce sont ses parties qui entrent */
+  :global(html.mv) .ligne[data-reveal][data-attente],
+  :global(html.mv) .focus[data-reveal][data-attente] { opacity: 1; transform: none; }
+
+  :global(html.mv) .ligne .filet { transition: transform 0.45s var(--coup); }
+  :global(html.mv) .ligne .nombre {
+    transition: transform 0.55s var(--coup) 0.08s, clip-path 0.4s var(--coup) 0.08s;
+    clip-path: inset(-0.3em -0.4em -0.3em -0.4em);
+  }
+  /* Le nom se découvre de gauche à droite, juste après le chiffre ; le rang arrive en fondu */
+  :global(html.mv) .ligne .nom { transition: transform 0.5s var(--coup) 0.2s, clip-path 0.45s var(--coup) 0.2s; clip-path: inset(-0.2em -0.3em -0.2em -0.3em); }
+  :global(html.mv) .ligne :is(.rang, .sous) { transition: transform 0.5s var(--coup) 0.22s, opacity 0.3s linear 0.22s; }
+
+  :global(html.mv) .ligne[data-attente] .filet { transform: scaleX(0); }
+  :global(html.mv) .ligne[data-attente] .nombre { transform: translate3d(-0.55em, 0, 0); clip-path: inset(-0.3em 100% -0.3em -0.4em); }
+  :global(html.mv) .ligne[data-attente] .nom { transform: translate3d(-0.4em, 0, 0); clip-path: inset(-0.2em 100% -0.2em -0.3em); }
+  :global(html.mv) .ligne[data-attente] :is(.rang, .sous) { transform: translate3d(1.5rem, 0, 0); opacity: 0; }
+
+  /* La bande rose balaie l'écran de gauche à droite, comme les barres du glitch */
+  :global(html.mv) .focus .bande { transition: clip-path 0.5s var(--coup); clip-path: inset(0 0 0 0); }
+  :global(html.mv) .focus .geantFocus .nombre { transition: transform 0.55s var(--coup) 0.25s, clip-path 0.4s var(--coup) 0.25s; clip-path: inset(-0.3em -0.4em -0.3em -0.4em); }
+  :global(html.mv) .focus[data-attente] .bande { clip-path: inset(0 100% 0 0); }
+  :global(html.mv) .focus[data-attente] .geantFocus .nombre { transform: translate3d(-0.55em, 0, 0); clip-path: inset(-0.3em 100% -0.3em -0.4em); }
+
+  /* L'impact : CE nombre a fini de compter (1,1 s après son entrée), son double saute de quelques pixels et s'éteint.
+     Le nombre porte lui-même data-attente (Mouvement.tsx) : le saut et le compte partent ensemble. */
+  :global(html.mv) .nombre:not([data-attente])::after {
+    animation: saute 380ms steps(1, end) 1.18s forwards; /* forwards : rien pendant le compte */
+  }
+}
+
+@keyframes saute {
+  0%   { transform: translate3d(-0.06em, 0.02em, 0); opacity: 1; }
+  25%  { transform: translate3d(0.05em, -0.02em, 0); opacity: 1; }
+  50%  { transform: translate3d(-0.03em, -0.01em, 0); opacity: 1; }
+  75%  { transform: translate3d(0.02em, 0.01em, 0); opacity: 1; }
+  100% { transform: translate3d(0, 0, 0); opacity: 0; }
+}
