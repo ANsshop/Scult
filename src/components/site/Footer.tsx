@@ -71,6 +71,14 @@ export async function Footer() {
             <a href={en ? "/en?intro=1" : "/?intro=1"} className="label text-discret underline underline-offset-4 hover:text-rose">{t(FOOTER.replay)}</a>
           </div>
         </div>
+
+        {/* Le sourire en grand, tout en bas : la signature de la page (2026-12-20, « dans le footer tout en bas on peut
+            rajouter le sourire en grand »). Une image fixe, sans le reflet animé du petit sourire : agrandi, il ferait
+            ramer un téléphone. Pleine largeur sur téléphone ; sur ordinateur, sa largeur d'origine, pour rester net. */}
+        <div aria-hidden className="mt-12 md:mt-20">
+          {/* eslint-disable-next-line @next/next/no-img-element -- deux fichiers fixes, rien à optimiser */}
+          <img src="/brand/sourire-chrome.webp" srcSet="/brand/sourire-chrome-480.webp 480w, /brand/sourire-chrome.webp 921w" sizes="(min-width: 1024px) 921px, 100vw" alt="" width={921} height={370} loading="lazy" decoding="async" className="mx-auto block h-auto w-full max-w-[921px]" />
+        </div>
       </div>
     </footer>
   );
