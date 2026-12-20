@@ -49,7 +49,7 @@ export const WINDOW_DAYS = 30;
 export const TICKET = {
   path: "/jeu",
   eyebrow: "Ticket à gratter",
-  /** Le titre en deux morceaux : le second est écrit en or. */
+  /** Le titre en deux morceaux : le premier en lettres découpées, le second au surligneur rose. */
   title: ["Gratte.", "Tu gagnes à tous les coups."],
   titleWon: ["Bien joué.", "C'est gagné."],
   toWin: "À gagner",

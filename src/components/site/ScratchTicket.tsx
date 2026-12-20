@@ -38,14 +38,14 @@ const read = () => { try { return localStorage.getItem(KEY); } catch { return nu
 const write = (v: string) => { try { localStorage.setItem(KEY, v); } catch { /* navigation privée : tant pis */ } };
 
 const ROSE = "#ff2e93";
-const POT = "/bouffon/pre-workout-fools-detoure-400.webp";
+/** Le pot passé à la photocopieuse : gris, contraste dur, déjà fait dans le fichier (plus de filtre CSS à calculer). */
+const POT = "/ticket/pot-copie-400.webp";
 /** Les id des filtres SVG : à part de ceux de la page de travail (app/apercu/ticket/fanzine), qui peut coexister en dev. */
-const F = { feutre: "tk-fz-feutre", bave: "tk-fz-bave", toner: "tk-fz-toner", taches: "tk-fz-taches", anneau: "tk-fz-anneau" };
 
 export function ScratchTicket() {
   const pathname = usePathname();
   const launch = useLaunch();
-  const { t, tr } = useI18n();
+  const { t, tr, lang } = useI18n();
   const ticket = tr(TICKET);
   const dialog = useRef<HTMLDialogElement>(null);
   const eclats = useRef<EclatsHandle>(null);
@@ -53,6 +53,11 @@ export function ScratchTicket() {
   const [open, setOpen] = useState(false);
   const [draw, setDraw] = useState<DrawState | null>(null);
   const [revealed, setRevealed] = useState(false);
+  // L'adresse tapée, gardée ici : un <form action> de React 19 se vide après l'envoi, même quand l'adresse est refusée
+  const [email, setEmail] = useState("");
+  // « Tout gratter » se démonte au clic : le focus doit aller quelque part (voir l'effet plus bas)
+  const focusAfter = useRef<"email" | "sheet" | null>(null);
+  const sheet = useRef<HTMLDivElement>(null);
   const [claim, submit, pending] = useActionState<ClaimState, FormData>(claimTicketAction, null);
   const hidden = NOWHERE.test(pathname);
 
@@ -89,6 +94,22 @@ export function ScratchTicket() {
     if (open && !el.open) el.showModal();
     if (!open && el.open) el.close();
   }, [open]);
+
+  // Le tampon est décodé dès l'ouverture : au gain, l'image est prête et rien ne saccade pendant qu'il se frappe.
+  useEffect(() => {
+    if (!open) return;
+    const img = new Image();
+    img.src = `/ticket/tampon-gagne-${lang}.webp`;
+    img.decode?.().catch(() => { /* il se chargera au gain */ });
+  }, [open, lang]);
+
+  // Après « Tout gratter », le focus passe au champ e-mail (ou à la feuille s'il n'y en a pas) au lieu de tomber sur la page
+  useEffect(() => {
+    if (!revealed || !focusAfter.current) return;
+    const target = focusAfter.current === "email" ? document.getElementById("ticket-email") : null;
+    focusAfter.current = null;
+    (target ?? sheet.current)?.focus();
+  }, [revealed]);
 
   // Gain réclamé : on s'en souvient, et le code suit jusqu'au paiement.
   useEffect(() => {
@@ -128,21 +149,20 @@ export function ScratchTicket() {
         onClose={() => { setOpen(false); if (read() === "fini") setStage("done"); }}
         onClick={(e) => { if (e.target === dialog.current) dialog.current?.close(); }}
         aria-labelledby="ticket-titre"
-        className={`${s.fenetre} m-auto max-h-[calc(100dvh-0.75rem)] w-[min(27rem,calc(100vw-1.5rem))] max-w-none overflow-y-auto overflow-x-hidden overscroll-contain border-0 bg-transparent p-0 pb-1 pt-2.5 text-[#0b0b0b] backdrop:bg-black/80 backdrop:backdrop-blur-[3px]`}
+        className={`${s.fenetre} m-auto max-h-[calc(100dvh-0.75rem)] w-[min(27rem,calc(100vw-1.5rem))] max-w-none overflow-y-auto overflow-x-hidden overscroll-contain border-0 bg-transparent p-0 pb-1 pt-2.5 text-[#0b0b0b] backdrop:bg-black/85`}
       >
         {/* `tabIndex={-1}` : à l'ouverture, le focus se pose sur la feuille et non sur la croix (pas d'anneau sur la croix) */}
-        <div tabIndex={-1} className="relative" style={{ outline: "none" }}>
+        <div ref={sheet} tabIndex={-1} className="relative" style={{ outline: "none" }}>
           <div className={`relative overflow-hidden px-4 pb-4 pt-3 sm:px-5 sm:pb-5 sm:pt-4 ${s.feuille}`}>
-            <Filtres />
-            {/* La matière de la photocopie : bord de vitre, traces, taches et points de toner */}
-            <span aria-hidden className={s.bordToner} style={{ filter: `url(#${F.feutre})` }} />
+            {/* La matière de la photocopie : bord de vitre, traces, taches et points de toner. Des images fixes
+                (public/ticket/, fabriquées une fois avec les filtres de la piste) : calculés en direct, ces filtres
+                faisaient ramer l'iPhone à chaque animation (2026-12-20, « l'animation quand on gagne fait bugger mon tel »). */}
+            <span aria-hidden className={s.bordToner} />
             <span aria-hidden className={s.trace} style={{ top: "31%" }} />
             <span aria-hidden className={s.trace} style={{ top: "77%", opacity: 0.08 }} />
-            <svg aria-hidden className="pointer-events-none absolute inset-0 h-full w-full mix-blend-multiply">
-              <rect width="100%" height="100%" filter={`url(#${F.toner})`} opacity="0.55" />
-              <rect x="95%" width="5%" height="100%" filter={`url(#${F.taches})`} opacity="0.75" />
-              <rect y="97.5%" width="100%" height="2.5%" filter={`url(#${F.taches})`} opacity="0.4" />
-            </svg>
+            <span aria-hidden className={s.toner} />
+            <span aria-hidden className={s.tachesV} />
+            <span aria-hidden className={s.tachesH} />
             {/* Les bouts de feutre qui sautent sous le doigt, par-dessus tout, sans gêner les clics */}
             <Eclats ref={eclats} />
 
@@ -154,7 +174,7 @@ export function ScratchTicket() {
                   <span className="label relative !text-[0.62rem] font-bold">{ticket.eyebrow}</span>
                 </p>
                 <button type="button" onClick={() => dialog.current?.close()} aria-label={ticket.close} className="-m-1.5 grid h-10 w-10 shrink-0 place-items-center">
-                  <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="#0b0b0b" strokeWidth="3.2" strokeLinecap="round" aria-hidden filter={`url(#${F.feutre})`}>
+                  <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="#0b0b0b" strokeWidth="3.2" strokeLinecap="round" aria-hidden>
                     <path d="M4.5 5 C9 9.5 14 14.5 19.5 19.2" />
                     <path d="M19 4.2 C14 9 9.5 14.2 4.8 19.5" />
                   </svg>
@@ -163,18 +183,20 @@ export function ScratchTicket() {
 
               {/* Le titre : la première moitié en lettres découpées, la seconde au surligneur rose */}
               <h2 id="ticket-titre" className="mt-1">
-                <span className="sr-only">{title[0]} {title[1]}</span>
+                <span className="sr-only">{`${title[0]} ${title[1]}`}</span>
                 <span aria-hidden className="block">
                   {revealed && prize
-                    ? <Rancon texte={title[0]} graine={8} taille="1.9rem" ordre={[0, 3, 1, 4, 2, 5, 1, 0, 3]} />
-                    : <Rancon texte={title[0]} graine={2} taille="2.3rem" ordre={[0, 1, 2, 3, 5, 4]} />}
+                    ? <Rancon texte={title[0]} graine={8} taille="1.8rem" ordre={[0, 3, 1, 4, 2, 5, 1, 0, 3]} />
+                    : <Rancon texte={title[0]} graine={2} taille="2.45rem" ordre={[0, 1, 2, 3, 5, 4]} />}
                 </span>
-                <span aria-hidden className="display mt-1.5 block text-[1.16rem] !leading-[1.14] tracking-[-0.03em] sm:text-[1.3rem]">
+                {/* Avant le gain, le surligneur est le vrai titre : gros, coupé en deux lignes comme sur la piste.
+                    Gagné, il rapetisse : le formulaire doit tenir dans un petit écran sans défiler. */}
+                <span aria-hidden className={`display mt-1.5 block !leading-[1.14] tracking-[-0.03em] ${revealed && prize ? "text-[1.16rem] sm:text-[1.3rem]" : "max-w-[11.5em] text-[1.45rem] sm:text-[1.6rem]"}`}>
                   <span className={s.surligneur}>{title[1].replace(/ à /, " à ")}</span>
                 </span>
               </h2>
 
-              <Lots mine={mine} />
+              <Lots mine={mine} off={draw?.ok === false && draw.reason === "limit"} />
 
               {/* Le ticket collé : souche numérotée, perforations, la zone à gratter, la mention de fabrication */}
               <div className="relative mt-3.5 border-2 border-[#0b0b0b] bg-white" style={{ transform: "rotate(-0.6deg)" }}>
@@ -182,7 +204,7 @@ export function ScratchTicket() {
                 <Ruban className="-bottom-2 -right-4 h-5 w-16 -rotate-[24deg]" />
                 <div className="flex items-center justify-between bg-[#0b0b0b] px-3 py-1 text-[#f1efe9]">
                   <Wordmark className="h-[0.58rem] w-auto" />
-                  <span className="label !text-[0.54rem]">{t("Série 001 · N° 000 001")}</span>
+                  <span aria-hidden className="label !text-[0.54rem]">{t("Série 001 · N° 000 001")}</span>
                 </div>
                 <div className={`${s.perfo} bg-[#0b0b0b]`} />
                 <div className="relative mx-2 my-1.5 aspect-[2.4/1] overflow-hidden">
@@ -191,7 +213,7 @@ export function ScratchTicket() {
                     {prize && draw?.ok ? (
                       <Gain prize={draw.prize} />
                     ) : draw && !draw.ok ? (
-                      <span className="max-w-[17rem] text-[0.9rem] font-semibold leading-snug">{draw.reason === "limit" ? ticket.played : t("Le ticket n'a pas pu être chargé. Referme et réessaie.")}</span>
+                      <span className={`max-w-[17rem] text-[0.9rem] font-semibold leading-snug ${draw.reason === "limit" ? "pb-7" : ""}`}>{draw.reason === "limit" ? ticket.played : t("Le ticket n'a pas pu être chargé. Referme et réessaie.")}</span>
                     ) : null}
                   </div>
                   {!revealed && !(draw && !draw.ok) && (
@@ -199,14 +221,24 @@ export function ScratchTicket() {
                   )}
                 </div>
                 {revealed && prize && <Tampon />}
+                {draw?.ok === false && draw.reason === "limit" && <TamponDeja />}
                 <div className="flex items-end justify-between gap-3 border-t-2 border-dashed border-[#0b0b0b] px-3 pb-1 pt-1">
-                  <span className="label !text-[0.5rem] leading-snug text-[#3b3a37]">{t("Tiré à la photocopieuse")}<br />{t("Collé main · série 001")}</span>
+                  <span aria-hidden className="label !text-[0.5rem] leading-snug text-[#3b3a37]">{t("Tiré à la photocopieuse")}<br />{t("Collé main · série 001")}</span>
                   <CodeBarres className="h-[1.1rem] w-[5rem]" />
                 </div>
               </div>
 
               {!revealed && prize && (
-                <button type="button" onClick={reveal} className="relative mt-3.5 text-[0.88rem] font-semibold">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    // Au clavier (detail 0) ou avec une souris : focus sur le champ. Au doigt, sur la feuille : sur le
+                    // champ, le clavier de l'iPhone s'ouvrirait tout seul et cacherait le lot.
+                    focusAfter.current = e.detail === 0 || window.matchMedia("(pointer: fine)").matches ? "email" : "sheet";
+                    reveal();
+                  }}
+                  className="relative mt-3.5 text-[0.88rem] font-semibold"
+                >
                   {ticket.skip}
                   <svg aria-hidden viewBox="0 0 200 8" preserveAspectRatio="none" className="absolute -bottom-1.5 left-0 h-2 w-full">
                     <path d="M2,5 C30,1 50,7 80,4 S140,2 198,5" fill="none" stroke={ROSE} strokeWidth="2.6" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
@@ -228,7 +260,7 @@ export function ScratchTicket() {
                     <input type="text" name="site" tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px] h-0 w-0 opacity-0" />
                     {/* La case au feutre noir, le bouton rose à bord noir */}
                     <div className="mt-1.5 flex flex-col gap-2 sm:flex-row">
-                      <input id="ticket-email" name="email" type="email" required autoComplete="email" inputMode="email" placeholder={t("toi@exemple.fr")} aria-describedby="ticket-etat" className="h-11 w-full min-w-0 shrink-0 border-2 border-[#0b0b0b] bg-white px-3.5 text-[1rem] text-[#0b0b0b] placeholder:text-[#0b0b0b]/40 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff2e93] sm:w-auto sm:flex-1 sm:shrink" />
+                      <input id="ticket-email" name="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" inputMode="email" placeholder={t("toi@exemple.fr")} aria-describedby="ticket-etat" className="h-11 w-full min-w-0 shrink-0 border-2 border-[#0b0b0b] bg-white px-3.5 text-[1rem] text-[#0b0b0b] placeholder:text-[#0b0b0b]/40 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff2e93] sm:w-auto sm:flex-1 sm:shrink" />
                       <button type="submit" disabled={pending} className="label h-11 shrink-0 border-2 border-[#0b0b0b] px-6 !text-[0.76rem] font-bold text-[#0b0b0b] active:translate-y-px disabled:opacity-60" style={{ background: ROSE }}>{pending ? "…" : ticket.submit}</button>
                     </div>
                     <p id="ticket-etat" aria-live="polite" className="mt-1 min-h-4 text-[0.8rem] font-bold leading-tight">{claim && !claim.ok ? t(claim.message) : ""}</p>
@@ -259,43 +291,6 @@ function hasard(graine: number) {
     x ^= x + Math.imul(x ^ (x >>> 7), x | 61);
     return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
   };
-}
-
-/* Les filtres de la page : feutre, encre qui bave, toner. */
-function Filtres() {
-  return (
-    <svg aria-hidden width="0" height="0" className="absolute">
-      <defs>
-        {/* Bord de marqueur : le trait mord le papier, rien n'est lisse */}
-        <filter id={F.feutre} x="-5%" y="-5%" width="110%" height="110%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="4" />
-          <feDisplacementMap in="SourceGraphic" scale="5" />
-        </filter>
-        {/* Encre qui bave : flou puis seuil (les angles gonflent), et des manques là où le tampon n'a pas pris */}
-        <filter id={F.bave} x="-10%" y="-10%" width="120%" height="120%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="9" result="ondes" />
-          <feDisplacementMap in="SourceGraphic" in2="ondes" scale="3" result="bouge" />
-          <feGaussianBlur in="bouge" stdDeviation="0.6" result="flou" />
-          <feComponentTransfer in="flou" result="gras">
-            <feFuncA type="discrete" tableValues="0 0 1 1 1" />
-          </feComponentTransfer>
-          <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="1" seed="2" result="trous" />
-          <feColorMatrix in="trous" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -14 11" result="manques" />
-          <feComposite in="gras" in2="manques" operator="in" />
-        </filter>
-        {/* Les points de toner semés sur la page */}
-        <filter id={F.toner} x="0" y="0" width="100%" height="100%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="1" seed="7" />
-          <feColorMatrix type="matrix" values="0 0 0 0 0.04  0 0 0 0 0.04  0 0 0 0 0.04  0 0 0 14 -10.2" />
-        </filter>
-        {/* Les taches de toner plus grosses, sur les bords */}
-        <filter id={F.taches} x="0" y="0" width="100%" height="100%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.07" numOctaves="3" seed="12" />
-          <feColorMatrix type="matrix" values="0 0 0 0 0.04  0 0 0 0 0.04  0 0 0 0 0.04  0 0 0 26 -18.4" />
-        </filter>
-      </defs>
-    </svg>
-  );
 }
 
 /* Les styles des lettres découpées : chaque lettre vient d'un autre magazine. */
@@ -351,37 +346,42 @@ function Ruban({ className }: { className: string }) {
 function Entoure({ className = "" }: { className?: string }) {
   return (
     <svg aria-hidden viewBox="0 0 200 120" preserveAspectRatio="none" className={`pointer-events-none absolute ${className}`}>
-      <path d="M118,8 C60,2 8,20 6,58 C4,98 70,116 120,112 C176,108 198,80 192,48 C186,18 140,6 88,12" fill="none" stroke={ROSE} strokeWidth="4.5" strokeLinecap="round" filter={`url(#${F.feutre})`} vectorEffect="non-scaling-stroke" />
+      {/* Deux passes un peu décalées font le bord irrégulier du feutre, sans filtre (trop lourd sur téléphone) */}
+      <path d="M118,8 C60,2 8,20 6,58 C4,98 70,116 120,112 C176,108 198,80 192,48 C186,18 140,6 88,12" fill="none" stroke={ROSE} strokeWidth="4.2" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+      <path d="M116,10 C62,5 11,22 9,57 C8,95 71,113 121,109 C173,105 195,79 190,49 C184,21 139,9 92,14" fill="none" stroke={ROSE} strokeWidth="1.8" strokeLinecap="round" opacity="0.7" vectorEffect="non-scaling-stroke" />
     </svg>
   );
 }
 
 /** Les trois lots, découpés et collés. Le gros lot est entouré au marqueur rose ; une fois gratté, c'est le lot
  *  gagné qui l'est, et les autres pâlissent. */
-function Lots({ mine }: { mine: Prize | null }) {
+function Lots({ mine, off = false }: { mine: Prize | null; off?: boolean }) {
   const { t, tr } = useI18n();
   const ticket = tr(TICKET);
-  const pale = (k: Prize) => (mine && mine !== k ? "opacity-40" : "");
-  const circled = mine ?? "pot";
+  // Plus de ticket pour cette connexion : rien n'est entouré, tout pâlit (sinon la page promet ce qu'elle refuse)
+  const pale = (k: Prize) => (off || (mine && mine !== k) ? "opacity-40" : "");
+  const circled = off ? null : mine ?? "pot";
   return (
-    <div className="relative mt-3">
-      <p className="label !text-[0.58rem] font-bold">{ticket.toWin}</p>
-      <ul aria-label={ticket.toWin} className="mt-1 grid grid-cols-[1fr_1fr_1.5fr] items-stretch gap-2">
+    <div className="relative mt-2.5">
+      <p id="ticket-lots" className="label !text-[0.58rem] font-bold">{ticket.toWin}</p>
+      <ul aria-labelledby="ticket-lots" className="mt-1 grid grid-cols-[1fr_1fr_1.5fr] items-stretch gap-2">
         {(["p5", "p20"] as const).map((k, i) => (
           <li key={k} className="relative grid" style={{ transform: `rotate(${i ? 1.6 : -1.8}deg)` }}>
             <span className={`grid content-center justify-items-center px-1 py-1.5 text-center ${s.coupon} ${pale(k)}`} style={{ background: i ? "#ffffff" : "#d6d3cb" }}>
               <span className="display text-[1.3rem] !leading-none">{t(PRIZES[k].big)}</span>
-              <span className="label mt-1 !text-[0.5rem] !tracking-[0.06em] font-bold leading-tight">{t(PRIZES[k].small)}</span>
+              <span className="label mt-1 !text-[0.58rem] !tracking-[0.04em] font-bold leading-tight">{t(PRIZES[k].small)}</span>
             </span>
             {circled === k && <Entoure className="-left-2.5 -top-2.5 h-[calc(100%+1.25rem)] w-[calc(100%+1.25rem)]" />}
           </li>
         ))}
         <li className="relative grid" style={{ transform: "rotate(-1deg)" }}>
-          <span className={`flex items-center gap-1 bg-white py-0.5 pl-0.5 pr-1.5 ${s.coupon} ${pale("pot")}`}>
+          {/* `pt-1` : la mention du haut descend sous le trait rose qui entoure le lot ; le pot rapetisse d'autant,
+              pour que l'état gagné tienne toujours sans défiler sur un petit iPhone */}
+          <span className={`flex items-center gap-1 bg-white pb-0.5 pl-0.5 pr-1.5 pt-1 ${s.coupon} ${pale("pot")}`}>
             {/* eslint-disable-next-line @next/next/no-img-element -- fichier fixe, déjà détouré */}
-            <img src={POT} alt="" className={`h-[3.6rem] w-[2.6rem] shrink-0 object-contain ${s.potCopie}`} />
+            <img src={POT} alt="" className="h-[3.4rem] w-[2.5rem] shrink-0 object-contain" />
             <span className="grid min-w-0 leading-none">
-              <span className="label whitespace-nowrap !text-[0.5rem] !tracking-[0.02em] font-bold">{ticket.jackpot}</span>
+              <span className="label whitespace-nowrap !text-[0.58rem] !tracking-[0.02em] font-bold">{ticket.jackpot}</span>
               <span className="display mt-0.5 text-[0.86rem] !leading-[0.9]">{t(PRIZES.pot.big)}</span>
               <span className="mt-0.5 text-[0.62rem] font-semibold leading-tight">{t(PRIZES.pot.small)}</span>
             </span>
@@ -403,7 +403,7 @@ function Gain({ prize }: { prize: Prize }) {
     return (
       <div className="flex items-center gap-2.5">
         {/* eslint-disable-next-line @next/next/no-img-element -- fichier fixe, déjà détouré */}
-        <img src={POT} alt="" className={`h-[6.4rem] w-[4.4rem] shrink-0 object-contain ${s.potCopie}`} />
+        <img src={POT} alt="" className="h-[6.4rem] w-[4.4rem] shrink-0 object-contain" />
         <div className="grid min-w-0">
           {etiquette}
           <strong className="display mt-1.5 block max-w-[9rem] text-[1.9rem] !leading-[0.86] tracking-[-0.04em]">{t(p.big)}</strong>
@@ -421,20 +421,28 @@ function Gain({ prize }: { prize: Prize }) {
   );
 }
 
-/** Le tampon rond « GAGNÉ », encre rose qui bave, frappé de travers sur le bord du ticket. */
+/**
+ * Le tampon rond « GAGNÉ », encre rose qui bave, frappé de travers sur le bord du ticket. Une image par langue
+ * (public/ticket/tampon-gagne-fr|en.webp, rendue une fois avec le filtre « bave » de la piste) : animer un SVG filtré
+ * faisait recalculer le filtre à chaque image et ramer les iPhone.
+ */
 function Tampon() {
-  const { t } = useI18n();
+  const { lang } = useI18n();
   return (
-    <div aria-hidden className={`pointer-events-none absolute -right-3 top-[28%] z-[2] rotate-[-14deg] ${s.tampon}`}>
-      <svg viewBox="0 0 100 100" className={`h-[5.4rem] w-[5.4rem] ${s.frappe}`} filter={`url(#${F.bave})`}>
-        <defs><path id={F.anneau} d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0" /></defs>
-        <circle cx="50" cy="50" r="47" fill="none" stroke={ROSE} strokeWidth="3.5" />
-        <circle cx="50" cy="50" r="31" fill="none" stroke={ROSE} strokeWidth="1.6" />
-        <text fill={ROSE} style={{ fontFamily: "var(--font-mono)", fontSize: 9.4, fontWeight: 800, letterSpacing: "0.1em" }}>
-          <textPath href={`#${F.anneau}`}>{t("FOOLS · SÉRIE 001 · N° 000 001 ·")}</textPath>
-        </text>
-        <text x="50" y="57" textAnchor="middle" fill={ROSE} style={{ fontFamily: "var(--font-display)", fontSize: 18 }}>{t("GAGNÉ")}</text>
-      </svg>
+    <div aria-hidden className="pointer-events-none absolute -right-3 top-[28%] z-[2] rotate-[-14deg]">
+      {/* eslint-disable-next-line @next/next/no-img-element -- petit fichier fixe */}
+      <img src={`/ticket/tampon-gagne-${lang}.webp`} alt="" width={96} height={96} className={`h-[5.4rem] w-[5.4rem] ${s.frappe}`} />
+    </div>
+  );
+}
+
+/** Plus de ticket pour cette connexion : un tampon « DÉJÀ GRATTÉ » à l'encre noire, frappé en bas du ticket. */
+function TamponDeja() {
+  const { lang } = useI18n();
+  return (
+    <div aria-hidden className="pointer-events-none absolute bottom-7 right-3 z-[2] rotate-[-8deg]">
+      {/* eslint-disable-next-line @next/next/no-img-element -- petit fichier fixe */}
+      <img src={`/ticket/tampon-deja-${lang}.webp`} alt="" width={150} height={46} className={`h-[2.9rem] w-[9.4rem] ${s.frappe}`} />
     </div>
   );
 }

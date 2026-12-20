@@ -120,8 +120,6 @@ export const SHOP: Record<string, string> = {
   "Série 001 · N° 000 001": "Series 001 · No. 000 001",
   "Tiré à la photocopieuse": "Run off on a photocopier",
   "Collé main · série 001": "Glued by hand · series 001",
-  "GAGNÉ": "WON",
-  "FOOLS · SÉRIE 001 · N° 000 001 ·": "FOOLS · SERIES 001 · NO. 000 001 ·",
   "Ton gain est réservé : le code arrive par e-mail.": "Your prize is reserved: the code is coming by email.",
   // les lots (les « −5 % » et « −20 % » seuls n'ont que leur format à changer : core.ts s'en charge)
   "sur ta commande": "off your order",
