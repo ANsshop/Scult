@@ -1,0 +1,56 @@
+/* La fenêtre du ticket à gratter, piste « Le sourire » (choisie le 2026-12-20) : le sourire chromé rose en très grand,
+   coupé en deux mâchoires ; on gratte la bande blanche tenue entre les dents. Repris de app/apercu/ticket-2/sourire.
+   Ici, rien que des états fixes : la morsure est jouée en JS (ScratchTicket.tsx, `mordre`), sans rien laisser derrière
+   elle. En CSS, ses `steps()` + `fill-mode` restaient figés dans WebKit sur des tranches empilées (2026-12-20). */
+
+/* La fenêtre arrive vite, sans rebond : un fondu et un petit glissé */
+.fenetre[open] { animation: arrive 0.22s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes arrive { from { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.98); } to { opacity: 1; transform: none; } }
+
+/* Le grain : une image fixe (public/ticket/grain.webp), pas le filtre SVG de /noise.svg */
+.grain {
+  position: absolute; inset: 0; pointer-events: none;
+  background: url("/ticket/grain.webp") 0 0 / 180px 180px repeat;
+  opacity: 0.12;
+}
+
+/* La scène : plus large que la fenêtre (la bouche déborde des deux côtés), au rapport du repère 921 × 620 */
+.scene {
+  position: relative;
+  width: calc(100% + 3.5rem);
+  margin-inline: -1.75rem;
+  aspect-ratio: 921 / 620;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.bouche { position: absolute; left: 0; width: 100%; top: calc(125 / 620 * 100%); height: calc(370 / 620 * 100%); pointer-events: none; }
+.machoires { position: absolute; inset: 0; }
+.machoire {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  pointer-events: none;
+  backface-visibility: hidden;
+}
+/* Ouverte (on gratte) : 200 unités entre les dents ; gagnée : 250 ; fermée (plus de ticket) : les dents se touchent.
+   En % de la hauteur de la bouche (370). */
+.haut { transform: translate3d(0, -27.03%, 0); }
+.bas { transform: translate3d(0, 27.03%, 0); }
+.scene[data-etat="gagne"] .haut { transform: translate3d(0, -33.78%, 0); }
+.scene[data-etat="gagne"] .bas { transform: translate3d(0, 33.78%, 0); }
+.scene[data-etat="ferme"] .haut, .scene[data-etat="ferme"] .bas { transform: none; }
+
+/* La bouche fermée en bandes, le temps de la morsure : chaque bande est une boîte à bord droit (overflow), pas un
+   clip-path ; l'image y est recadrée. Invisibles hors de la morsure, posées d'avance pour n'avoir rien à peindre au gain. */
+.tranche { position: absolute; left: -10%; width: 120%; overflow: hidden; opacity: 0; pointer-events: none; }
+.tranche > img { position: absolute; left: calc(10 / 120 * 100%); width: calc(100 / 120 * 100%); max-width: none; pointer-events: none; }
+.scene[data-etat="jeu"] .tranche { will-change: transform, opacity; }
+.scene[data-etat="jeu"] .machoire { will-change: transform; }
+
+.film { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lot { position: absolute; left: 50%; top: calc((125 + 222) / 620 * 100%); transform: translate(-50%, -50%); pointer-events: none; }
+
+/* Les barres roses pleines du glitch de l'intro : éteintes hors de la morsure */
+.barre { position: absolute; left: 0; width: 100%; background: #ff2e93; opacity: 0; pointer-events: none; }
+
+/* Plus de ticket : la bande blanche, collée de travers sur la bouche fermée */
+.scelle { position: absolute; left: 50%; top: calc((125 + 200) / 620 * 100%); transform: translate(-50%, -50%) rotate(-5deg); pointer-events: none; }

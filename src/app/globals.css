@@ -382,7 +382,7 @@ body:has(.admin) { background: #f4f3f0; }
 .admin details > summary::-webkit-details-marker { display: none; }
 
 /* — Ticket à gratter (components/site/ScratchTicket.tsx) — */
-/* La fenêtre elle-même (piste « Le fanzine », 2026-12-20) a sa matière dans components/site/ticket-fanzine.module.css ;
+/* La fenêtre elle-même (piste « Le sourire », 2026-12-20) a sa matière dans components/site/ticket-sourire.module.css ;
    ici ne reste que l'onglet du bord de l'écran. */
 /* L'onglet sur le bord droit : il glisse dans l'écran, puis remue de temps en temps */
 @keyframes ticket-onglet { from { transform: translate(100%, -50%); } to { transform: translate(0, -50%); } }

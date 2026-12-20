@@ -116,10 +116,13 @@ export const SHOP: Record<string, string> = {
   "toi@exemple.fr": "you@example.com",
   "Offert": "Free",
   "Le ticket n'a pas pu être chargé. Referme et réessaie.": "The card couldn't load. Close it and try again.",
-  // les mentions décoratives de la fenêtre (piste « Le fanzine ») : souche, fabrication, tampon et son anneau
-  "Série 001 · N° 000 001": "Series 001 · No. 000 001",
-  "Tiré à la photocopieuse": "Run off on a photocopier",
-  "Collé main · série 001": "Glued by hand · series 001",
+  // la fenêtre fermée (plus de ticket, ou ticket pas chargé) et le code réclamé
+  "Plus de ticket.": "No more cards.",
+  "Un seul par personne.": "One per person.",
+  "Bouche fermée.": "Mouth shut.",
+  "Pour l'instant.": "For now.",
+  "Déjà gratté": "Already scratched",
+  "Ton code": "Your code",
   "Ton gain est réservé : le code arrive par e-mail.": "Your prize is reserved: the code is coming by email.",
   // les lots (les « −5 % » et « −20 % » seuls n'ont que leur format à changer : core.ts s'en charge)
   "sur ta commande": "off your order",

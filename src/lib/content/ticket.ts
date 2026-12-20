@@ -49,9 +49,16 @@ export const WINDOW_DAYS = 30;
 export const TICKET = {
   path: "/jeu",
   eyebrow: "Ticket à gratter",
-  /** Le titre en deux morceaux : le premier en lettres découpées, le second au surligneur rose. */
+  /** Le titre en deux morceaux : le premier en blanc, le second en rose (condensé italique, comme le hero). */
   title: ["Gratte.", "Tu gagnes à tous les coups."],
   titleWon: ["Bien joué.", "C'est gagné."],
+  /** Plus de ticket pour cette connexion, ou ticket pas chargé : rien n'y est promis. */
+  titleLimit: ["Plus de ticket.", "Un seul par personne."],
+  titleError: ["Bouche fermée.", "Pour l'instant."],
+  /** La bande collée sur la bouche fermée, quand le ticket de cette connexion est déjà gratté. */
+  scratched: "Déjà gratté",
+  loadError: "Le ticket n'a pas pu être chargé. Referme et réessaie.",
+  yourCode: "Ton code",
   toWin: "À gagner",
   jackpot: "Le gros lot",
   scratch: "Gratte ici",
