@@ -100,6 +100,7 @@ export const HOME: Record<string, string> = {
   "le pré-workout": "the pre-workout",
   "la caféine": "the caffeine",
   "de caféine.": "of caffeine.",
+  "par scoop.": "per scoop.",
   "Le bouffon au masque blanc fissuré de rose traverse d'un coup de poing un mur de papier rose ; un pot FOOLS noir et rose est posé devant lui": "The jester in a white mask cracked with pink punches through a wall of pink paper; a black and pink FOOLS tub stands in front of him",
   "Le bouffon au masque blanc fissuré de rose lève les mains comme un sorcier et fait léviter un pot FOOLS noir et rose au-dessus du sol fendu d'une salle en sous-sol": "The jester in a white mask cracked with pink raises his hands like a sorcerer and makes a black and pink FOOLS tub levitate above the cracked floor of a basement gym",
   "FOOLS Pre-Workout, le pre workout fortement dosé. ": "FOOLS Pre-Workout, the high-dose pre-workout. ",
@@ -238,6 +239,7 @@ export const HOME: Record<string, string> = {
 export const HOME_RULES: Rule[] = [
   // hero : la pastille et la ligne de dosages
   [/^(\d[\d\s,]* m?g) de caféine par dose$/, (_m, mg) => `${num(mg)} of caffeine per serving`],
+  [/^(\d[\d\s,]* m?g) de caféine$/, (_m, mg) => `${num(mg)} of caffeine`],
   rule("Citrulline {}. Bêta-alanine {}. Caféine {}. Complexe Focus {}. Zéro paillettes.", (a, b, c, d) => `Citrulline ${num(a)}. Beta-alanine ${num(b)}. Caffeine ${num(c)}. Focus complex ${num(d)}. Zero glitter.`),
 
   // carrousels : « 1 sur 2 : le pré-workout », « Slide 2 : … »

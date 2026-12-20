@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { ButtonLink } from "@/components/ui/Button";
 import { imageSize, imageSrcSet, imageUrl, type ImageName } from "@/lib/content/images";
-import { HERO, HERO_CAFEINE, HERO_TIRAGE } from "@/lib/content/site";
+import { HERO, HERO_LEVITATION_ALT, HERO_TIRAGE, HERO_TITRE_PREMIER } from "@/lib/content/site";
 import { gymDrawEnd } from "@/lib/content/tirage";
 import { lp, t, tr } from "@/lib/i18n/server";
 import { getLaunch } from "@/lib/launch";
@@ -57,7 +57,8 @@ type Affiche = {
  *
  * Depuis le 2026-12-20 (« il faut rendre le site plus dynamique » ; il a retenu les propositions 2 et 3 de
  * /apercu/hero, « en bannière donc en slider ») : « La déchirure » (le bouffon traverse d'un coup de poing le papier
- * rose du faux site de l'intro), avec le h1, puis « La lévitation » (il fait léviter le pot), puis le tirage au sort
+ * rose du faux site de l'intro), avec le h1 « 520 mg de caféine par scoop » (2026-12-20), puis « La lévitation » (il fait
+ * léviter le pot) avec le slogan « T'as cru quoi ? », puis le tirage au sort
  * tant que le jeu dure. Décors GPT Image 2.6, le vrai pot 3D posé par-dessus le pot dessiné par l'IA, noir et blanc +
  * rose ; méthode dans les commentaires de scripts/bouffon-images.mjs. L'affiche d'avant (le bouffon qui tend le pot,
  * `hero-dark-*`) sert encore ailleurs (mosaïque de la fiche produit, image de partage, e-mails).
@@ -65,8 +66,10 @@ type Affiche = {
 export async function Hero() {
   // Les textes dans la langue de la page (lib/i18n) : en français, HERO tel quel.
   const hero = tr(HERO);
-  const pre: Affiche = { ...hero, images: { desktop: "hero-dechirure-desktop", mobile: "hero-dechirure-mobile" }, cadree: true, bouton: "blanc" };
-  const cafeine: Affiche = { ...tr(HERO_CAFEINE), images: { desktop: "hero-levitation-desktop", mobile: "hero-levitation-mobile" }, cadree: true, bouton: "blanc" };
+  // Première affiche : « 520 mg de caféine par scoop » en titre (h1), sans la pastille qui le répétait (2026-12-20).
+  const pre: Affiche = { ...hero, title: tr(HERO_TITRE_PREMIER), badge: undefined, images: { desktop: "hero-dechirure-desktop", mobile: "hero-dechirure-mobile" }, cadree: true, bouton: "blanc" };
+  // Deuxième affiche : le slogan « T'as cru quoi ? ».
+  const slogan: Affiche = { ...hero, badge: undefined, alt: t(HERO_LEVITATION_ALT), images: { desktop: "hero-levitation-desktop", mobile: "hero-levitation-mobile" }, cadree: true, bouton: "blanc" };
   // La deuxième affiche : le tirage au sort « 1 an de salle », tant que le jeu n'est pas fini.
   // Depuis le 2026-12-05 dans la pièce blanche, comme la section du tirage plus bas : slide claire.
   const launch = await getLaunch();
@@ -89,8 +92,8 @@ export async function Hero() {
     <HeroSlider
       legal={hero.legal}
       slides={[
-        { id: "pre-workout", label: t("le pré-workout"), node: <SlideAffiche first {...pre} /> },
-        { id: "cafeine", label: t("la caféine"), node: <SlideAffiche {...cafeine} /> },
+        { id: "cafeine", label: t("la caféine"), node: <SlideAffiche first {...pre} /> },
+        { id: "pre-workout", label: t("le pré-workout"), node: <SlideAffiche {...slogan} /> },
         ...(tirage ? [{ id: "tirage", label: t("le tirage au sort"), clair: tirage.clair, node: <SlideAffiche {...tirage} /> }] : []),
       ]}
     />

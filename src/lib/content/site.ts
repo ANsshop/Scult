@@ -64,18 +64,15 @@ export const HERO = {
 };
 
 /**
- * La deuxième affiche du hero, « La lévitation » (2026-12-20 : il a retenu les propositions 2 et 3 de /apercu/hero,
- * « en bannière donc en slider »). Le titre met en avant la caféine, qu'il veut en évidence ; tous les textes sont
- * ceux du site (le total de caféine vient de la formule).
+ * Le titre de la PREMIÈRE affiche du hero (2026-12-20 : « dans le hero, la phrase "520 mg de caféine par scoop" doit
+ * être LA phrase mise en avant en tout premier »). Une dose = une mesure rase (cri-formule.json, « usage »), donc la
+ * caféine d'une dose est celle d'un scoop. `HERO.title` reste le slogan « T'as cru quoi ? » : il passe sur la deuxième
+ * affiche et sert aussi aux e-mails et à la fiche produit.
  */
-export const HERO_CAFEINE = {
-  eyebrow: "N°001 — PRE-WORKOUT",
-  title: { main: FORMULE.cafeineTotale, accent: "de caféine." },
-  text: HERO.text,
-  cta: HERO.cta,
-  secondary: HERO.secondary,
-  alt: "Le bouffon au masque blanc fissuré de rose lève les mains comme un sorcier et fait léviter un pot FOOLS noir et rose au-dessus du sol fendu d'une salle en sous-sol",
-};
+export const HERO_TITRE_PREMIER = { main: `${FORMULE.cafeineTotale} de caféine`, accent: "par scoop." };
+
+/** L'image de la deuxième affiche du hero, « La lévitation » (2026-12-20, propositions retenues sur /apercu/hero). */
+export const HERO_LEVITATION_ALT = "Le bouffon au masque blanc fissuré de rose lève les mains comme un sorcier et fait léviter un pot FOOLS noir et rose au-dessus du sol fendu d'une salle en sous-sol";
 
 /**
  * La deuxième affiche du hero : le tirage au sort « 1 an de salle » (demandée le 2026-12-04). Le bouffon y tend les
