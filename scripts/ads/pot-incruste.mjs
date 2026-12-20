@@ -3,10 +3,13 @@
 // avec son ombre (noir semi-transparent). Ici on l'accorde à la photo puis on le pose :
 //  - flou léger : une photo de téléphone n'est jamais aussi nette qu'un rendu ;
 //  - noirs : le noir du pot ne descend pas sous le noir le plus profond de la photo autour de lui (sinon il « flotte ») ;
-//  - l'ombre se règle à part (force).
+//  - l'ombre se règle à part (force) ;
+//  - gamma (2026-12-20, propositions de hero) : sur une photo au flash très contrastée, le rendu paraît gris anthracite
+//    à côté des vrais noirs de la scène (« ça fait jeu vidéo ») ; un gamma de 1,4 à 1,8 sur la luminance du pot
+//    (teinte gardée) creuse ses noirs et ses gris sans toucher à ses blancs.
 // Le grain d'unification se passe ensuite sur l'image entière : node scripts/ads/noir-rose.mjs <sortie> <fini> --grain-seul
 //
-//   node scripts/ads/pot-incruste.mjs <photo> <pot.png> <sortie.png> [--flou 0.7] [--noirs auto|0-80] [--ombre 1]
+//   node scripts/ads/pot-incruste.mjs <photo> <pot.png> <sortie.png> [--flou 0.7] [--noirs auto|0-80] [--ombre 1] [--gamma 1]
 //   → <sortie.png> et <sortie>-gros-plan.jpg (×2 autour du pot, pour le contrôle)
 import { dirname, extname, join, basename } from "node:path";
 import sharp from "sharp";
@@ -22,6 +25,7 @@ const [photoPath, potPath, outPath] = pos;
 const FLOU = Number(opt("flou", 0.7));
 const OMBRE = Number(opt("ombre", 1));
 const NOIRS = opt("noirs", "auto");
+const GAMMA = Number(opt("gamma", 1));
 
 const photo = await sharp(photoPath).removeAlpha().toColourspace("srgb").raw().toBuffer({ resolveWithObject: true });
 const { width: W, height: H } = photo.info;
@@ -55,9 +59,14 @@ if (NOIRS === "auto") {
 // du pot garde sa couleur ; l'ombre, elle, voit son alpha multiplié par OMBRE.
 const out = Buffer.alloc(N * 4);
 for (let i = 0; i < N; i++) {
-  const r = P[i * 4], g = P[i * 4 + 1], b = P[i * 4 + 2];
+  let r = P[i * 4], g = P[i * 4 + 1], b = P[i * 4 + 2];
   let a = P[i * 4 + 3];
   const sombreEtTransparent = a < 250 && r + g + b < 12;
+  // La courbe sur la luminance seule : les trois canaux gardent leur rapport, donc le rose reste rose.
+  if (GAMMA !== 1 && !sombreEtTransparent) {
+    const L = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+    if (L > 0) { const f = Math.pow(L, GAMMA) / L; r = Math.min(255, r * f); g = Math.min(255, g * f); b = Math.min(255, b * f); }
+  }
   if (sombreEtTransparent) a = Math.min(255, Math.round(a * OMBRE));
   // Les noirs relevés au niveau de ceux de la photo (sur la partie opaque seulement).
   const k = 1 - noir / 255;
@@ -83,4 +92,4 @@ box.width = Math.min(W, x1 + m) - box.left;
 box.height = Math.min(H, y1 + m) - box.top;
 await sharp(outPath).extract(box).resize({ width: Math.min(1600, box.width * 2) }).jpeg({ quality: 88 })
   .toFile(join(dirname(outPath), `${basename(outPath, ext)}-gros-plan.jpg`));
-console.log(`pot posé : boîte ${x0},${y0} → ${x1},${y1}, noir relevé à ${noir.toFixed(1)}, flou ${FLOU}, ombre ${OMBRE}`);
+console.log(`pot posé : boîte ${x0},${y0} → ${x1},${y1}, noir relevé à ${noir.toFixed(1)}, flou ${FLOU}, ombre ${OMBRE}, gamma ${GAMMA}`);
