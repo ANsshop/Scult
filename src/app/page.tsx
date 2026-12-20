@@ -6,7 +6,6 @@ import { Slider } from "@/components/site/Slider";
 import { FaqPreview } from "@/components/site/FaqPreview";
 import { GymDrawSection } from "@/components/site/GymDraw";
 import { DoseSection } from "@/components/site/KeyFacts";
-import { UgcSection } from "@/components/site/UgcSection";
 import { OfferRecap } from "@/components/site/Offre";
 import { getLaunch } from "@/lib/launch";
 import { JsonLd } from "@/components/site/JsonLd";
@@ -45,8 +44,7 @@ export default async function Home() {
         <Hero />
         <Slider buy={buy} />
         {/* La section « Comment ça marche. » (l'offre en trois étapes) a été retirée le 2026-12-17, à sa demande. */}
-        {/* Le pot dans des mains, en vidéos verticales (2026-11-29) : des vidéos de la marque (fabriquées par IA ; mention retirée le 2026-12-03, voir lib/content/ugc.ts) */}
-        <UgcSection />
+        {/* La section des vidéos UGC (« Le pot, partout. ») a été retirée le 2026-12-20 : « pour un produit comme celui-là, y en a pas besoin ». */}
         {/* Ce qu'il y a dans une dose, en liste claire, et le complexe Focus à côté (façon BioTechUSA, 2026-11-29) */}
         <DoseSection />
         {/* Le tirage au sort « 1 an de salle » : la créa du bouffon aux clés et l'encart du jeu (2026-12-04) */}

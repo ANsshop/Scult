@@ -100,7 +100,8 @@ export const HERO_TIRAGE = {
 /** La section du tirage au sort sur l'accueil : l'image de la scène du tirage (le pot, les clés, le bouffon), à côté de l'encart du jeu. */
 export const TIRAGE_SECTION = {
   eyebrow: "Tirage au sort",
-  heading: "Les clés de la salle.",
+  /** Le titre de la section : « 1 an de salle offert » (demandé le 2026-12-20 ; avant : « Les clés de la salle. »). */
+  heading: "1 an de salle offert.",
   text: "Un an d'abonnement dans la salle de ton choix, pour un gagnant tiré au sort. Chaque pot acheté pendant le jeu compte pour une participation ; le pack de 2 en compte deux.",
   cta: { label: "Voir le produit", href: "/produits/pre-workout" },
   alt: "Sur un banc de musculation, le pot FOOLS Pre-Workout et un trousseau de clés à l'étiquette rose ; le bouffon assis au bout du banc, dans une pièce blanche et vide",

@@ -9,7 +9,6 @@ import { ProductGallery } from "./ProductGallery";
 import { FlavourGallery, FlavourIngredients, FlavourProvider, FlavourSku } from "./FlavourContext";
 import { Reassurance } from "./Reassurance";
 import { ProductFaq, frOnly, rich } from "./ProductFaq";
-import { UgcSection } from "./UgcSection";
 import { FocusContents, KeyFacts } from "./KeyFacts";
 import { GymDraw } from "./GymDraw";
 import { OfferRecap, SectionHead, Steps } from "./Offre";
@@ -254,8 +253,7 @@ export function ProductPage({ product, offer, launch }: { product: Product; offe
         </section>
       )}
 
-      {/* 4. Le pot dans des mains */}
-      {isCri && <UgcSection />}
+      {/* 4. Les vidéos UGC (« Le pot dans des mains ») : retirées le 2026-12-20, comme sur l'accueil. */}
 
       {/* 5. Livraison, retours, fabrication : trois cartes, les réponses de la FAQ */}
       <section id={FICHE.service.id} aria-labelledby="service-titre" className={`${ANCHOR} border-b bg-fond`}>

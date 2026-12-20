@@ -5,7 +5,7 @@ export const metadata: Metadata = { title: "UGC refaites avec Soul", robots: { i
 
 /**
  * Page de travail, hors du site (aucun lien n'y mène, hors index) : les quatre photos « façon téléphone » de la section
- * « Le pot, partout. » (src/lib/content/ugc.ts) refaites avec Soul (2026-12-19, « maintenant refais les UGC avec
+ * « Le pot, partout. » (ancienne src/lib/content/ugc.ts, section retirée du site le 2026-12-20) refaites avec Soul (2026-12-19, « maintenant refais les UGC avec
  * Soul »). Les personnes et les décors viennent de Soul. Deuxième version (même jour, après « le pot est disproportionné,
  * il se chevauche, l'angle n'est pas bon, il est aplati ») : le pot simple de Soul est remplacé par le vrai produit,
  * redessiné par Nano Banana 2.1 (édition masquée, vues du vrai pot en référence) pour avoir sa vraie forme, son angle et

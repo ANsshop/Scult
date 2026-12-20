@@ -84,6 +84,7 @@ export const HOME: Record<string, string> = {
   "Voir le règlement": "See the rules",
   "Le bouffon tend le pot FOOLS Pre-Workout vers l'objectif et tient dans l'autre main un trousseau de clés à l'étiquette rose, dans une pièce blanche et vide": "The jester holds the FOOLS Pre-Workout tub out towards the camera and a keyring with a pink tag in his other hand, in an empty white room",
   "Les clés de la salle.": "The keys to the gym.",
+  "1 an de salle offert.": "1 year of gym on us.",
   "Un an d'abonnement dans la salle de ton choix, pour un gagnant tiré au sort. Chaque pot acheté pendant le jeu compte pour une participation ; le pack de 2 en compte deux.": "A one-year membership at the gym of your choice, for one winner drawn at random. Every tub bought during the game counts as one entry; the 2-pack counts as two.",
   "Sur un banc de musculation, le pot FOOLS Pre-Workout et un trousseau de clés à l'étiquette rose ; le bouffon assis au bout du banc, dans une pièce blanche et vide": "On a weight bench, the FOOLS Pre-Workout tub and a keyring with a pink tag; the jester sitting at the far end of the bench, in a bare white room",
   "Scène 3D · fais-la tourner": "3D scene · drag to turn it",
