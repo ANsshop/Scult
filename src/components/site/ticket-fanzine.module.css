@@ -1,0 +1,100 @@
+/* La fenêtre du ticket à gratter, piste « Le fanzine » (choisie le 2026-12-20) : une page photocopiée, collée à la
+   main. Noir, blanc, gris de toner, et le rose seul. Repris de app/apercu/ticket/fanzine/ticket-fanzine.module.css. */
+
+/* Le <dialog> lui-même : transparent, la feuille fait tout. Elle arrive d'un coup, comme claquée sur l'écran. */
+.fenetre[open] { animation: claque 0.2s cubic-bezier(0.3, 1.45, 0.55, 1) both; }
+@keyframes claque {
+  from { transform: translateY(-14px) rotate(-2.5deg) scale(1.04); opacity: 0; }
+  55% { opacity: 1; }
+  to { transform: none; opacity: 1; }
+}
+
+/* La feuille : papier un peu cassé, bords coupés aux ciseaux (jamais droits). */
+.feuille {
+  background: #f1efe9;
+  color: #0b0b0b;
+  clip-path: polygon(
+    0.6% 0.9%, 18% 0.3%, 18.6% 0.8%, 47% 0, 71% 0.6%, 71.8% 0.1%, 99.4% 0.7%,
+    100% 22%, 99.5% 23%, 99.8% 61%, 99.3% 99.2%, 64% 100%, 63.2% 99.4%, 31% 99.8%,
+    0.4% 99.3%, 0 58%, 0.6% 57%, 0.1% 21%
+  );
+}
+
+/* La bande sombre du bord de la vitre de la photocopieuse, à gauche. */
+.bordToner {
+  position: absolute; top: -4%; bottom: -4%; left: -6px; width: 13px;
+  background: #0b0b0b;
+  pointer-events: none;
+}
+
+/* Des traces de toner : de fines lignes grises qui traversent la page. */
+.trace {
+  position: absolute; left: 0; right: 0; height: 1px;
+  background: #0b0b0b; opacity: 0.12; pointer-events: none;
+}
+
+/* Le ruban adhésif gris : un peu transparent, bouts déchirés en dents. */
+.ruban {
+  position: absolute;
+  background: rgb(186 183 174 / 0.78);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  clip-path: polygon(
+    0 8%, 3% 0, 6% 10%, 9% 2%, 91% 0, 94% 9%, 97% 1%, 100% 10%,
+    100% 90%, 97% 100%, 94% 91%, 91% 99%, 9% 100%, 6% 90%, 3% 98%, 0 91%
+  );
+}
+
+/* Une lettre découpée dans un magazine, façon lettre anonyme. */
+.lettre {
+  display: inline-block;
+  line-height: 1;
+  padding: 0.06em 0.09em 0.02em;
+  clip-path: polygon(2% 6%, 97% 0, 100% 92%, 4% 100%);
+}
+
+/* Le surligneur rose : un aplat franc, en multiplication sur le papier. */
+.surligneur {
+  background: #ff2e93;
+  mix-blend-mode: multiply;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  padding: 0.02em 0.22em 0.06em;
+}
+
+/* Un morceau de papier découpé (les lots). */
+.coupon {
+  clip-path: polygon(1% 3%, 98% 0, 100% 96%, 0 100%);
+}
+
+/* La ligne de perforation du ticket : des trous ronds réguliers. */
+.perfo {
+  height: 6px;
+  background-image: radial-gradient(circle, #f1efe9 2.2px, transparent 2.6px);
+  background-size: 10px 6px;
+  background-position: 2px 0;
+}
+
+/* Le pot, passé à la photocopieuse : gris, contraste dur. */
+.potCopie {
+  filter: grayscale(1) contrast(1.9) brightness(1.08);
+  mix-blend-mode: multiply;
+}
+
+/* Le tampon rose qui bave, frappé d'un coup sec au gain. */
+.tampon { mix-blend-mode: multiply; }
+.frappe { animation: frappe 0.24s cubic-bezier(0.5, 0, 0.75, 0) both; }
+@keyframes frappe {
+  from { transform: scale(1.9); opacity: 0; }
+  70% { transform: scale(0.94); opacity: 1; }
+  to { transform: none; opacity: 1; }
+}
+
+/* Le code réclamé : une étiquette noire de pinceuse, bouts coupés en biais. */
+.etiquette {
+  clip-path: polygon(0 0, 100% 3%, 97% 100%, 2% 96%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fenetre[open], .frappe { animation: none; }
+}
