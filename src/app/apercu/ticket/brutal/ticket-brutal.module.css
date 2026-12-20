@@ -1,0 +1,94 @@
+/* Piste « L'affiche brutale » : aplats noir / blanc / rose, grille, trame, glitch. Aucune ombre, aucun dégradé brillant. */
+
+/* La fenêtre : un aplat noir, la grille de mise en page visible, le grain par-dessus */
+.fenetre {
+  position: relative;
+  isolation: isolate;
+  background-color: #070707;
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.07) 1px, transparent 1px);
+  background-size: 22px 22px;
+  background-position: -1px -1px;
+  border: 2px solid #fff;
+}
+.fenetre::after,
+.papier::after,
+.film::after {
+  content: "";
+  position: absolute; inset: 0;
+  pointer-events: none;
+  background-image: url("/noise.svg");
+  background-size: 160px;
+}
+.fenetre::after { opacity: 0.2; mix-blend-mode: screen; z-index: 5; }
+
+/* Le sourire, en encre (le SVG est rose : on s'en sert comme masque) */
+.sourire {
+  display: inline-block;
+  background: currentColor;
+  -webkit-mask: url("/brand/sourire.svg") center / contain no-repeat;
+  mask: url("/brand/sourire.svg") center / contain no-repeat;
+  aspect-ratio: 931 / 382;
+}
+
+/* Le ticket : du papier blanc, collé un peu de travers */
+.papier {
+  position: relative;
+  background: #fff;
+  color: #070707;
+  rotate: -1.2deg;
+}
+.papier::after { opacity: 0.22; mix-blend-mode: multiply; }
+
+/* Repères de coupe aux coins du papier */
+/* (couleur dans chaque bordure : le raccourci « solid » remettrait la couleur du texte, noire) */
+.repere { position: absolute; width: 11px; height: 11px; pointer-events: none; }
+.repere[data-c="hg"] { left: -8px; top: -8px; border-left: 1.5px solid #fff; border-top: 1.5px solid #fff; }
+.repere[data-c="hd"] { right: -8px; top: -8px; border-right: 1.5px solid #fff; border-top: 1.5px solid #fff; }
+.repere[data-c="bg"] { left: -8px; bottom: -8px; border-left: 1.5px solid #fff; border-bottom: 1.5px solid #fff; }
+.repere[data-c="bd"] { right: -8px; bottom: -8px; border-right: 1.5px solid #fff; border-bottom: 1.5px solid #fff; }
+
+/* Les perforations du talon : des trous ronds alignés */
+.perfo {
+  height: 8px;
+  background-image: radial-gradient(circle at 50% 50%, #070707 2.2px, transparent 2.7px);
+  background-size: 10px 8px;
+  background-position: 3px 0;
+}
+
+/* Le film à gratter : aplat rose, trame noire, mot énorme en réserve */
+.film {
+  position: absolute; inset: 0;
+  overflow: hidden;
+  background: #ff2e93;
+  color: #070707;
+  container-type: inline-size; /* le mot se cale sur la largeur du film, pas de l'écran */
+}
+.film::after { opacity: 0.35; mix-blend-mode: multiply; }
+/* Le mot est détouré d'un filet rose : il se détache de la trame, comme une réserve à l'impression */
+.reserve {
+  -webkit-text-stroke: 7px #ff2e93;
+  paint-order: stroke fill;
+}
+
+/* Le gain, en bandes décalées : l'image figée du glitch */
+.glitch { position: relative; display: inline-block; }
+.glitch > [data-bande] {
+  position: absolute; inset: 0;
+  pointer-events: none;
+}
+/* Trois tranches à l'encre noire : le haut en place, une bande sautée à gauche, le bas un peu à droite. */
+/* (les coupes passent au-dessus du tiret du « − » : il reste entier, seul le haut des chiffres saute) */
+.glitch > [data-bande="0"] { clip-path: inset(0 0 71% 0); }
+.glitch > [data-bande="1"] { clip-path: inset(29% 0 55% 0); translate: -12px 0; }
+.glitch > [data-bande="2"] { clip-path: inset(45% 0 0 0); translate: 4px 0; }
+
+/* Le bouton : un aplat rose, il s'inverse au survol. Pas de relief. */
+.bouton {
+  background: #ff2e93;
+  color: #070707;
+  border: 2px solid #ff2e93;
+  transition: background-color 120ms steps(1, end), color 120ms steps(1, end);
+}
+.bouton:hover { background: #070707; color: #ff2e93; }

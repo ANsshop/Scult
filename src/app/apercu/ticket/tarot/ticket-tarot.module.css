@@ -1,0 +1,72 @@
+/* Piste « Le Mat » : le ticket est une carte de tarot imprimée, noir sur papier, le rose en seul accent. */
+
+/* Le papier de la carte : blanc cassé, grain imprimé par-dessus (public/noise.svg) */
+.papier {
+  position: relative;
+  background: #f4f2ec;
+  color: #070707;
+  border-radius: 1.1rem;
+  padding: 0.5rem;
+  isolation: isolate;
+}
+.papier::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: url(/noise.svg);
+  background-size: 140px;
+  opacity: 0.22;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* Le double filet du tarot : un trait gras, un blanc, un trait fin */
+.cadre {
+  border: 2px solid #070707;
+  border-radius: 0.6rem;
+  padding: 3px;
+}
+.cadreInterieur {
+  border: 1px solid #070707;
+  border-radius: 0.4rem;
+}
+
+/* La bande hachurée gravée qui entoure la vignette : deux filets, des hachures à 45° entre eux */
+.bandeHachee {
+  border: 1.5px solid #070707;
+  padding: 5px;
+  background: repeating-linear-gradient(-45deg, #070707 0 0.9px, transparent 0.9px 3px);
+}
+.vignette {
+  position: relative;
+  border: 1px solid #070707;
+  background: #f4f2ec;
+  overflow: hidden;
+}
+
+/* Un filet horizontal double, entre deux zones de la carte */
+.filetDouble {
+  height: 4px;
+  border-top: 1.5px solid #070707;
+  border-bottom: 1px solid #070707;
+}
+
+/* Le gain : deux bandes roses décalées derrière le chiffre, comme un repérage raté (le glitch du site) */
+.bandeRose {
+  position: absolute;
+  left: -0.35em;
+  right: -0.35em;
+  background: #ff2e93;
+  z-index: -1;
+}
+.bandeHaut { top: 0.02em; height: 0.42em; transform: translateX(-0.12em); }
+.bandeBas { top: 0.44em; height: 0.38em; transform: translateX(0.16em); }
+
+/* Les poussières du film arrachées, restées sur le papier après le grattage */
+.poussiere {
+  position: absolute;
+  background: #0c0c0c;
+  border-radius: 40% 60% 55% 45%;
+}

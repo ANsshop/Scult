@@ -1,0 +1,112 @@
+/* Piste « Le ticket imprimé » : un ticket de jeu en carton, encre noire + un ton direct rose. */
+
+/* Le carton : blanc cassé, grain d'impression posé en multiplication */
+.papier {
+  position: relative;
+  isolation: isolate;
+  background-color: #f1ede3;
+  color: #0b0b0b;
+}
+.papier::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background-image: url("/noise.svg");
+  background-size: 150px;
+  mix-blend-mode: multiply;
+  opacity: 0.22;
+}
+
+/* Le fond de sécurité, imprimé sur tout le recto comme sur un chèque : des ondes fines, parallèles, en rose clair */
+.securite {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='5'%3E%3Cpath d='M0 2.5Q7 0.6 14 2.5T28 2.5' fill='none' stroke='%23ff2e93' stroke-width='0.4' stroke-opacity='0.24'/%3E%3C/svg%3E");
+  background-size: 28px 5px;
+}
+
+/* Les perforations : seulement là où l'on détache la souche. Le corps a ses demi-trous en bas, la souche les siens
+   en haut ; posés l'un sur l'autre, ils forment une rangée de trous ronds. Les bords extérieurs restent droits,
+   coupés au massicot. */
+.corps,
+.souche {
+  --r: 4.5px;
+  --pas: 14px;
+  -webkit-mask-size: var(--pas) 100%;
+  mask-size: var(--pas) 100%;
+  -webkit-mask-repeat: round no-repeat;
+  mask-repeat: round no-repeat;
+}
+.corps {
+  -webkit-mask-image: radial-gradient(circle at 50% 100%, #0000 var(--r), #000 calc(var(--r) + 0.6px));
+  mask-image: radial-gradient(circle at 50% 100%, #0000 var(--r), #000 calc(var(--r) + 0.6px));
+}
+.souche {
+  -webkit-mask-image: radial-gradient(circle at 50% 0, #0000 var(--r), #000 calc(var(--r) + 0.6px));
+  mask-image: radial-gradient(circle at 50% 0, #0000 var(--r), #000 calc(var(--r) + 0.6px));
+}
+
+/* La seconde moitié du titre : une barre rose pleine, légèrement décalée de l'encre noire (défaut de repérage) */
+.surligne {
+  background: linear-gradient(#ff2e93, #ff2e93) no-repeat 3px 3px / 100% 100%;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  padding: 0.06em 0.18em 0.02em;
+}
+
+/* Le micro-texte de sécurité : « FOOLS · FOOLS · … » en corps 5, qui sert de filet */
+.micro {
+  font-family: var(--font-mono);
+  font-size: 5px;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  overflow: hidden;
+  color: rgb(11 11 11 / 0.6);
+  user-select: none;
+}
+
+/* Le rose imprimé : aplat + même grain que le carton (l'élément se positionne lui-même, relative ou absolute) */
+.aplat {
+  isolation: isolate;
+  background-color: #ff2e93;
+}
+.aplat::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: url("/noise.svg");
+  background-size: 120px;
+  mix-blend-mode: multiply;
+  opacity: 0.3;
+}
+
+/* Le pot du gros lot, imprimé en bichromie : niveaux de gris multipliés sur l'aplat rose */
+.bichromie {
+  filter: grayscale(1) contrast(1.35) brightness(1.08);
+  mix-blend-mode: multiply;
+}
+
+/* Le champ e-mail et le bouton : des cases imprimées, angles droits */
+.champ {
+  height: 3rem;
+  width: 100%;
+  min-width: 0;
+  border: 1.5px solid #0b0b0b;
+  border-radius: 0;
+  background: #fff;
+  padding-inline: 0.85rem;
+  font-size: 1rem;
+  color: #0b0b0b;
+}
+.champ::placeholder { color: rgb(11 11 11 / 0.42); }
+.champ:focus { outline: none; border-color: #ff2e93; box-shadow: inset 0 0 0 1.5px #ff2e93; }
+
+.bouton {
+  height: 3rem;
+  border-radius: 0;
+  background: #0b0b0b;
+  color: #fff;
+}
+.bouton:hover { background: #ff2e93; color: #0b0b0b; }
