@@ -9,7 +9,7 @@
 //    (teinte gardée) creuse ses noirs et ses gris sans toucher à ses blancs.
 // Le grain d'unification se passe ensuite sur l'image entière : node scripts/ads/noir-rose.mjs <sortie> <fini> --grain-seul
 //
-//   node scripts/ads/pot-incruste.mjs <photo> <pot.png> <sortie.png> [--flou 0.7] [--noirs auto|0-80] [--ombre 1] [--gamma 1]
+//   node scripts/ads/pot-incruste.mjs <photo> <pot.png> <sortie.png> [--flou 0.7] [--noirs auto|0-80] [--ombre 1] [--gamma 1] [--eclat 1]
 //   → <sortie.png> et <sortie>-gros-plan.jpg (×2 autour du pot, pour le contrôle)
 import { dirname, extname, join, basename } from "node:path";
 import sharp from "sharp";
@@ -26,6 +26,7 @@ const FLOU = Number(opt("flou", 0.7));
 const OMBRE = Number(opt("ombre", 1));
 const NOIRS = opt("noirs", "auto");
 const GAMMA = Number(opt("gamma", 1));
+const ECLAT = Number(opt("eclat", 1));
 
 const photo = await sharp(photoPath).removeAlpha().toColourspace("srgb").raw().toBuffer({ resolveWithObject: true });
 const { width: W, height: H } = photo.info;
@@ -62,10 +63,17 @@ for (let i = 0; i < N; i++) {
   let r = P[i * 4], g = P[i * 4 + 1], b = P[i * 4 + 2];
   let a = P[i * 4 + 3];
   const sombreEtTransparent = a < 250 && r + g + b < 12;
-  // La courbe sur la luminance seule : les trois canaux gardent leur rapport, donc le rose reste rose.
-  if (GAMMA !== 1 && !sombreEtTransparent) {
+  // La courbe sur la luminance seule : les trois canaux gardent leur rapport, donc le rose reste rose. Elle ne
+  // s'applique qu'aux noirs et aux gris : sur le rose de l'étiquette, elle l'éteignait (2026-12-20, « le pot est trop
+  // fade, il a pas de couleur »). Plus un pixel est saturé, moins il est assombri ; --eclat avive en plus le rose.
+  if ((GAMMA !== 1 || ECLAT !== 1) && !sombreEtTransparent) {
     const L = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
-    if (L > 0) { const f = Math.pow(L, GAMMA) / L; r = Math.min(255, r * f); g = Math.min(255, g * f); b = Math.min(255, b * f); }
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+    const w = Math.min(1, Math.max(0, ((mx > 0 ? (mx - mn) / mx : 0) - 0.2) / 0.3));
+    if (L > 0) {
+      const f = Math.pow(Math.pow(L, GAMMA) / L, 1 - w) * (1 + (ECLAT - 1) * w);
+      r = Math.min(255, r * f); g = Math.min(255, g * f); b = Math.min(255, b * f);
+    }
   }
   if (sombreEtTransparent) a = Math.min(255, Math.round(a * OMBRE));
   // Les noirs relevés au niveau de ceux de la photo (sur la partie opaque seulement).
@@ -92,4 +100,4 @@ box.width = Math.min(W, x1 + m) - box.left;
 box.height = Math.min(H, y1 + m) - box.top;
 await sharp(outPath).extract(box).resize({ width: Math.min(1600, box.width * 2) }).jpeg({ quality: 88 })
   .toFile(join(dirname(outPath), `${basename(outPath, ext)}-gros-plan.jpg`));
-console.log(`pot posé : boîte ${x0},${y0} → ${x1},${y1}, noir relevé à ${noir.toFixed(1)}, flou ${FLOU}, ombre ${OMBRE}, gamma ${GAMMA}`);
+console.log(`pot posé : boîte ${x0},${y0} → ${x1},${y1}, noir relevé à ${noir.toFixed(1)}, flou ${FLOU}, ombre ${OMBRE}, gamma ${GAMMA}, éclat ${ECLAT}`);
