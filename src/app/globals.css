@@ -162,6 +162,10 @@ body::after {
   border-radius: var(--radius-chip);
 }
 .input:focus { border-color: var(--color-rose); }
+/* Le focus au clavier se voit mieux qu'un filet de 1 px qui change de couleur (2026-12-20) */
+.input:focus-visible { box-shadow: 0 0 0 1px var(--color-rose); }
+/* Sur un aplat rose, l'anneau de focus rose disparaît : il passe au noir (encart du pack dans le panier) */
+.focus-noir :focus-visible { outline-color: var(--color-noir); }
 
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }

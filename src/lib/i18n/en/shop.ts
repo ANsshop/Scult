@@ -15,25 +15,31 @@ import type { Rule } from "./index";
 export const SHOP: Record<string, string> = {
   // ── le tiroir du panier (components/cart/CartDrawer.tsx, CartCount.tsx)
   "Fermer le panier": "Close cart",
-  "ligne(s)": "line(s)",
+  "article": "item",
+  "articles": "items",
   "article(s)": "item(s)",
-  "Votre panier est vide.": "Your cart is empty.",
+  "Ton panier est vide.": "Your cart is empty.",
   "Retirer": "Remove",
-  "Ajoutez un 2ᵉ pot.": "Add a 2nd tub.",
-  "Ajoutez un autre pot.": "Add another tub.",
+  "Ajoute un 2ᵉ pot.": "Add a 2nd tub.",
+  "Ajoute un autre pot.": "Add another tub.",
   "Goût du 2ᵉ pot": "Flavour of the 2nd tub",
   "2ᵉ pot": "2nd tub",
   "Passer au pack": "Switch to the pack",
   "Sous-total": "Subtotal",
-  "Vous économisez": "You save",
+  "Tu économises": "You save",
   "Livraison": "Shipping",
   "Offerte": "Free",
-  "Commander": "Checkout",
+  // le paiement depuis le tiroir (2026-12-20)
+  "Payer": "Pay",
+  "Diminuer la quantité": "Decrease quantity",
+  "Augmenter la quantité": "Increase quantity",
+  "Ton panier = 1 participation.": "Your cart = 1 entry.",
+  "Retour sous 14 jours après réception, pot scellé.": "Returns within 14 days of delivery, tub still sealed.",
 
   // ── la page de paiement (app/checkout/page.tsx, components/cart/CheckoutForm.tsx)
   "Commande": "Order",
   "Presque fini.": "Almost done.",
-  "Paiement annulé. Votre panier est conservé.": "Payment cancelled. Your cart is still here.",
+  "Paiement annulé. Ton panier est conservé.": "Payment cancelled. Your cart is still here.",
   "Pays de livraison": "Shipping country",
   "Code promo": "Promo code",
   "Optionnel": "Optional",
@@ -63,13 +69,13 @@ export const SHOP: Record<string, string> = {
   "Reste de l'Europe": "Rest of Europe",
 
   // ── les réponses du serveur au paiement (lib/orders/actions.ts, lib/orders/pricing.ts)
-  "Panier invalide. Rechargez la page.": "Invalid cart. Reload the page.",
-  "La boutique n'est pas encore ouverte. Inscrivez-vous sur la fiche du produit pour être prévenu à la sortie.": "The shop isn't open yet. Sign up on the product page to get notified at launch.",
+  "Panier invalide. Recharge la page.": "Invalid cart. Reload the page.",
+  "La boutique n'est pas encore ouverte. Inscris-toi sur la fiche du produit pour être prévenu à la sortie.": "The shop isn't open yet. Sign up on the product page to get notified at launch.",
   "Impossible d'ouvrir le paiement.": "Couldn't open the payment page.",
-  "Une erreur est survenue. Réessayez.": "Something went wrong. Try again.",
-  "Saisissez un code promo.": "Enter a promo code.",
+  "Une erreur est survenue. Réessaie.": "Something went wrong. Try again.",
+  "Saisis un code promo.": "Enter a promo code.",
   "Ce code promo n'apporte pas de remise sur ce panier.": "This promo code gives no discount on this cart.",
-  "Impossible de vérifier ce code pour l'instant. Réessayez.": "We can't check this code right now. Try again.",
+  "Impossible de vérifier ce code pour l'instant. Réessaie.": "We can't check this code right now. Try again.",
   "Panier vide.": "Empty cart.",
   "Nous ne livrons pas encore ce pays.": "We don't ship to this country yet.",
   // … et pourquoi un code promo est refusé (lib/store/promos.ts, lib/store/orders.ts)
@@ -162,8 +168,12 @@ const phrase = (text: string) => new RegExp(`^${text.split("{}").map((part) => p
 export const SHOP_RULES: Rule[] = [
   // ── le tiroir du panier
   [/^Pack de (\d+)$/, "$1-pack"],
-  [new RegExp(`^(${EUR}) au lieu de (${EUR}) : vous économisez (${EUR})(, et la livraison est offerte)?\\.$`), (_m, price, full, saving, free) => `${price} instead of ${full}: you save ${saving}${free ? ", and you get free shipping" : ""}.`],
+  [new RegExp(`^(${EUR}) au lieu de (${EUR}) : tu économises (${EUR})(, et la livraison est offerte)?\\.$`), (_m, price, full, saving, free) => `${price} instead of ${full}: you save ${saving}${free ? ", and you get free shipping" : ""}.`],
   [new RegExp(`^Plus que (${EUR}) pour la livraison offerte\\.$`), "Only $1 to go for free shipping."],
+  [/^Ton panier = (\d+) participations\.$/, "Your cart = $1 entries."],
+  [/^Et (\d+) participations au tirage\.$/, "And $1 entries in the prize draw."],
+  [/^−(\d+) % sur le 2ᵉ pot$/, "$1% off the 2nd tub"],
+  [/^Livraison en (\d+)–(\d+) jours ouvrés$/, "Delivery in $1–$2 business days"],
 
   // ── la page de paiement
   [new RegExp(`^Code (\\S+) appliqué : −(${EUR})$`), "Code $1 applied: −$2"],

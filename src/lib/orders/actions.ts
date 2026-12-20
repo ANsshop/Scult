@@ -39,11 +39,11 @@ function lineName(name: string, sku: string, lang: Lang): string {
  */
 export async function startCheckoutAction(input: unknown): Promise<StartCheckoutResult> {
   const parsed = schema.safeParse(input);
-  if (!parsed.success) return { ok: false, error: "Panier invalide. Rechargez la page." };
+  if (!parsed.success) return { ok: false, error: "Panier invalide. Recharge la page." };
   const { countryCode, items, promoCode, visit } = parsed.data;
   const lang: Lang = parsed.data.lang ?? "fr";
   // Avant la sortie, rien ne se vend, même avec un panier resté dans le navigateur.
-  if (!(await (await import("@/lib/launch")).getLaunch()).open) return { ok: false, error: "La boutique n'est pas encore ouverte. Inscrivez-vous sur la fiche du produit pour être prévenu à la sortie." };
+  if (!(await (await import("@/lib/launch")).getLaunch()).open) return { ok: false, error: "La boutique n'est pas encore ouverte. Inscris-toi sur la fiche du produit pour être prévenu à la sortie." };
 
   const priced = await priceCart(items, countryCode, promoCode);
   if ("error" in priced) return { ok: false, error: priced.error };
@@ -88,7 +88,7 @@ export async function startCheckoutAction(input: unknown): Promise<StartCheckout
     return { ok: true, url: session.url };
   } catch (e) {
     console.error("[checkout]", e);
-    return { ok: false, error: "Une erreur est survenue. Réessayez." };
+    return { ok: false, error: "Une erreur est survenue. Réessaie." };
   }
 }
 
@@ -100,7 +100,7 @@ export type CheckPromoResult = { ok: true; code: string; discountCents: number; 
  */
 export async function checkPromoAction(input: unknown): Promise<CheckPromoResult> {
   const parsed = schema.safeParse(input);
-  if (!parsed.success || !parsed.data.promoCode?.trim()) return { ok: false, error: "Saisissez un code promo." };
+  if (!parsed.success || !parsed.data.promoCode?.trim()) return { ok: false, error: "Saisis un code promo." };
   const { countryCode, items, promoCode } = parsed.data;
   try {
     const priced = await priceCart(items, countryCode, promoCode);
@@ -109,7 +109,7 @@ export async function checkPromoAction(input: unknown): Promise<CheckPromoResult
     return { ok: true, code: priced.promoCode ?? promoCode.trim().toUpperCase(), discountCents: priced.discountCents, shippingCents: priced.shippingCents, totalCents: priced.totalCents };
   } catch (e) {
     console.error("[promo]", e);
-    return { ok: false, error: "Impossible de vérifier ce code pour l'instant. Réessayez." };
+    return { ok: false, error: "Impossible de vérifier ce code pour l'instant. Réessaie." };
   }
 }
 

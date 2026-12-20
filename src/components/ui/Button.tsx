@@ -19,6 +19,7 @@ export function Button({ variant = "rose", className, ...props }: React.ButtonHT
   return <button className={cn(base, variants[variant], "disabled:opacity-50", className)} {...props} />;
 }
 
-export function ButtonLink({ variant = "rose", className, href, children }: { variant?: keyof typeof variants; className?: string; href: string; children: React.ReactNode }) {
-  return <Link href={href} className={cn(base, variants[variant], className)}>{children}</Link>;
+/** `onClick` : par exemple fermer le tiroir du panier avant d'aller sur la page. */
+export function ButtonLink({ variant = "rose", className, href, onClick, children }: { variant?: keyof typeof variants; className?: string; href: string; onClick?: () => void; children: React.ReactNode }) {
+  return <Link href={href} onClick={onClick} className={cn(base, variants[variant], className)}>{children}</Link>;
 }

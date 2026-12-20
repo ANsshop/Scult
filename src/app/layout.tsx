@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { CartProvider, type BundleRule } from "@/components/cart/CartProvider";
 import { CartDrawer } from "@/components/cart/CartDrawer";
-import { getFlavourOffer, type FlavourOffer } from "@/lib/catalog/queries";
+import { getFlavourOffer, getVatRate, type FlavourOffer } from "@/lib/catalog/queries";
+import { gymDrawEnd } from "@/lib/content/tirage";
 import { Suivi } from "@/components/site/Suivi";
 import { INDEXNOW_KEY, indexable, siteOrigin } from "@/lib/seo";
 import { INTRO_HEAD_SCRIPT } from "@/components/site/intro/script";
@@ -55,6 +56,15 @@ async function cartOffer(): Promise<FlavourOffer | null> {
   }
 }
 
+/** La TVA du catalogue, pour que le total du tiroir soit celui de la page de commande ; catalogue indisponible : 0. */
+async function cartVatRate(): Promise<number> {
+  try {
+    return await getVatRate();
+  } catch {
+    return 0;
+  }
+}
+
 /** La règle du panier : quels SKU sont des pots à l'unité, quel article est chaque pack. */
 function bundleRule(offer: FlavourOffer | null): BundleRule | null {
   if (!offer?.pack) return null;
@@ -65,7 +75,11 @@ function bundleRule(offer: FlavourOffer | null): BundleRule | null {
 }
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const [offer, launch] = await Promise.all([cartOffer(), getLaunch()]);
+  const [offer, launch, vatRate] = await Promise.all([cartOffer(), getLaunch(), cartVatRate()]);
+  // Le rappel du tirage dans le panier : seulement pendant le jeu (boutique ouverte, avant la fin des 30 jours), car
+  // l'outil de tirage ne compte que ces commandes-là ; l'affiche du hero, elle, l'annonce aussi avant la sortie.
+  const drawEnd = gymDrawEnd(launch.openedAt);
+  const tirage = Boolean(launch.open && drawEnd && Date.now() < drawEnd.getTime());
   return (
     // `data-intro` est posé sur <html> par le script du <head>, avant l'hydratation : d'où suppressHydrationWarning.
     <html lang="fr" className={`${display.variable} ${affiche.variable} ${inter.variable} ${mono.variable} h-full`} suppressHydrationWarning>
@@ -78,7 +92,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <LaunchProvider value={launch}>
           <CartProvider bundle={bundleRule(offer)}>
             {children}
-            <CartDrawer offer={offer} />
+            <CartDrawer offer={offer} vatRate={vatRate} tirage={tirage} />
           </CartProvider>
           {/* Le ticket à gratter de l'arrivée (2026-12-04) ; `TICKET_OFF=1` le retire */}
           {process.env.TICKET_OFF !== "1" && <ScratchTicket />}
