@@ -1,0 +1,154 @@
+/* Piste « Le glitch » : la section arrive déguisée en faux site rose (le style de l'intro), puis glitche
+   et révèle la vraie section, noire. Rien que transform, opacity et clip-path ; aucun filtre, aucun mélange. */
+
+/* Les polices du faux site (les mêmes fichiers que l'intro) */
+@font-face {
+  font-family: "Pacifico";
+  src: url("/fonts/pacifico-latin-400-normal.woff2") format("woff2");
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Quicksand";
+  src: url("/fonts/quicksand-latin-wght-normal.woff2") format("woff2");
+  font-weight: 300 700; font-style: normal; font-display: swap;
+}
+
+.section { position: relative; isolation: isolate; overflow: hidden; overflow: clip; }
+
+/* ————— La vraie section ————— */
+
+/* Le titre en deux couleurs, comme le hero */
+.titre { font-size: clamp(3.3rem, 15.2vw, 9.6rem); line-height: 0.86; text-wrap: initial; }
+
+/* 520 : le chiffre géant */
+.geant {
+  display: inline-block;
+  font-size: clamp(11rem, 61vw, 25rem);
+  line-height: 0.74;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  margin-left: -0.04em;
+}
+
+/* D'où vient la caféine : une barre en deux morceaux, à l'échelle */
+.barre { display: flex; gap: 4px; height: 3.25rem; }
+.morceau { position: relative; min-width: 4px; border-radius: 0.6rem; transform-origin: 0 50%; }
+
+/* Les chiffres clés : une ligne par chiffre, en très grand */
+.chiffre { font-size: clamp(4.6rem, 25vw, 9.5rem); line-height: 0.8; letter-spacing: -0.02em; }
+.chiffreUnite { font-size: 0.42em; letter-spacing: 0; margin-left: 0.06em; }
+
+/* La carte noire chromée du complexe Focus : le métal noir de l'onglet « Ton ticket », en plus sourd */
+.chrome {
+  background: linear-gradient(100deg, #050505 0%, #1c1c1c 16%, #3c3c3c 24%, #141414 33%, #050505 52%, #222 68%, #4a4a4a 76%, #1a1a1a 84%, #080808 100%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22), inset 1px 1px 0 rgb(255 255 255 / 0.35);
+}
+.focusTotal { font-size: clamp(5.2rem, 30vw, 11rem); line-height: 0.78; }
+.segment { min-width: 5px; transform-origin: 0 50%; }
+
+/* Le pot, posé de travers ; sur téléphone il glisse avec le défilement (Mouvement.tsx) : son calque est prêt d'avance */
+.pot { rotate: -6deg; }
+.flotte { will-change: translate; }
+
+/* ————— Le faux site rose (le style de l'intro) ————— */
+.rose {
+  display: none;
+  position: absolute; inset: 0; z-index: 3;
+  font-family: "Quicksand", "Trebuchet MS", sans-serif;
+  color: #b0246a;
+  background: linear-gradient(165deg, #f9add4 0%, #fecce9 48%, #f8b5dc 100%);
+}
+.section[data-etat="rose"] > .rose,
+.tranche > .rose { display: block; }
+.roseTitre {
+  font-family: "Pacifico", cursive;
+  font-size: clamp(2.5rem, 11.5vw, 5.4rem); line-height: 1.15;
+  color: #fff;
+  text-shadow: 0 3px 0 rgb(255 95 168 / 0.7); /* sans flou : rien de lourd à peindre au glitch */
+}
+.rosePastille {
+  display: inline-block; padding: 0.4rem 0.95rem; border-radius: 999px;
+  background: rgb(255 255 255 / 0.7);
+  font-size: 0.78rem; font-weight: 700; letter-spacing: 0.02em;
+}
+.roseCarte { border-radius: 2rem; background: rgb(255 255 255 / 0.62); }
+.roseGrand { font-family: "Pacifico", cursive; color: #ff5fa8; line-height: 1.45; }
+.roseBulle { border-radius: 999px; background: rgb(255 255 255 / 0.7); font-weight: 600; }
+.roseBouton {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 3.4rem; padding-inline: 2.6rem; border-radius: 999px;
+  background: #ff5fa8; color: #fff; font-size: 1.05rem; font-weight: 700;
+  box-shadow: 0 5px 0 rgb(214 51 132 / 0.45);
+}
+
+/* ————— Le glitch (repris de l'intro) —————
+   La partie visible du faux site est copiée en bandes horizontales (posées par le script). Chaque bande saute en X par
+   pas francs et s'éteint à sa passe ; des barres roses pleines traversent. */
+.tranches { position: absolute; top: 0; left: 0; width: 100%; z-index: 4; pointer-events: none; visibility: hidden; }
+.section[data-etat="glitch"] > .tranches { visibility: visible; }
+.section:not([data-etat="rose"], [data-etat="glitch"]) > .tranches { display: none; }
+/* Pendant le glitch, le faux site d'origine s'efface derrière ses copies (sans remise en page) */
+.section[data-etat="glitch"] > .rose { display: block; visibility: hidden; }
+.tranche {
+  position: absolute; left: 0; width: 100%;
+  overflow: hidden; clip-path: inset(0);
+  contain: layout paint;
+}
+.section[data-etat="glitch"] .tranche { will-change: transform, opacity; animation: tranche 700ms steps(1, end) both; }
+@keyframes tranche {
+  0%    { transform: translate3d(var(--x1), 0, 0); opacity: var(--o1, 1); }
+  12.5% { transform: translate3d(var(--x2), 0, 0); opacity: var(--o1, 1); }
+  25%   { transform: translate3d(var(--x3), 0, 0); opacity: var(--o2); }
+  37.5% { transform: translate3d(var(--x4), 0, 0); opacity: var(--o2); }
+  50%   { transform: translate3d(var(--x5), 0, 0); opacity: var(--o3); }
+  62.5% { transform: translate3d(var(--x6), 0, 0); opacity: var(--o3); }
+  75%   { transform: translate3d(var(--x7), 0, 0); opacity: var(--o4); }
+  87.5% { transform: translate3d(var(--x8), 0, 0); opacity: var(--o4); }
+  100%  { transform: translate3d(var(--x8), 0, 0); opacity: 0; }
+}
+.barreRose {
+  position: absolute; left: 0; width: 100%;
+  background: #ff2e93;
+  transform: translate3d(-101%, 0, 0);
+}
+.section[data-etat="glitch"] .barreRose { animation: barre-rose 240ms steps(5, end) both; }
+@keyframes barre-rose {
+  from { transform: translate3d(-101%, 0, 0); }
+  to   { transform: translate3d(101%, 0, 0); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Pendant le glitch, les grands titres de la vraie section tressautent, comme le titre du hero après l'intro */
+  .section[data-etat="glitch"] [data-saute] { animation: saute 420ms steps(1, end) 300ms both; }
+  @keyframes saute {
+    0%   { transform: translate3d(-9px, 3px, 0); }
+    25%  { transform: translate3d(8px, -3px, 0); }
+    50%  { transform: translate3d(-5px, -2px, 0); }
+    75%  { transform: translate3d(4px, 2px, 0); }
+    100% { transform: none; }
+  }
+
+  /* Les lignes de chiffres entrent en glitch : par pas francs, en biais, découpées. Mouvement.tsx pose data-attente
+     sur la ligne ; seuls ses enfants bougent (la ligne elle-même reste en place, sinon l'observateur ne la verrait pas). */
+  :global(html.mv) .entre[data-reveal] { transition: opacity 0.01s linear var(--rv-delai); }
+  :global(html.mv) .entre[data-reveal] > * {
+    transition:
+      transform 0.36s steps(4, end) calc(var(--rv-delai) + var(--k, 0) * 80ms),
+      clip-path 0.36s steps(4, end) calc(var(--rv-delai) + var(--k, 0) * 80ms);
+  }
+  :global(html.mv) .entre[data-reveal][data-attente] > * {
+    transform: translate3d(-14%, 0, 0) skewX(-10deg);
+    clip-path: inset(0 100% 0 0);
+  }
+  :global(html.mv) .entre[data-reveal][data-sens="droite"][data-attente] > * {
+    transform: translate3d(14%, 0, 0) skewX(10deg);
+    clip-path: inset(0 0 0 100%);
+  }
+  /* Les morceaux de barre se remplissent de gauche à droite */
+  :global(html.mv) .remplit[data-reveal] .morceau,
+  :global(html.mv) .remplit[data-reveal] .segment {
+    transition: transform 0.7s var(--ease-scult) calc(var(--rv-delai) + var(--j, 0) * 90ms);
+  }
+  :global(html.mv) .remplit[data-reveal][data-attente] .morceau,
+  :global(html.mv) .remplit[data-reveal][data-attente] .segment { transform: scaleX(0); }
+}

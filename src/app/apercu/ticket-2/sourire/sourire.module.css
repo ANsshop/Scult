@@ -1,0 +1,122 @@
+/* Piste « Le sourire » : le sourire chromé en très grand, coupé en deux mâchoires ; le lot est entre les dents.
+   Rien que transform, opacity et clip-path (fixe) ; aucune ombre, aucun filtre, aucun mélange. */
+
+/* Le grain : une image fixe, posée une fois */
+.grain {
+  position: absolute; inset: 0; pointer-events: none;
+  background: url("/noise.svg") 0 0 / 180px;
+  opacity: 0.1;
+}
+
+/* La scène : plus large que le ticket (la bouche déborde des deux côtés), même rapport que le repère 921 × 620 */
+.scene {
+  position: relative;
+  width: calc(100% + 3.5rem);
+  margin-inline: -1.75rem;
+  aspect-ratio: 921 / 620;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.bouche { position: absolute; left: 0; width: 100%; top: calc(125 / 620 * 100%); height: calc(370 / 620 * 100%); pointer-events: none; }
+.machoires { position: absolute; inset: 0; }
+.machoire, .tranche {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  pointer-events: none;
+  backface-visibility: hidden;
+}
+/* Ouverte (on gratte) : 200 unités entre les dents ; gagnée : 250. En % de la hauteur de la bouche (370). */
+.haut { transform: translate3d(0, -27.03%, 0); }
+.bas { transform: translate3d(0, 27.03%, 0); }
+[data-etat="gagne"] .haut { transform: translate3d(0, -33.78%, 0); }
+[data-etat="gagne"] .bas { transform: translate3d(0, 33.78%, 0); }
+
+/* La bouche fermée, découpée en bandes comme l'intro : invisible hors de la morsure. Calques posés d'avance
+   (will-change) : au gain, rien n'est à peindre, tout est déjà prêt sur la carte graphique. */
+.tranche { opacity: 0; will-change: transform, opacity; }
+.jeu .machoire { will-change: transform; }
+
+.film { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lot { position: absolute; left: 50%; top: calc((125 + 222) / 620 * 100%); transform: translate(-50%, -50%); pointer-events: none; }
+
+/* Les barres roses pleines du glitch de l'intro */
+.barre { position: absolute; left: 0; width: 100%; background: #ff2e93; transform: translate3d(-101%, 0, 0); pointer-events: none; }
+
+/* — La morsure (0,64 s) —
+   0–90 ms : la bouche se ferme d'un coup sec et avale la bande ;
+   90–330 ms : fermée, elle se découpe en bandes qui sautent par pas francs, trois barres roses la traversent ;
+   330–640 ms : elle se rouvre plus grand sur le lot. */
+@media (prefers-reduced-motion: no-preference) {
+  .anim .haut { animation: mord-haut 640ms both; }
+  .anim .bas { animation: mord-bas 640ms both; }
+  .anim .machoires { animation: cache 640ms steps(1, end) both; }
+  .anim .tranche { animation: tranche 240ms steps(1, end) 90ms forwards; }
+  .anim .bouche { animation: coup 640ms both; }
+  .anim .film { animation: avale 640ms steps(1, end) both; }
+  .anim .lot > * { animation: lot 640ms both; }
+  .anim .barre { animation: barre 240ms steps(5, end) 90ms both; }
+  .anim .barre:nth-of-type(2) { animation-delay: 150ms; }
+  .anim .barre:nth-of-type(3) { animation-delay: 200ms; }
+  .anim [data-titre] { animation: titre 240ms steps(1, end) 90ms both; }
+  .anim [data-rose] { animation: saute 240ms steps(1, end) 150ms both; }
+  .anim [data-apres] { animation: apres 320ms cubic-bezier(0.22, 1, 0.36, 1) 460ms both; }
+}
+
+@keyframes mord-haut {
+  0% { transform: translate3d(0, -27.03%, 0); animation-timing-function: cubic-bezier(0.7, 0, 1, 0.5); }
+  14%, 51.5% { transform: translate3d(0, 1.5%, 0); animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1); }
+  78% { transform: translate3d(0, -38.5%, 0); animation-timing-function: ease-in-out; }
+  100% { transform: translate3d(0, -33.78%, 0); }
+}
+@keyframes mord-bas {
+  0% { transform: translate3d(0, 27.03%, 0); animation-timing-function: cubic-bezier(0.7, 0, 1, 0.5); }
+  14%, 51.5% { transform: translate3d(0, -1.5%, 0); animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1); }
+  78% { transform: translate3d(0, 38.5%, 0); animation-timing-function: ease-in-out; }
+  100% { transform: translate3d(0, 33.78%, 0); }
+}
+/* Les deux mâchoires s'effacent pendant que les bandes sautent, puis reviennent, fermées */
+@keyframes cache { 0% { opacity: 1; } 14% { opacity: 0; } 51.5%, 100% { opacity: 1; } }
+/* Chaque bande saute en X à chaque pas (--x1 à --x4, posés dans Proposition.tsx), puis s'éteint */
+@keyframes tranche {
+  0% { opacity: 1; transform: translate3d(var(--x1), 0, 0); }
+  25% { opacity: 1; transform: translate3d(var(--x2), 0, 0); }
+  50% { opacity: 1; transform: translate3d(var(--x3), 0, 0); }
+  75% { opacity: 1; transform: translate3d(var(--x4), 0, 0); }
+  100% { opacity: 0; transform: none; }
+}
+/* Toute la bouche cogne au moment où les dents se touchent */
+@keyframes coup {
+  0% { transform: scale(1); animation-timing-function: cubic-bezier(0.7, 0, 1, 0.5); }
+  14% { transform: scale(1.1, 0.88); animation-timing-function: steps(1, end); }
+  24% { transform: scale(1.06, 0.95); animation-timing-function: steps(1, end); }
+  34%, 51.5% { transform: scale(1.03); animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1); }
+  80% { transform: scale(0.99); }
+  100% { transform: scale(1); }
+}
+/* Le film disparaît quand les dents se touchent : elle l'a mangé */
+@keyframes avale { 0% { opacity: 1; } 14%, 100% { opacity: 0; } }
+/* Le lot sort d'un coup à la réouverture, par pas */
+@keyframes lot {
+  0% { opacity: 1; transform: none; animation-timing-function: steps(1, end); }
+  14% { opacity: 0; transform: scale(1.5); animation-timing-function: steps(1, end); }
+  55% { opacity: 1; transform: translate3d(-7%, 0, 0) scale(1.35); animation-timing-function: steps(1, end); }
+  61% { transform: translate3d(5%, 0, 0) scale(1.2); animation-timing-function: steps(1, end); }
+  67% { transform: translate3d(-2%, 0, 0) scale(1.1); animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1); }
+  85%, 100% { opacity: 1; transform: none; }
+}
+@keyframes barre { from { transform: translate3d(-101%, 0, 0); } to { transform: translate3d(101%, 0, 0); } }
+/* Le titre change à la morsure, d'un saut ; sa ligne rose saute encore, comme dans le hero */
+@keyframes titre {
+  0% { transform: translate3d(-8px, 0, 0); }
+  25% { transform: translate3d(9px, 0, 0); }
+  50% { transform: translate3d(-4px, 0, 0); }
+  75%, 100% { transform: none; }
+}
+@keyframes saute {
+  0% { transform: translate3d(-7px, 0, 0); }
+  25% { transform: translate3d(6px, 0, 0); }
+  50% { transform: translate3d(-3px, 0, 0); }
+  75% { transform: translate3d(2px, 0, 0); }
+  100% { transform: none; }
+}
+@keyframes apres { from { opacity: 0; transform: translate3d(0, 10px, 0); } to { opacity: 1; transform: none; } }

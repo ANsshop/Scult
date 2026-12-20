@@ -1,0 +1,92 @@
+/* Piste « La déchirure » : le papier rose du faux site, déchiré au doigt ; dessous, l'affiche noire du bouffon.
+   Seuls transform, opacity et clip-path bougent. Aucun filtre, aucun mélange, aucune ombre animée. */
+
+/* Les polices du faux site rose (mêmes fichiers que l'intro) : le papier les dessine sur le canvas */
+@font-face {
+  font-family: "Pacifico";
+  src: url("/fonts/pacifico-latin-400-normal.woff2") format("woff2");
+  font-weight: 400; font-style: normal; font-display: block;
+}
+@font-face {
+  font-family: "Quicksand";
+  src: url("/fonts/quicksand-latin-wght-normal.woff2") format("woff2");
+  font-weight: 300 700; font-style: normal; font-display: swap;
+}
+
+/* Le voile du vrai ticket, au-dessus d'un bout de site */
+.voile { position: relative; isolation: isolate; overflow: hidden; }
+.voile::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgb(0 0 0 / 0.85); }
+
+/* La fenêtre : un bloc noir du site, bord fin, coins de carte */
+.fenetre {
+  position: relative;
+  background: #070707;
+  color: #f2f0ea;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: var(--radius-card);
+}
+
+/* Le ticket : l'affiche noire, et le papier rose posé dessus */
+.ticket { position: relative; aspect-ratio: 5 / 4; }
+.affiche {
+  position: absolute; inset: 0;
+  /* Son propre empilement : le lot et les barres restent sous le papier */
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 1.1rem;
+  background: #070707;
+  /* Un filet, pour que le bas noir de l'affiche ne se fonde pas dans la fenêtre */
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+}
+.photo {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: 50% 15%;
+}
+/* Le bas de l'affiche est noir de toute façon : la photo s'arrête avant, sinon un fil rose bave sous l'arrondi */
+.photo { height: calc(100% - 6px); }
+/* Le bas de l'affiche passe au noir : le lot s'y lit sans halo */
+.fondu {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgb(7 7 7 / 0) 22%, rgb(7 7 7 / 0.55) 44%, rgb(7 7 7 / 0.9) 64%, #070707 84%);
+}
+.papier { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; }
+/* Les lambeaux qui s'arrachent au gain : posés là par le script, animés en transform */
+.lambeaux { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.lambeaux canvas { position: absolute; will-change: transform, opacity; backface-visibility: hidden; }
+
+/* — Le gain — */
+/* Le coup de poing : le ticket encaisse, par pas francs */
+.boum .ticket { animation: encaisse 300ms steps(1, end) both; }
+@keyframes encaisse {
+  0% { transform: translate3d(-7px, 3px, 0); }
+  20% { transform: translate3d(6px, -4px, 0); }
+  40% { transform: translate3d(-4px, 2px, 0); }
+  60% { transform: translate3d(2px, -1px, 0); }
+  80%, 100% { transform: none; }
+}
+/* La photo arrive vers l'objectif, puis se pose */
+.boum .photo { animation: poing 620ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes poing { from { transform: scale(1.18); } to { transform: none; } }
+/* Le lot claque : énorme, puis à sa place */
+.boum .lot { animation: claque 380ms cubic-bezier(0.2, 0.9, 0.2, 1) both; transform-origin: 0% 100%; }
+@keyframes claque { 0% { transform: scale(1.55); opacity: 0; } 18% { opacity: 1; } 100% { transform: none; opacity: 1; } }
+/* Le glitch du site : deux tranches roses du lot qui sautent en X, puis s'éteignent */
+.tranche { position: absolute; inset: 0; color: #ff2e93; opacity: 0; pointer-events: none; }
+.boum .tranche { animation: tranche 420ms steps(1, end) both; }
+.boum .tranche + .tranche { animation-delay: 60ms; }
+@keyframes tranche {
+  0% { opacity: 1; transform: translate3d(-12px, 0, 0); }
+  20% { opacity: 1; transform: translate3d(9px, 0, 0); }
+  40% { opacity: 1; transform: translate3d(-5px, 0, 0); }
+  60% { opacity: 1; transform: translate3d(3px, 0, 0); }
+  80%, 100% { opacity: 0; transform: none; }
+}
+/* Les barres roses pleines qui traversent l'affiche, comme dans l'intro */
+.barre { position: absolute; left: 0; width: 100%; background: #ff2e93; transform: translate3d(-101%, 0, 0); pointer-events: none; z-index: 2; }
+.boum .barre { animation: barre 260ms steps(5, end) both; }
+@keyframes barre { from { transform: translate3d(-101%, 0, 0); } to { transform: translate3d(101%, 0, 0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .boum .ticket, .boum .photo, .boum .lot, .boum .tranche, .boum .barre { animation: none; }
+}

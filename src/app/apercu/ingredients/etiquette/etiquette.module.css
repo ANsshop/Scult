@@ -1,0 +1,262 @@
+/* Piste « L'étiquette » : la section des ingrédients en schéma d'éclaté du pot.
+   N'animer que transform, opacity, clip-path. Tout ce qui est caché l'est sous html.mv + [data-attente]
+   (posés par Mouvement) : sans JS, à l'impression ou en mouvement réduit, tout reste visible. */
+
+.section {
+  position: relative;
+  overflow: clip;
+  background: #070707;
+}
+
+/* ——— La scène ——— repère : 1cqw = 1 % de la largeur de la scène */
+.cadre {
+  container-type: inline-size;
+  max-width: 480px;
+  margin-inline: auto;
+}
+@media (min-width: 1024px) {
+  .cadre { max-width: none; }
+}
+.scene {
+  position: relative;
+  height: calc(var(--mh) * 1cqw);
+}
+.pot, .boite, .trait, .point {
+  position: absolute;
+  left: calc(var(--mx) * 1cqw);
+  top: calc(var(--my) * 1cqw);
+}
+.pot { width: calc(var(--mw) * 1cqw); }
+.pot img { display: block; width: 100%; height: auto; }
+
+/* La boîte : le langage des flèches du pot (cadre blanc fin, texte en capitales), agrandi */
+.boite {
+  width: calc(var(--mw) * 1cqw);
+  height: calc(var(--mh) * 1cqw);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1cqw;
+  padding: 0 4cqw;
+  background: #070707;
+  border: 1px solid rgb(242 240 234 / 0.9);
+  border-radius: 3px;
+  color: #f2f0ea;
+  --c: var(--mc);
+}
+.boite[data-rose] {
+  background: var(--color-rose);
+  border-color: var(--color-rose);
+  color: #070707;
+}
+.nom, .bas {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 3.1cqw;
+  line-height: 1.15;
+  font-weight: 600;
+}
+.bas { color: var(--color-rose); }
+.boite[data-rose] .bas { color: #070707; }
+.valeur {
+  font-size: 11.5cqw;
+  line-height: 0.82;
+  font-variant-numeric: tabular-nums;
+}
+/* Les bandes du téléphone (complexe Focus, doses) : le chiffre à gauche, le nom à droite */
+.boite[data-bande] {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  align-content: center;
+  column-gap: 4cqw;
+  row-gap: 1cqw;
+}
+.boite[data-bande] .valeur { grid-row: 1 / span 2; grid-column: 1; align-self: center; }
+.boite[data-bande] .nom, .boite[data-bande] .bas { grid-column: 2; }
+.boite[data-bande] .nom { align-self: end; }
+.boite[data-bande] .bas:only-of-type, .boite[data-bande] .bas { align-self: start; }
+.boite[data-bande]:not(:has(.nom)) .bas { grid-row: 1 / span 2; align-self: center; }
+
+/* Le trait rose, du pot jusqu'à la boîte ; le point blanc sur le pot, comme sur l'étiquette */
+.trait {
+  --a: calc(var(--ma) * 1deg);
+  width: calc(var(--ml) * 1cqw);
+  height: 1.5px;
+  margin-top: -0.75px;
+  background: var(--color-rose);
+  transform-origin: 0 50%;
+  transform: rotate(var(--a));
+}
+.point {
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  border-radius: 50%;
+  background: #070707;
+  border: 1.5px solid #f2f0ea;
+  z-index: 1;
+}
+
+@media (min-width: 1024px) {
+  .scene { height: calc(var(--dh) * 1cqw); }
+  .pot, .boite, .trait, .point {
+    left: calc(var(--dx) * 1cqw);
+    top: calc(var(--dy) * 1cqw);
+  }
+  .pot { width: calc(var(--dw) * 1cqw); }
+  .boite {
+    width: calc(var(--dw) * 1cqw);
+    height: calc(var(--dh) * 1cqw);
+    padding: 0 1.5cqw;
+    gap: 0.45cqw;
+    --c: var(--dc);
+  }
+  .boite[data-bande] { display: flex; }
+  .boite[data-bande] > * { align-self: auto !important; }
+  .nom, .bas { font-size: max(0.95cqw, 11px); }
+  .valeur { font-size: 4.4cqw; }
+  .trait { --a: calc(var(--da) * 1deg); width: calc(var(--dl) * 1cqw); }
+  .point { width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; }
+}
+
+/* ——— 520 MG ——— */
+.cafeChiffre {
+  position: relative;
+  white-space: nowrap;
+  font-size: clamp(6rem, 34vw, 20rem);
+  line-height: 0.8;
+  letter-spacing: -0.02em;
+}
+.tranche {
+  position: absolute;
+  inset: 0;
+  color: #f2f0ea;
+  opacity: 0;
+  pointer-events: none;
+}
+.tranche[data-b="0"] { clip-path: inset(8% 0 70% 0); }
+.tranche[data-b="1"] { clip-path: inset(38% 0 44% 0); }
+.tranche[data-b="2"] { clip-path: inset(66% 0 12% 0); }
+
+/* La barre de la caféine : la caféine anhydre en plein, le guarana en rayures */
+.barre {
+  display: flex;
+  gap: 3px;
+  height: 1.1rem;
+}
+.plein { background: var(--color-rose); }
+.raye {
+  border: 1.5px solid var(--color-rose);
+  background: repeating-linear-gradient(-45deg, var(--color-rose) 0 2px, transparent 2px 7px);
+}
+.repere {
+  position: relative;
+  padding-top: 1.6rem;
+  padding-right: 0.75rem;
+  border-left: 1.5px solid var(--color-rose);
+  padding-left: 0.75rem;
+  margin-top: 0;
+}
+
+/* ——— Le complexe Focus ——— */
+.assemble {
+  display: flex;
+  gap: 2px;
+  height: 0.9rem;
+}
+.assemble > span { background: var(--color-rose); min-width: 3px; }
+.marches { border-top: 1px solid rgb(242 240 234 / 0.16); }
+.marche {
+  padding: 1.15rem 0 1.25rem;
+  border-bottom: 1px solid rgb(242 240 234 / 0.16);
+}
+/* La piste : le filet de 3 000 mg, et la marche de l'ingrédient à sa place */
+.piste {
+  position: relative;
+  display: block;
+  height: 8px;
+  margin-top: 0.9rem;
+  margin-left: 2.25rem;
+}
+.piste::before {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 1px;
+  background: rgb(242 240 234 / 0.22);
+}
+.piste > span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--debut);
+  width: max(var(--largeur), 3px);
+  background: var(--color-rose);
+}
+
+/* ——— Le mouvement (seulement si Mouvement tourne : html.mv) ——— */
+@media screen and (prefers-reduced-motion: no-preference) {
+  :global(html.mv) .point[data-reveal] {
+    transition: transform 0.35s var(--ease-scult) var(--d, 0ms);
+  }
+  :global(html.mv) .point[data-reveal][data-attente] { opacity: 1; transform: scale(0); }
+
+  :global(html.mv) .trait[data-reveal] {
+    transition: transform 0.6s var(--ease-scult) calc(var(--d, 0ms) + 120ms);
+  }
+  :global(html.mv) .trait[data-reveal][data-attente] { opacity: 1; transform: rotate(var(--a)) scaleX(0); }
+
+  :global(html.mv) .boite[data-reveal] {
+    transition: clip-path 0.5s var(--ease-scult) calc(var(--d, 0ms) + 560ms);
+  }
+  :global(html.mv) .boite[data-reveal][data-attente] { opacity: 1; transform: none; clip-path: var(--c); }
+
+  :global(html.mv) .pot[data-reveal] {
+    transition: opacity 0.7s var(--ease-scult), transform 0.9s var(--ease-scult);
+  }
+  :global(html.mv) .pot[data-reveal][data-attente] { transform: translateY(8cqw) scale(0.94); }
+
+  /* Téléphone, boîtes du haut : la boîte d'abord, puis le trait qui descend, puis le point sur le pot */
+  @media (max-width: 1023.98px) {
+    :global(html.mv) .boite[data-descend][data-reveal] { transition-delay: 0ms; }
+    /* Le trait part de son bout côté boîte : il glisse de 100 % à 0 pendant qu'il s'allonge, ce bout-là ne bouge pas */
+    :global(html.mv) .trait[data-descend][data-reveal] { transform: rotate(var(--a)) translateX(0) scaleX(1); transition-delay: 280ms; }
+    :global(html.mv) .trait[data-descend][data-reveal][data-attente] { transform: rotate(var(--a)) translateX(100%) scaleX(0); }
+    :global(html.mv) .point[data-descend][data-reveal] { transition-delay: 820ms; }
+  }
+  /* Sur ordinateur, toute la scène entre d'un coup : les flèches partent une à une */
+  @media (min-width: 1024px) {
+    .point, .trait, .boite { --d: calc(var(--k) * 150ms + 250ms); }
+  }
+
+  /* 520 : il monte, compte, puis saute (trois bandes blanches décalées par pas francs) */
+  :global(html.mv) .cafeChiffre[data-reveal]:not([data-attente]) .tranche {
+    animation: saut 0.42s steps(1, end) 1.25s both;
+  }
+  :global(html.mv) .tranche[data-b="1"] { animation-delay: 1.29s !important; }
+  :global(html.mv) .tranche[data-b="2"] { animation-delay: 1.33s !important; }
+
+  :global(html.mv) .barre[data-reveal],
+  :global(html.mv) .assemble[data-reveal] {
+    transition: clip-path 1s var(--ease-scult) 0.15s;
+  }
+  :global(html.mv) .barre[data-reveal][data-attente],
+  :global(html.mv) .assemble[data-reveal][data-attente] { opacity: 1; transform: none; clip-path: inset(0 100% 0 0); }
+
+  /* Chaque marche : le texte monte, puis le rose se pose sur la piste, à sa place */
+  :global(html.mv) .marche[data-reveal][data-attente] { transform: translateY(1rem); }
+  :global(html.mv) .marche .piste > span {
+    transition: clip-path 0.7s var(--ease-scult) 0.3s;
+  }
+  :global(html.mv) .marche[data-attente] .piste > span { clip-path: inset(0 100% 0 0); }
+}
+
+@keyframes saut {
+  0% { opacity: 1; transform: translateX(-5%); }
+  25% { transform: translateX(4%); }
+  50% { transform: translateX(-2%); }
+  75% { transform: translateX(1%); }
+  100% { opacity: 0; transform: none; }
+}

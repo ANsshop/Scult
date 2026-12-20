@@ -1,0 +1,86 @@
+/* Piste « Le faux ticket rose » : les deux polices du faux site (celles de l'intro), sous des noms à part pour ne
+   pas dépendre d'intro.css, qui n'est chargé que sur l'accueil. */
+@font-face {
+  font-family: "FauxRosePacifico";
+  src: url("/fonts/pacifico-latin-400-normal.woff2") format("woff2");
+  font-weight: 400; font-style: normal; font-display: block;
+}
+@font-face {
+  font-family: "FauxRoseQuicksand";
+  src: url("/fonts/quicksand-latin-wght-normal.woff2") format("woff2");
+  font-weight: 300 700; font-style: normal; font-display: swap;
+}
+
+.quick { font-family: "FauxRoseQuicksand", "Trebuchet MS", sans-serif; }
+
+/* Le rose du faux site, le temps que le film soit peint sur le canvas (jamais de noir qui fuit à l'ouverture) */
+.roseFond { background: linear-gradient(165deg, #f9add4 0%, #fecce9 48%, #f8b5dc 100%); }
+
+/* Le grain du site : une image fixe, posée une fois */
+.grain {
+  position: absolute; inset: 0; pointer-events: none;
+  background-image: url("/noise.svg"); background-size: 180px;
+  opacity: 0.1;
+}
+
+/* La pilule du faux site (« Je craque » de l'intro) */
+.pilule {
+  background: #ff5fa8; color: #fff;
+  box-shadow: 0 12px 26px -8px rgb(255 95 168 / 0.85);
+}
+
+/* — Le gain : tout par pas francs, comme l'intro. Rien que transform, opacity, clip-path. — */
+
+/* La fenêtre encaisse le coup */
+.secoue { animation: secoue 300ms steps(1, end) both; }
+@keyframes secoue {
+  0%   { transform: translate3d(-8px, 3px, 0); }
+  17%  { transform: translate3d(7px, -2px, 0); }
+  34%  { transform: translate3d(-5px, -2px, 0); }
+  51%  { transform: translate3d(4px, 2px, 0); }
+  68%  { transform: translate3d(-2px, 0, 0); }
+  85%  { transform: translate3d(1px, 0, 0); }
+  100% { transform: none; }
+}
+
+/* Le pied rose (pilule et mentions) saute de côté et s'éteint */
+.part { animation: part 280ms steps(1, end) forwards; }
+@keyframes part {
+  0%   { transform: translate3d(-16px, 0, 0); opacity: 1; }
+  25%  { transform: translate3d(24px, 0, 0); opacity: 1; }
+  50%  { transform: translate3d(-34px, 0, 0); opacity: 1; }
+  75%  { transform: translate3d(46px, 0, 0); opacity: 0; }
+  100% { transform: none; opacity: 0; }
+}
+
+/* Le lot entre par bandes, trop gros d'abord, puis tombe à sa taille par pas francs : un coup de tampon numérique */
+.entre { transform-origin: 0 60%; animation: entre 420ms steps(1, end) 60ms both; }
+@keyframes entre {
+  0%   { clip-path: inset(0 0 100% 0); transform: scale(1.32); }
+  15%  { clip-path: inset(38% 0 40% 0); transform: translate3d(-14px, 0, 0) scale(1.32); }
+  30%  { clip-path: inset(10% 0 52% 0); transform: translate3d(10px, 0, 0) scale(1.2); }
+  45%  { clip-path: inset(0 0 22% 0); transform: translate3d(-6px, 0, 0) scale(1.12); }
+  60%  { clip-path: inset(30% 0 0 0); transform: translate3d(4px, 0, 0) scale(1.05); }
+  75%  { clip-path: inset(0); transform: translate3d(-2px, 0, 0) scale(1.02); }
+  100% { clip-path: inset(0); transform: none; }
+}
+
+/* Le double rose du lot, qui saute comme le titre du hero à la fin de l'intro, puis se pose décalé */
+.double { opacity: 0; }
+.doubleSaute { animation: saute 520ms steps(1, end) 120ms both; }
+@keyframes saute {
+  0%   { transform: translate3d(-12px, 5px, 0); opacity: 1; }
+  17%  { transform: translate3d(11px, -4px, 0); opacity: 1; }
+  34%  { transform: translate3d(-7px, -3px, 0); opacity: 1; }
+  51%  { transform: translate3d(6px, 3px, 0); opacity: 1; }
+  68%  { transform: translate3d(-3px, 2px, 0); opacity: 1; }
+  85%  { transform: translate3d(5px, 3px, 0); opacity: 1; }
+  100% { transform: translate3d(5px, 3px, 0); opacity: 1; }
+}
+/* État posé (gagné, vu après coup) : le double reste décalé, comme un repérage d'impression raté */
+.doublePose { opacity: 1; transform: translate3d(5px, 3px, 0); }
+
+@media (prefers-reduced-motion: reduce) {
+  .secoue, .part, .entre, .doubleSaute { animation: none; }
+  .doubleSaute { opacity: 1; transform: translate3d(5px, 3px, 0); }
+}

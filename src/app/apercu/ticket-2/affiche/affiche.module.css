@@ -1,0 +1,92 @@
+/* Piste « L'affiche » : la matière de la fenêtre. Rien d'animé en dehors de transform, opacity et clip-path. */
+
+/* Le grain : la texture du site (/noise.svg), une image fixe posée par-dessus, qui ne bouge jamais */
+.grain {
+  position: absolute; inset: 0; z-index: 30; pointer-events: none;
+  background: url("/noise.svg") 0 0 / 180px;
+  opacity: 0.11;
+}
+
+/* Les tranches du film au gain : chaque bande saute en X par pas francs, puis s'éteint (et ne se rallume plus) */
+.tranche {
+  position: absolute; left: 0; width: 100%;
+  will-change: transform, opacity;
+  animation: tranche 560ms steps(1, end) both;
+}
+@keyframes tranche {
+  0%     { transform: translate3d(var(--x1), 0, 0); opacity: 1; }
+  16.6%  { transform: translate3d(var(--x2), 0, 0); opacity: var(--o2); }
+  33.3%  { transform: translate3d(var(--x3), 0, 0); opacity: var(--o3); }
+  50%    { transform: translate3d(var(--x4), 0, 0); opacity: var(--o4); }
+  66.6%  { transform: translate3d(var(--x5), 0, 0); opacity: var(--o5); }
+  83.3%, 100% { transform: translate3d(var(--x5), 0, 0); opacity: 0; }
+}
+
+/* Les barres roses pleines qui traversent la fenêtre, comme dans l'intro */
+.barre {
+  position: absolute; left: 0; width: 100%;
+  background: #ff2e93;
+  transform: translate3d(-101%, 0, 0);
+  animation: barre 240ms steps(5, end) both;
+}
+@keyframes barre {
+  from { transform: translate3d(-101%, 0, 0); }
+  to   { transform: translate3d(101%, 0, 0); }
+}
+
+/* Le lot qui claque : un coup de zoom par pas francs, depuis la gauche */
+.coup {
+  transform-origin: 50% 60%;
+  animation: coup 620ms steps(1, end) both;
+}
+@keyframes coup {
+  0%   { transform: scale(0.92); }
+  22%  { transform: translate3d(-6px, 0, 0) scale(1.16); }
+  40%  { transform: translate3d(7px, 0, 0) scale(1.08); }
+  58%  { transform: translate3d(-3px, 0, 0) scale(0.97); }
+  76%  { transform: translate3d(2px, 0, 0) scale(1.03); }
+  90%, 100% { transform: none; }
+}
+/* Son double rose qui saute derrière lui, puis disparaît (le titre du hero fait pareil) */
+.double { opacity: 0; }
+.coup .double { animation: double 520ms steps(1, end) 80ms both; }
+@keyframes double {
+  0%   { transform: translate3d(-10px, 4px, 0); opacity: 1; }
+  20%  { transform: translate3d(9px, -3px, 0); opacity: 1; }
+  40%  { transform: translate3d(-6px, -2px, 0); opacity: 1; }
+  60%  { transform: translate3d(4px, 2px, 0); opacity: 1; }
+  80%  { transform: translate3d(-2px, 0, 0); opacity: 1; }
+  100% { transform: none; opacity: 0; }
+}
+
+/* Au gain, le titre « Gratte. » saute par pas francs, comme celui du hero */
+.saute { animation: titre 320ms steps(1, end) 40ms both; }
+@keyframes titre {
+  0%   { transform: translate3d(-9px, 3px, 0); }
+  25%  { transform: translate3d(8px, -3px, 0); }
+  50%  { transform: translate3d(-5px, -2px, 0); }
+  75%  { transform: translate3d(4px, 2px, 0); }
+  100% { transform: none; }
+}
+
+/* Le titre gagné : il monte, et la ligne rose saute un peu à l'arrivée */
+.entre { animation: entre 380ms var(--ease-scult) both; }
+.entreRose { animation: entre 380ms var(--ease-scult) 70ms both, saute 240ms steps(1, end) 420ms; }
+@keyframes entre {
+  from { opacity: 0; transform: translate3d(0, 0.6rem, 0); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes saute {
+  0%   { translate: -7px 0; }
+  25%  { translate: 6px 0; }
+  50%  { translate: -3px 0; }
+  75%  { translate: 2px 0; }
+  100% { translate: none; }
+}
+/* Le formulaire arrive juste après */
+.apparait { animation: entre 340ms var(--ease-scult) 60ms both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tranche, .barre { display: none; }
+  .coup, .coup .double, .saute, .entre, .entreRose, .apparait { animation: none; }
+}
