@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { ButtonLink } from "@/components/ui/Button";
 import { imageSize, imageSrcSet, imageUrl, type ImageName } from "@/lib/content/images";
-import { HERO, HERO_TIRAGE } from "@/lib/content/site";
+import { HERO, HERO_CAFEINE, HERO_TIRAGE } from "@/lib/content/site";
 import { gymDrawEnd } from "@/lib/content/tirage";
 import { lp, t, tr } from "@/lib/i18n/server";
 import { getLaunch } from "@/lib/launch";
@@ -39,25 +39,32 @@ type Affiche = {
   secondary?: { label: string; href: string };
   /** Visuel clair (la pièce blanche) : le texte passe en noir, les voiles noirs en blanc. */
   clair?: boolean;
+  /**
+   * L'image téléphone est déjà une affiche au format d'un écran (scripts/ads/affiche-telephone.mjs : le pot au-dessus
+   * du titre, rien de coupé sur les côtés) : elle se pose telle quelle, sans le décalage vers le haut calculé pour
+   * l'ancienne affiche (`.hero-affiche.cadree`, globals.css).
+   */
+  cadree?: boolean;
   /** Un élément posé sur l'image, cliquable (les clés de l'affiche du tirage : KeysEgg). */
   extra?: ReactNode;
 };
 
 /**
- * Le hero de l'accueil : une seule affiche pour l'instant, le bouffon et le
- * pré-workout — le vrai contenu de la page (le h1, les dosages, le bouton),
- * que l'intro rose recouvre puis révèle. Les textes sont dans
- * lib/content/site.ts.
+ * Le hero de l'accueil, un slider (HeroSlider) — le vrai contenu de la page (le h1, les dosages, le bouton), que
+ * l'intro rose recouvre puis révèle. Les textes sont dans lib/content/site.ts.
  *
- * Il passe par HeroSlider, qui sait en montrer plusieurs : ajouter une slide
- * ici suffit à faire réapparaître les flèches, les traits et le défilement
- * automatique. Une deuxième slide (une offre, puis l'annonce des pochons de
- * caféine) a été essayée sous plusieurs formes le 2026-11-25 et retirée.
+ * Depuis le 2026-12-20 (« il faut rendre le site plus dynamique » ; il a retenu les propositions 2 et 3 de
+ * /apercu/hero, « en bannière donc en slider ») : « La déchirure » (le bouffon traverse d'un coup de poing le papier
+ * rose du faux site de l'intro), avec le h1, puis « La lévitation » (il fait léviter le pot), puis le tirage au sort
+ * tant que le jeu dure. Décors GPT Image 2.6, le vrai pot 3D posé par-dessus le pot dessiné par l'IA, noir et blanc +
+ * rose ; méthode dans les commentaires de scripts/bouffon-images.mjs. L'affiche d'avant (le bouffon qui tend le pot,
+ * `hero-dark-*`) sert encore ailleurs (mosaïque de la fiche produit, image de partage, e-mails).
  */
 export async function Hero() {
   // Les textes dans la langue de la page (lib/i18n) : en français, HERO tel quel.
   const hero = tr(HERO);
-  const pre: Affiche = { ...hero, images: { desktop: "hero-dark-desktop", mobile: "hero-dark-mobile" } };
+  const pre: Affiche = { ...hero, images: { desktop: "hero-dechirure-desktop", mobile: "hero-dechirure-mobile" }, cadree: true };
+  const cafeine: Affiche = { ...tr(HERO_CAFEINE), images: { desktop: "hero-levitation-desktop", mobile: "hero-levitation-mobile" }, cadree: true };
   // La deuxième affiche : le tirage au sort « 1 an de salle », tant que le jeu n'est pas fini.
   // Depuis le 2026-12-05 dans la pièce blanche, comme la section du tirage plus bas : slide claire.
   const launch = await getLaunch();
@@ -79,6 +86,7 @@ export async function Hero() {
       legal={hero.legal}
       slides={[
         { id: "pre-workout", label: t("le pré-workout"), node: <SlideAffiche first {...pre} /> },
+        { id: "cafeine", label: t("la caféine"), node: <SlideAffiche {...cafeine} /> },
         ...(tirage ? [{ id: "tirage", label: t("le tirage au sort"), clair: tirage.clair, node: <SlideAffiche {...tirage} /> }] : []),
       ]}
     />
@@ -106,7 +114,7 @@ export async function Hero() {
  * le plus grand élément de la page (LCP) — est préchargée en priorité haute.
  * Les autres slides ne sont pas visibles à l'arrivée : image en basse priorité.
  */
-function SlideAffiche({ first = false, clair = false, extra, images, alt, eyebrow, badge, title, text, cta, secondary }: Affiche & { first?: boolean }) {
+function SlideAffiche({ first = false, clair = false, cadree = false, extra, images, alt, eyebrow, badge, title, text, cta, secondary }: Affiche & { first?: boolean }) {
   const desktop = imageSize(images.desktop);
   const mobile = imageSize(images.mobile);
   const Title = first ? "h1" : "h2";
@@ -152,7 +160,7 @@ function SlideAffiche({ first = false, clair = false, extra, images, alt, eyebro
             fetchPriority={first ? "high" : "low"}
             loading={first ? "eager" : "lazy"}
             decoding={first ? undefined : "async"}
-            className="hero-affiche"
+            className={cadree ? "hero-affiche cadree" : "hero-affiche"}
           />
         </picture>
         {/* Voile de lisibilité : noir à gauche, transparent vers 62 % (ordinateur) ; blanc sur un visuel clair, et plus

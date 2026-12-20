@@ -97,6 +97,10 @@ export const HOME: Record<string, string> = {
   "Complément alimentaire · Réservé aux adultes · Contient de la caféine": "Food supplement · Adults only · Contains caffeine",
   "Un bouffon musclé au masque blanc fendu d'un sourire tend un pot FOOLS noir et rose vers l'objectif, dans une salle de sport en sous-sol": "A muscular jester in a white mask split by a grin holds a black and pink FOOLS tub out towards the camera, in a basement gym",
   "le pré-workout": "the pre-workout",
+  "la caféine": "the caffeine",
+  "de caféine.": "of caffeine.",
+  "Le bouffon au masque blanc fissuré de rose traverse d'un coup de poing un mur de papier rose ; un pot FOOLS noir et rose est posé devant lui": "The jester in a white mask cracked with pink punches through a wall of pink paper; a black and pink FOOLS tub stands in front of him",
+  "Le bouffon au masque blanc fissuré de rose lève les mains comme un sorcier et fait léviter un pot FOOLS noir et rose au-dessus du sol fendu d'une salle en sous-sol": "The jester in a white mask cracked with pink raises his hands like a sorcerer and makes a black and pink FOOLS tub levitate above the cracked floor of a basement gym",
   "FOOLS Pre-Workout, le pre workout fortement dosé. ": "FOOLS Pre-Workout, the high-dose pre-workout. ",
 
   // carrousels (hero, slider)

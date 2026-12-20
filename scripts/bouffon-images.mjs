@@ -48,6 +48,16 @@ const IMAGES = {
   // téléphone est rogné de 120 px à gauche pour que les clés restent dans l'écran. Les premières bannières (les
   // clés seules, hf_20261204_101402_479d9b2a-… et hf_20261204_101403_58a5c81a-…) sont dans l'historique.
   // La section de l'accueil garde le bouffon sur son banc, les clés à la main (GPT Image, d'après le hero).
+  // Les deux premières affiches du hero depuis le 2026-12-20 (« rendre le site plus dynamique » ; il a retenu les
+  // propositions 2 et 3 de /apercu/hero) : « La déchirure » et « La lévitation ». Décor GPT Image 2.6 (le bouffon
+  // d'après sa fiche de tête et son hero, le pot d'après ses vues), où l'IA dessine un pot provisoire ; le vrai pot 3D
+  // est rendu par-dessus (scripts/3d/pot_incruste.py, mode hauteur, ×1,07 pour couvrir le faux), posé par
+  // scripts/ads/pot-incruste.mjs --gamma 1.7, ce qui passait devant remis devant, puis scripts/ads/noir-rose.mjs.
+  // Téléphone : affiche déjà au format de l'écran (scripts/ads/affiche-telephone.mjs, 1440 × 3117).
+  "hero-dechirure-desktop": { local: "docs/refonte-bouffon/sources/hero-dechirure-desktop.jpg", widths: [960, 1440, 1920, 2688] },
+  "hero-dechirure-mobile": { local: "docs/refonte-bouffon/sources/hero-dechirure-mobile.jpg", widths: [480, 780, 1170] },
+  "hero-levitation-desktop": { local: "docs/refonte-bouffon/sources/hero-levitation-desktop.jpg", widths: [960, 1440, 1920, 2688] },
+  "hero-levitation-mobile": { local: "docs/refonte-bouffon/sources/hero-levitation-mobile.jpg", widths: [480, 780, 1170] },
   "hero-tirage-desktop": { local: "docs/refonte-bouffon/sources/hero-tirage-desktop.jpg", widths: [960, 1440, 1920, 2688] },
   "hero-tirage-mobile": { local: "docs/refonte-bouffon/sources/hero-tirage-mobile.jpg", widths: [480, 780, 1170] },
   // La même bannière dans la pièce blanche de la section du tirage (2026-12-05, « même pour la deuxième image du

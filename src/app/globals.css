@@ -143,6 +143,8 @@ body::after {
 @media (min-width: 1024px) {
   .hero-affiche { top: 0; height: 100%; object-position: 100% 50%; }
 }
+/* Une affiche déjà cadrée pour l'écran d'un téléphone (Hero.tsx, `cadree`) : pas de décalage, posée du haut. */
+.hero-affiche.cadree { --remonte: 0px; }
 
 /* Étiquettes mono : les métadonnées de l'affiche */
 .label {

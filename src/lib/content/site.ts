@@ -59,7 +59,22 @@ export const HERO = {
   cta: { label: "Prends ta dose", href: "/produits/pre-workout" },
   secondary: { label: "Voir la formule", href: "/produits/pre-workout#formule" },
   legal: "Complément alimentaire · Réservé aux adultes · Contient de la caféine",
-  alt: "Un bouffon musclé au masque blanc fendu d'un sourire tend un pot FOOLS noir et rose vers l'objectif, dans une salle de sport en sous-sol",
+  /** L'image de cette affiche depuis le 2026-12-20 : « La déchirure » (voir Hero). */
+  alt: "Le bouffon au masque blanc fissuré de rose traverse d'un coup de poing un mur de papier rose ; un pot FOOLS noir et rose est posé devant lui",
+};
+
+/**
+ * La deuxième affiche du hero, « La lévitation » (2026-12-20 : il a retenu les propositions 2 et 3 de /apercu/hero,
+ * « en bannière donc en slider »). Le titre met en avant la caféine, qu'il veut en évidence ; tous les textes sont
+ * ceux du site (le total de caféine vient de la formule).
+ */
+export const HERO_CAFEINE = {
+  eyebrow: "N°001 — PRE-WORKOUT",
+  title: { main: FORMULE.cafeineTotale, accent: "de caféine." },
+  text: HERO.text,
+  cta: HERO.cta,
+  secondary: HERO.secondary,
+  alt: "Le bouffon au masque blanc fissuré de rose lève les mains comme un sorcier et fait léviter un pot FOOLS noir et rose au-dessus du sol fendu d'une salle en sous-sol",
 };
 
 /**
