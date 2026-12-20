@@ -56,20 +56,21 @@ type Affiche = {
  * l'intro rose recouvre puis révèle. Les textes sont dans lib/content/site.ts.
  *
  * Depuis le 2026-12-20 (« il faut rendre le site plus dynamique » ; il a retenu les propositions 2 et 3 de
- * /apercu/hero, « en bannière donc en slider ») : « La déchirure » (le bouffon traverse d'un coup de poing le papier
- * rose du faux site de l'intro), avec le h1 « 520 mg de caféine par scoop » (2026-12-20), puis « La lévitation » (il fait
- * léviter le pot) avec le slogan « T'as cru quoi ? », puis le tirage au sort
- * tant que le jeu dure. Décors GPT Image 2.6, le vrai pot 3D posé par-dessus le pot dessiné par l'IA, noir et blanc +
+ * /apercu/hero, « en bannière donc en slider ») : « La lévitation » (il fait léviter le pot) avec le h1 « 520 mg de
+ * caféine par scoop », puis « La déchirure » (le bouffon traverse d'un coup de poing le papier rose du faux site de
+ * l'intro) avec le slogan « T'as cru quoi ? », puis le tirage au sort tant que le jeu dure. Les images ont échangé leur
+ * place le 2026-12-20 (« passe la deuxième image du hero slider en première image ») ; les titres, eux, gardent la leur :
+ * « 520 mg de caféine par scoop » reste la phrase mise en avant en tout premier. Décors GPT Image 2.6, le vrai pot 3D posé par-dessus le pot dessiné par l'IA, noir et blanc +
  * rose ; méthode dans les commentaires de scripts/bouffon-images.mjs. L'affiche d'avant (le bouffon qui tend le pot,
  * `hero-dark-*`) sert encore ailleurs (mosaïque de la fiche produit, image de partage, e-mails).
  */
 export async function Hero() {
   // Les textes dans la langue de la page (lib/i18n) : en français, HERO tel quel.
   const hero = tr(HERO);
-  // Première affiche : « 520 mg de caféine par scoop » en titre (h1), sans la pastille qui le répétait (2026-12-20).
-  const pre: Affiche = { ...hero, title: tr(HERO_TITRE_PREMIER), badge: undefined, images: { desktop: "hero-dechirure-desktop", mobile: "hero-dechirure-mobile" }, cadree: true, bouton: "blanc" };
-  // Deuxième affiche : le slogan « T'as cru quoi ? ».
-  const slogan: Affiche = { ...hero, badge: undefined, alt: t(HERO_LEVITATION_ALT), images: { desktop: "hero-levitation-desktop", mobile: "hero-levitation-mobile" }, cadree: true, bouton: "blanc" };
+  // Première affiche : la lévitation, avec « 520 mg de caféine par scoop » en titre (h1), sans la pastille qui le répétait.
+  const pre: Affiche = { ...hero, title: tr(HERO_TITRE_PREMIER), badge: undefined, alt: t(HERO_LEVITATION_ALT), images: { desktop: "hero-levitation-desktop", mobile: "hero-levitation-mobile" }, cadree: true, bouton: "blanc" };
+  // Deuxième affiche : la déchirure (son texte de remplacement est celui de HERO), avec le slogan « T'as cru quoi ? ».
+  const slogan: Affiche = { ...hero, badge: undefined, images: { desktop: "hero-dechirure-desktop", mobile: "hero-dechirure-mobile" }, cadree: true, bouton: "blanc" };
   // La deuxième affiche : le tirage au sort « 1 an de salle », tant que le jeu n'est pas fini.
   // Depuis le 2026-12-05 dans la pièce blanche, comme la section du tirage plus bas : slide claire.
   const launch = await getLaunch();
