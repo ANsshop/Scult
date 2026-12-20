@@ -9,7 +9,12 @@
 //    (teinte gardée) creuse ses noirs et ses gris sans toucher à ses blancs.
 // Le grain d'unification se passe ensuite sur l'image entière : node scripts/ads/noir-rose.mjs <sortie> <fini> --grain-seul
 //
-//   node scripts/ads/pot-incruste.mjs <photo> <pot.png> <sortie.png> [--flou 0.7] [--noirs auto|0-80] [--ombre 1] [--gamma 1] [--eclat 1]
+//  - conforme (2026-12-20, « la couleur du pot des hero est toujours pas conforme ») : on mesure le rose et le noir du
+//    rendu et on les ramène exactement à ceux du pot de la fiche produit (pre-workout-fools-face, rendu de la galerie
+//    passé au DENSE de bouffon-images.mjs : rose moyen 187,31,92, noir 35,35,35). Le rose garde ses reflets (sa
+//    teinte, sa saturation et sa valeur sont décalées d'un bloc), le noir passe par une courbe. Remplace --gamma/--eclat.
+//
+//   node scripts/ads/pot-incruste.mjs <photo> <pot.png> <sortie.png> [--flou 0.7] [--noirs auto|0-80] [--ombre 1] [--gamma 1] [--eclat 1] [--conforme]
 //   → <sortie.png> et <sortie>-gros-plan.jpg (×2 autour du pot, pour le contrôle)
 import { dirname, extname, join, basename } from "node:path";
 import sharp from "sharp";
@@ -27,6 +32,7 @@ const OMBRE = Number(opt("ombre", 1));
 const NOIRS = opt("noirs", "auto");
 const GAMMA = Number(opt("gamma", 1));
 const ECLAT = Number(opt("eclat", 1));
+const CONFORME = args.includes("--conforme");
 
 const photo = await sharp(photoPath).removeAlpha().toColourspace("srgb").raw().toBuffer({ resolveWithObject: true });
 const { width: W, height: H } = photo.info;
@@ -56,6 +62,37 @@ if (NOIRS === "auto") {
   noir = lum[Math.floor(lum.length * 0.01)];
 } else noir = Number(NOIRS);
 
+// Le rose et le noir de référence : ceux du pot de la fiche produit (mesurés sur public/bouffon/pre-workout-fools-face-1600.webp).
+const ROSE_REF = [187, 31, 92], NOIR_REF = 35;
+const hsv = (r, g, b) => {
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+  let h = 0;
+  if (d) { if (mx === r) h = ((g - b) / d) % 6; else if (mx === g) h = (b - r) / d + 2; else h = (r - g) / d + 4; h *= 60; if (h < 0) h += 360; }
+  return [h, mx ? d / mx : 0, mx / 255];
+};
+const rgb = (h, s, v) => {
+  const c = v * s, x = c * (1 - Math.abs(((h / 60) % 2) - 1)), m = v - c;
+  const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+  return [(r + m) * 255, (g + m) * 255, (b + m) * 255];
+};
+const estRose = ([h, s, v]) => h >= 300 && h <= 350 && s > 0.45 && v > 0.25;
+let conf = null;
+if (CONFORME) {
+  const rose = [0, 0, 0, 0], gris = [0, 0];
+  for (let i = 0; i < N; i++) {
+    if (P[i * 4 + 3] < 250) continue;
+    const r = P[i * 4], g = P[i * 4 + 1], b = P[i * 4 + 2], c = hsv(r, g, b);
+    if (estRose(c)) { rose[0] += r; rose[1] += g; rose[2] += b; rose[3]++; }
+    else if (c[1] < 0.2 && c[2] < 0.3) { gris[0] += (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255; gris[1]++; }
+  }
+  if (!rose[3] || !gris[1]) { console.error("--conforme : pas assez de rose ou de noir mesurés sur le rendu."); process.exit(1); }
+  const [hm, sm, vm] = hsv(rose[0] / rose[3], rose[1] / rose[3], rose[2] / rose[3]);
+  const [ht, st, vt] = hsv(...ROSE_REF);
+  const lm = gris[0] / gris[1], lt = NOIR_REF / 255;
+  conf = { dh: ht - hm, ks: st / sm, kv: vt / vm, gamma: Math.log(lt) / Math.log(lm) };
+  console.log(`conforme : rose mesuré ${[rose[0], rose[1], rose[2]].map((v) => Math.round(v / rose[3])).join(",")} → ${ROSE_REF.join(",")}, noir ${Math.round(lm * 255)} → ${NOIR_REF} (courbe ${conf.gamma.toFixed(2)})`);
+}
+
 // On sépare le pot (opaque) de son ombre : sur l'attrape-ombre, Cycles rend l'ombre en noir à alpha partiel. Un pixel
 // du pot garde sa couleur ; l'ombre, elle, voit son alpha multiplié par OMBRE.
 const out = Buffer.alloc(N * 4);
@@ -66,7 +103,17 @@ for (let i = 0; i < N; i++) {
   // La courbe sur la luminance seule : les trois canaux gardent leur rapport, donc le rose reste rose. Elle ne
   // s'applique qu'aux noirs et aux gris : sur le rose de l'étiquette, elle l'éteignait (2026-12-20, « le pot est trop
   // fade, il a pas de couleur »). Plus un pixel est saturé, moins il est assombri ; --eclat avive en plus le rose.
-  if ((GAMMA !== 1 || ECLAT !== 1) && !sombreEtTransparent) {
+  // Mode conforme : le rose décalé d'un bloc vers celui de la fiche produit, les gris par la courbe du noir ; entre
+  // les deux, un mélange selon la saturation du pixel.
+  if (conf && !sombreEtTransparent) {
+    const c = hsv(r, g, b);
+    const w = Math.min(1, Math.max(0, (c[1] - 0.2) / 0.3));
+    const L = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+    const f = L > 0 ? Math.pow(L, conf.gamma) / L : 1;
+    const n = [r * f, g * f, b * f];
+    const p = w > 0 ? rgb((c[0] + conf.dh + 360) % 360, Math.min(1, c[1] * conf.ks), Math.min(1, c[2] * conf.kv)) : n;
+    r = Math.min(255, n[0] * (1 - w) + p[0] * w); g = Math.min(255, n[1] * (1 - w) + p[1] * w); b = Math.min(255, n[2] * (1 - w) + p[2] * w);
+  } else if ((GAMMA !== 1 || ECLAT !== 1) && !sombreEtTransparent) {
     const L = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
     const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
     const w = Math.min(1, Math.max(0, ((mx > 0 ? (mx - mn) / mx : 0) - 0.2) / 0.3));
@@ -100,4 +147,4 @@ box.width = Math.min(W, x1 + m) - box.left;
 box.height = Math.min(H, y1 + m) - box.top;
 await sharp(outPath).extract(box).resize({ width: Math.min(1600, box.width * 2) }).jpeg({ quality: 88 })
   .toFile(join(dirname(outPath), `${basename(outPath, ext)}-gros-plan.jpg`));
-console.log(`pot posé : boîte ${x0},${y0} → ${x1},${y1}, noir relevé à ${noir.toFixed(1)}, flou ${FLOU}, ombre ${OMBRE}, gamma ${GAMMA}, éclat ${ECLAT}`);
+console.log(`pot posé : boîte ${x0},${y0} → ${x1},${y1}, noir relevé à ${noir.toFixed(1)}, flou ${FLOU}, ombre ${OMBRE}, ${conf ? "couleurs de la fiche produit" : `gamma ${GAMMA}, éclat ${ECLAT}`}`);
