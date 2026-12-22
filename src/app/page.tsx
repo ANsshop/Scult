@@ -43,8 +43,9 @@ export default async function Home() {
       <main>
         <Hero />
         {/* Section blanche, refaite de zéro le 2026-12-22 (plus d'affiche) : le pot 3D reste à l'écran pendant qu'on
-            défile et montre la dose, chiffre par chiffre. Elle remplace le slider « T'as cru quoi ? ». Boutons :
-            « Acheter » et « Ajouter au panier » quand la boutique vend, « Voir le produit » seul avant la sortie. */}
+            défile et montre la dose, chiffre par chiffre. Elle remplace le slider « T'as cru quoi ? ». Sous le chiffre :
+            « Acheter » et « Ajouter au panier » quand la boutique vend ; avant la sortie, le formulaire de la liste
+            d'attente (un e-mail, « Préviens-moi »). */}
         <DosePot doses={doseScenes()} buy={buy} />
         {/* La section « Comment ça marche. » (l'offre en trois étapes) a été retirée le 2026-12-17, à sa demande. */}
         {/* La section des vidéos UGC (« Le pot, partout. ») a été retirée le 2026-12-20 : « pour un produit comme celui-là, y en a pas besoin ». */}

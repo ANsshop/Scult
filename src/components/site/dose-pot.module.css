@@ -43,10 +43,15 @@
 
 /* Téléphone : le pot, puis le chiffre dessous. Ordinateur : le chiffre à gauche du pot, le bouffon à droite. */
 .scene {
-  /* le pot : ce qui reste une fois ôtés le chiffre, les boutons, les crans, les marges et la pastille « 360° » */
-  --pot: max(7.5rem, min(68vw, calc((100svh - var(--entete) - var(--h-texte) - 10.3rem) / 1.22)));
+  /* le pot : ce qui reste une fois ôtés le chiffre, les boutons, les crans, les marges et la pastille « 360° »
+     (`--reste` : tout sauf le chiffre) */
+  --reste: 10.3rem;
+  --pot: max(7.5rem, min(68vw, calc((100svh - var(--entete) - var(--h-texte) - var(--reste)) / 1.22)));
   flex: 1; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; align-items: center;
 }
+/* Avant la sortie, le formulaire de la liste d'attente tient la place des boutons : sa ligne de mention ajoute
+   0,8 rem, que le pot rend. */
+.scene[data-liste] { --reste: 11.1rem; }
 .plateau { position: relative; display: grid; place-items: center; min-width: 0; }
 .pot {
   position: relative;
@@ -85,8 +90,24 @@
 /* Les boutons, sous le chiffre : côte à côte, pleine largeur sur téléphone */
 .boutons { display: flex; gap: 0.5rem; width: 100%; margin-bottom: 0.5rem; }
 .boutons .bouton { flex: 1; height: 2.75rem; padding-inline: 0.6rem; font-size: 0.68rem !important; white-space: nowrap; }
+/* Avant la sortie (2026-12-22, « au lieu d'un seul bouton "Voir le produit", un formulaire d'e-mail pour avertir
+   quand le produit sera dispo ») : le champ et son bouton à la place des boutons, pleine largeur sur téléphone.
+   Le formulaire lui-même : WaitlistForm.tsx (`compact`). */
+.liste { width: 100%; margin-bottom: 0.15rem; text-align: center; }
 .sommaire { display: none; }
 .crans { display: flex; gap: 4px; }
+
+/* Clavier ouvert dans un navigateur qui rétrécit alors la page (les navigateurs intégrés d'Android : TikTok,
+   Instagram…) : le cadre épinglé garde 27 rem au moins, plus que ce qui reste de l'écran, et le champ, tout en bas,
+   passe sous le clavier (simulé le 2026-12-23, fenêtre de 360 × 400 : champ, bouton et mention visibles à 0 %).
+   Tant qu'on écrit dans une fenêtre aussi basse, le cadre tient dans la fenêtre et le pot s'efface : restent le
+   chiffre et le champ, calés en bas (si la place manque encore, c'est le haut du chiffre qui est rogné, pas le champ).
+   Sans effet là où le clavier ne rétrécit pas la page (Safari, Chrome), et sur ordinateur. */
+@media (max-width: 767px) and (max-height: 30rem) {
+  .cadre:has(.liste:focus-within) { min-height: 0; }
+  .cadre:has(.liste:focus-within) .scene { align-content: end; }
+  .cadre:has(.liste:focus-within) .plateau { visibility: hidden; }
+}
 
 @media (min-width: 768px) {
   .cadre { padding: 1.4rem 2.5rem 1.2rem; }
@@ -106,6 +127,8 @@
   .colonne { order: 1; justify-items: end; }
   .boutons { width: auto; flex-wrap: wrap; justify-content: flex-end; gap: 0.75rem; margin: 1.75rem 0 0; }
   .boutons .bouton { flex: none; height: 3rem; padding-inline: 1.35rem; font-size: 0.75rem !important; }
+  /* calé à droite, sous le chiffre ; dans une colonne étroite, le bouton passe sous le champ (WaitlistForm) */
+  .liste { width: min(100%, 24rem); margin: 1.75rem 0 0; text-align: right; }
   .texte {
     --large: calc((100vw - var(--pot) - 5rem - 2 * clamp(1.5rem, 4vw, 4.5rem)) / 2);
     --max: 13.5rem;

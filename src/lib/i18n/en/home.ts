@@ -216,6 +216,7 @@ export const HOME: Record<string, string> = {
   "toi@exemple.fr": "you@example.com",
   "Un instant…": "One sec…",
   "C'est noté. Un e-mail, le jour de la sortie.": "Got it. One email, on launch day.",
+  "Un seul e-mail, le jour de la sortie.": "One email only, on launch day.", // la mention du formulaire d'une ligne (section du pot de l'accueil)
   "Cette adresse e-mail n'est pas valide.": "That email address isn't valid.",
   "Les inscriptions ne sont pas encore ouvertes.": "Sign-ups aren't open yet.",
   "L'inscription n'a pas pu être enregistrée. Réessaie dans un instant.": "We couldn't save your sign-up. Try again in a moment.",

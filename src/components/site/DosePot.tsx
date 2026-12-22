@@ -12,6 +12,7 @@ import { useLaunch } from "./LaunchContext";
 import { Picture } from "./Picture";
 import { Pot3D } from "./Pot3D";
 import { TurnHint } from "./TurnHint";
+import { WaitlistForm } from "./WaitlistForm";
 import d from "./dose-pot.module.css";
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -49,7 +50,11 @@ type Turntable = HTMLElement & { turntableRotation: number; resetTurntableRotati
  * `doses` : les chiffres, déjà dans la langue de la page (doseScenes, KeyFacts.tsx).
  * `buy` : le pot que les boutons mettent au panier. Boutique ouverte : « Acheter » (le pot entre au panier s'il
  * n'y est pas déjà, et on va droit à la commande) et « Ajouter au panier » (le pot s'envole, le tiroir s'ouvre).
- * Avant la sortie, ou sans `buy` (catalogue injoignable) : un seul bouton, « Voir le produit ».
+ * Avant la sortie : le formulaire de la liste d'attente, en une ligne (2026-12-22 : « comme le produit n'est pas
+ * encore disponible, au lieu d'un seul bouton "Voir le produit", un formulaire d'e-mail pour avertir quand il sera
+ * dispo ») — la même liste que sur la fiche (WaitlistForm, `compact`).
+ * Sans liste d'attente (base injoignable), ou boutique ouverte sans `buy` (catalogue injoignable) : un seul bouton,
+ * « Voir le produit ».
  */
 export function DosePot({ doses, buy = null }: { doses: Dose[]; buy?: { item: CartLine; inStock: boolean; preorderEta: string | null } | null }) {
   const { t, lp, money } = useI18n();
@@ -57,6 +62,8 @@ export function DosePot({ doses, buy = null }: { doses: Dose[]; buy?: { item: Ca
   const { items, add } = useCart();
   const router = useRouter();
   const selling = launch.open && buy !== null;
+  /** Avant la sortie, quand on peut inscrire quelqu'un : le formulaire tient la place des boutons. */
+  const waiting = !launch.open && launch.waitlist;
   const buyNow = () => {
     if (!buy) return;
     if (!items.some((line) => line.sku === buy.item.sku)) add(buy.item, 1, { open: false });
@@ -134,7 +141,7 @@ export function DosePot({ doses, buy = null }: { doses: Dose[]; buy?: { item: Ca
     <section id="bouffon" aria-label={t("La formule")} className={`relative scroll-mt-(--entete) border-b bg-fond text-texte ${d.section}`}>
       <div ref={piste} className={d.piste}>
         <div ref={cadre} className={d.cadre}>
-          <div className={d.scene}>
+          <div className={d.scene} data-liste={waiting || undefined}>
             <div className={d.plateau}>
               {/* Le bouffon : il sort du bord droit de l'écran, derrière le pot, la main tendue pour le prendre.
                   Il avance d'un rien à chaque chiffre (`--pas` : de 0 au premier à 1 au dernier). Décor seulement. */}
@@ -155,17 +162,21 @@ export function DosePot({ doses, buy = null }: { doses: Dose[]; buy?: { item: Ca
                   </p>
                 ))}
               </div>
-              {/* Les boutons : l'achat quand la boutique vend, sinon la fiche */}
-              <div className={d.boutons}>
-                {selling && buy ? (
-                  <>
-                    <Button onClick={buyNow} disabled={!buy.inStock} className={d.bouton}>{t("Acheter")} · {money(buy.item.priceCents)}</Button>
-                    <AddToCart key={buy.item.sku} item={buy.item} inStock={buy.inStock} preorderEta={buy.preorderEta} text={t("Ajouter au panier")} className={`bg-texte text-fond ${d.bouton}`} />
-                  </>
-                ) : (
-                  <ButtonLink href={lp("/produits/pre-workout")} className={d.bouton}>{t("Voir le produit")}</ButtonLink>
-                )}
-              </div>
+              {/* Sous le chiffre : l'achat quand la boutique vend ; avant la sortie, l'e-mail pour être prévenu ; sinon la fiche */}
+              {waiting ? (
+                <WaitlistForm compact when={launch.when} className={d.liste} />
+              ) : (
+                <div className={d.boutons}>
+                  {selling && buy ? (
+                    <>
+                      <Button onClick={buyNow} disabled={!buy.inStock} className={d.bouton}>{t("Acheter")} · {money(buy.item.priceCents)}</Button>
+                      <AddToCart key={buy.item.sku} item={buy.item} inStock={buy.inStock} preorderEta={buy.preorderEta} text={t("Ajouter au panier")} className={`bg-texte text-fond ${d.bouton}`} />
+                    </>
+                  ) : (
+                    <ButtonLink href={lp("/produits/pre-workout")} className={d.bouton}>{t("Voir le produit")}</ButtonLink>
+                  )}
+                </div>
+              )}
             </div>
 
           </div>
