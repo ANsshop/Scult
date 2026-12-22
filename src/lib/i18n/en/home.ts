@@ -116,6 +116,8 @@ export const HOME: Record<string, string> = {
   // Le titre est peint en français dans le visuel : la légende le cite, puis le traduit.
   "« T'as cru quoi ? » peint au pinceau, en noir et rose, à côté de pots FOOLS qui volent devant des éclaboussures d'encre": "“T'as cru quoi ?” — French for “What did you expect?” — brush-painted in black and pink, next to FOOLS tubs flying in front of ink splashes",
   "Voir le produit": "See the product",
+  "Acheter": "Buy now",
+  "Ajouter au panier": "Add to cart",
   "Préviens-moi": "Notify me",
   "Faites tourner le pot": "Spin the tub",
 

@@ -20,8 +20,10 @@ const FLIGHT_MS = 700;
  *
  * `item` : l'article tel qu'il entre dans le panier (un pot d'un goût, ou un
  * pack). Le petit pot qui s'envole est celui de son premier goût.
+ * `text` : le libellé à la place de « Ajouter · prix » (déjà traduit) ; une
+ * précommande garde le sien, avec sa date.
  */
-export function AddToCart({ item, inStock = true, preorderEta = null, className }: { item: CartLine; inStock?: boolean; preorderEta?: string | null; className?: string }) {
+export function AddToCart({ item, inStock = true, preorderEta = null, className, text }: { item: CartLine; inStock?: boolean; preorderEta?: string | null; className?: string; text?: string }) {
   const { add, openCart } = useCart();
   const { t, money } = useI18n();
   const [state, setState] = useState<"idle" | "flying" | "added">("idle");
@@ -91,7 +93,7 @@ export function AddToCart({ item, inStock = true, preorderEta = null, className 
     flight.oncancel = land;
   };
 
-  const label = preorderEta ? `${t("Précommander")} · ${t(preorderEta)}` : `${t("Ajouter")} · ${money(item.priceCents)}`;
+  const label = preorderEta ? `${t("Précommander")} · ${t(preorderEta)}` : text ?? `${t("Ajouter")} · ${money(item.priceCents)}`;
   return (
     <Button className={`${className ?? ""} ${state === "idle" ? "" : "!bg-klein"}`} onClick={onClick} aria-live="polite">
       {state === "idle" ? label : t("Ajouté ✓")}

@@ -2,10 +2,10 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { IntroRose } from "@/components/site/intro/IntroRose";
 import { Hero } from "@/components/site/Hero";
-import { Slider } from "@/components/site/Slider";
+import { DosePot } from "@/components/site/DosePot";
 import { FaqPreview } from "@/components/site/FaqPreview";
 import { GymDrawSection } from "@/components/site/GymDraw";
-import { DoseSection } from "@/components/site/KeyFacts";
+import { DoseSection, doseScenes } from "@/components/site/KeyFacts";
 import { OfferRecap } from "@/components/site/Offre";
 import { getLaunch } from "@/lib/launch";
 import { JsonLd } from "@/components/site/JsonLd";
@@ -17,7 +17,7 @@ export const metadata = { alternates: { canonical: "/", languages: { fr: "/", en
 
 /**
  * Boutique mono-produit : toute la page d'accueil mène à la fiche de FOOLS
- * (le hero, puis le pot 3D du slider). Depuis le 2026-12-03, l'ordre suit celui d'une page de vente à la
+ * (le hero, puis le pot 3D qui montre la dose au défilement — DosePot, 2026-12-22). Depuis le 2026-12-03, l'ordre suit celui d'une page de vente à la
  * façon d'Arntreal : le produit, les vidéos, la dose, les questions, l'offre rappelée (l'offre en trois étapes, « Comment ça marche. », a été retirée le 2026-12-17). La section « formule », avec son pot
  * qui tournait au défilement, a été retirée le 2026-11-26 : elle doublait le
  * slider ; la formule se lit sur la fiche (`/produits/pre-workout#formule`). La bande de
@@ -26,7 +26,7 @@ export const metadata = { alternates: { canonical: "/", languages: { fr: "/", en
  * recouvre une seconde, une seule fois par visiteur, avant de glitcher.
  */
 export default async function Home() {
-  // Ce que le bouton d'ajout du slider met au panier : le pot du premier goût vendu, sinon la première variante du catalogue.
+  // Ce que les boutons d'achat du pot mettent au panier : le pot du premier goût vendu, sinon la première variante du catalogue.
   const [cri, offer, launch] = await Promise.all([getProductBySlug("cri"), getFlavourOffer("cri"), getLaunch()]);
   const single = offer ? offer.singles[offer.flavours[0]] : null;
   const buy = single
@@ -42,10 +42,14 @@ export default async function Home() {
       <Header overlay />
       <main>
         <Hero />
-        <Slider buy={buy} />
+        {/* Section blanche, refaite de zéro le 2026-12-22 (plus d'affiche) : le pot 3D reste à l'écran pendant qu'on
+            défile et montre la dose, chiffre par chiffre. Elle remplace le slider « T'as cru quoi ? ». Boutons :
+            « Acheter » et « Ajouter au panier » quand la boutique vend, « Voir le produit » seul avant la sortie. */}
+        <DosePot doses={doseScenes()} buy={buy} />
         {/* La section « Comment ça marche. » (l'offre en trois étapes) a été retirée le 2026-12-17, à sa demande. */}
         {/* La section des vidéos UGC (« Le pot, partout. ») a été retirée le 2026-12-20 : « pour un produit comme celui-là, y en a pas besoin ». */}
-        {/* Ce qu'il y a dans une dose, en liste claire, et le complexe Focus à côté (façon BioTechUSA, 2026-11-29) */}
+        {/* Le complexe Focus, en bande rose : le détail que le pot ne donne pas. Le reste de la section « Ce qu'il y a
+            dans une dose » a été retiré le 2026-12-22 — le pot au-dessus annonce déjà ces chiffres. */}
         <DoseSection />
         {/* Le tirage au sort « 1 an de salle » : la créa du bouffon aux clés et l'encart du jeu (2026-12-04) */}
         <GymDrawSection launch={launch} />

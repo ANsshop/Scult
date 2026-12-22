@@ -1,0 +1,211 @@
+/*
+ * Le pot qui montre la dose au défilement (DosePot.tsx, 2026-12-22 : « au défilement, en gardant la même taille,
+ * il faut que le pot affiche les ingrédients — 520 mg de caféine, 8 g de citrulline… que les clients découvrent
+ * en même temps que le produit » ; puis « enlève l'image de fond et les boutons, repars de zéro sur une section
+ * blanche »).
+ *
+ * La section est plus haute que l'écran (`.piste` = le cadre + `.course`) et son cadre, haut comme l'écran, reste
+ * collé sous l'en-tête : le pot ne bouge pas et ne change pas de taille, il tourne avec le défilement, et les
+ * chiffres d'une dose passent un par un. Blanc, noir, rose : le chiffre dans une couleur, son nom dans l'autre,
+ * et un chiffre sur deux inverse — comme les lignes de « Ce qu'il y a dans une dose ».
+ * L'entrée d'un chiffre est le « coup » de cette section : il glisse de la gauche derrière un masque, son double
+ * saute dans l'autre couleur. Seulement transform, opacity, clip-path.
+ * Le bouffon (2026-12-22 : « en fond de section, sur le côté, notre mascotte sans fond, qui sort à moitié de
+ * l'écran, avec une main pour prendre le pot », dessinée « un peu manga, mais réaliste quand même ») : il sort du
+ * bord droit, DERRIÈRE le pot, le bras tendu vers lui. Il est calé sur le pot (`--pot`), pas sur l'écran : la main
+ * tombe au même endroit du pot à toutes les tailles. Sur ordinateur, la main arrive au bord du pot ; sur
+ * téléphone, où il n'y a pas la place à côté, le bras passe derrière le pot et le bout des doigts ressort à gauche.
+ * Mouvement réduit : rien n'est collé, la course disparaît, le premier chiffre reste affiché.
+ */
+
+/* Téléphone : de l'air entre le hero et la section (2026-12-22, « entre la section hero et la section du pot 3D
+   il faut rajouter de la marge » : la pastille « 360° » collait au bas du hero). La marge est sur la section, hors
+   de la piste : elle ne décale pas le compte des crans. */
+.section { padding-top: 2.75rem; }
+@media (min-width: 768px) { .section { padding-top: 0; } }
+
+.piste {
+  --coup: cubic-bezier(0.12, 0.9, 0.18, 1);
+  /* Téléphone : la hauteur du chiffre et de son nom (le chiffre suit la largeur de l'écran). Le pot prend ce qui reste. */
+  --h-texte: calc(min(21.6vw, 6.8rem) + 3rem);
+}
+
+.cadre {
+  position: sticky; top: var(--entete);
+  height: calc(100svh - var(--entete));
+  min-height: 27rem;
+  overflow: hidden;
+  display: flex; flex-direction: column;
+  padding: 1.5rem 1.25rem 0.8rem; /* en haut : la pastille « 360° » ne colle pas à l'en-tête une fois le cadre épinglé */
+}
+/* Ce qu'on défile pendant que le cadre reste collé (sa hauteur est posée par le composant) */
+.course { pointer-events: none; }
+
+/* Téléphone : le pot, puis le chiffre dessous. Ordinateur : le chiffre à gauche du pot, le bouffon à droite. */
+.scene {
+  /* le pot : ce qui reste une fois ôtés le chiffre, les boutons, les crans, les marges et la pastille « 360° » */
+  --pot: max(7.5rem, min(68vw, calc((100svh - var(--entete) - var(--h-texte) - 10.3rem) / 1.22)));
+  flex: 1; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; align-items: center;
+}
+.plateau { position: relative; display: grid; place-items: center; min-width: 0; }
+.pot {
+  position: relative;
+  width: var(--pot);
+  rotate: -6deg;
+  /* téléphone : le pot se pousse un peu à gauche, la tête du bouffon prend la droite */
+  translate: -9vw 0;
+}
+/* Le bouffon, derrière le pot (il précède le pot dans la page : le pot passe devant) */
+.bouffon {
+  position: absolute; z-index: 0; pointer-events: none;
+  /* téléphone : aussi large que l'écran, calé sur son bord droit (le buste est coupé par le bord) */
+  --bl: 100vw; --bh: calc(var(--bl) * 1804 / 2047);
+  width: var(--bl); right: calc(-1.25rem - 5vw);
+  /* la main à mi-hauteur du pot ; sur un écran bas, il ne remonte pas au point de perdre son visage sous l'en-tête,
+     et sa main ne descend pas sur le chiffre (cette limite-là l'emporte) */
+  top: min(max(calc(var(--bh) * -0.13), calc(50% - var(--bh) * 0.64)), calc(100% - var(--bh) * 0.9));
+  /* il avance vers le pot à chaque chiffre */
+  translate: calc((1 - var(--pas, 1)) * 7%) 0;
+  transition: translate 0.7s var(--coup);
+}
+.bouffon img { display: block; width: 100%; height: auto; }
+/* L'invitation : au-dessus du couvercle, à l'horizontale */
+.invite { position: absolute; left: 50%; bottom: 100%; margin-bottom: 0.1rem; translate: -50% 0; rotate: 6deg; z-index: 1; }
+
+.colonne { display: grid; justify-items: center; min-width: 0; }
+.texte {
+  --large: calc(100vw - 2.5rem);
+  --max: min(27vw, 8.5rem);
+  display: grid; justify-items: center; text-align: center;
+  /* pas de hauteur fixe : les chiffres sont empilés dans la même case, le bloc prend la hauteur du plus haut
+     et les boutons passent toujours dessous */
+  min-height: var(--h-texte); align-content: start;
+  padding: 0.35rem 0 0.7rem;
+}
+/* Les boutons, sous le chiffre : côte à côte, pleine largeur sur téléphone */
+.boutons { display: flex; gap: 0.5rem; width: 100%; margin-bottom: 0.5rem; }
+.boutons .bouton { flex: 1; height: 2.75rem; padding-inline: 0.6rem; font-size: 0.68rem !important; white-space: nowrap; }
+.sommaire { display: none; }
+.crans { display: flex; gap: 4px; }
+
+@media (min-width: 768px) {
+  .cadre { padding: 1.4rem 2.5rem 1.2rem; }
+  .scene {
+    /* le pot : aussi grand que la hauteur de l'écran le permet. Penché, il occupe 1,37 fois sa largeur en hauteur ;
+       le reste (marges, pastille « 360° », bande du sommaire) fait 9,5 rem à toutes les tailles d'écran. */
+    --pot: min(36vw, calc((100svh - var(--entete) - 9.5rem) / 1.37));
+    /* où le bout des doigts arrive, depuis le milieu du pot, en largeurs de pot (le pot visible s'arrête vers 0,43) */
+    --prise: 0.32;
+    grid-template-rows: none; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); column-gap: clamp(1.5rem, 4vw, 4.5rem);
+  }
+  .plateau { order: 2; }
+  .pot { translate: none; }
+  /* du bout des doigts au bord droit de l'écran, et un rien au-delà : le buste est coupé par le bord */
+  .bouffon { --bl: calc((50vw - var(--pot) * var(--prise)) / 0.96); right: auto; left: calc(50% + var(--pot) * var(--prise)); top: max(calc(var(--bh) * -0.13), calc(50% - var(--bh) * 0.66)); }
+  .invite { margin-bottom: 0; }
+  .colonne { order: 1; justify-items: end; }
+  .boutons { width: auto; flex-wrap: wrap; justify-content: flex-end; gap: 0.75rem; margin: 1.75rem 0 0; }
+  .boutons .bouton { flex: none; height: 3rem; padding-inline: 1.35rem; font-size: 0.75rem !important; }
+  .texte {
+    --large: calc((100vw - var(--pot) - 5rem - 2 * clamp(1.5rem, 4vw, 4.5rem)) / 2);
+    --max: 13.5rem;
+    justify-items: end; text-align: right;
+    min-height: 0; padding: 0;
+  }
+  .sommaire { display: block; position: relative; z-index: 1; margin-top: 0.6rem; }
+  .crans { display: none; }
+}
+
+/* — Les chiffres, empilés au même endroit — */
+.chiffre {
+  grid-area: 1 / 1;
+  --c-nombre: var(--color-rose); --c-nom: var(--texte);
+  display: grid; justify-items: inherit;
+  visibility: hidden; opacity: 0;
+  transition: opacity 0.12s linear, visibility 0s 0.12s;
+}
+.chiffre[data-actif] { visibility: visible; opacity: 1; transition: none; }
+.chiffre:nth-child(even) { --c-nombre: var(--texte); --c-nom: var(--color-rose); }
+
+.nombre {
+  display: block; position: relative; isolation: isolate;
+  width: max-content;
+  /* le chiffre le plus long tient dans la largeur : 0,46 em par caractère en Barlow Condensed */
+  font-size: min(var(--max), calc(var(--large) / var(--car) / 0.46));
+  line-height: 0.8;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  padding-inline: 0.04em 0.08em; /* l'italique déborde */
+  color: var(--c-nombre);
+  font-variant-numeric: tabular-nums;
+}
+/* Le double, pour le saut de couleur à l'impact */
+.nombre::after {
+  content: attr(data-texte);
+  content: attr(data-texte) / "";
+  position: absolute; left: 0.04em; top: 0; z-index: -1;
+  color: var(--c-nom);
+  opacity: 0;
+  pointer-events: none;
+}
+.nom {
+  display: block;
+  margin-top: 0.42em; /* la virgule de « 3,2 G » descend sous la ligne */
+  font-size: clamp(1.4rem, 6.8vw, 1.9rem);
+  line-height: 0.9;
+  color: var(--c-nom);
+  white-space: nowrap;
+}
+@media (min-width: 768px) {
+  .nom { font-size: clamp(1.5rem, 3vw, 3rem); margin-top: 0.22em; }
+}
+
+.chiffre[data-actif] .nombre { animation: dose-coup 0.5s var(--coup) both; }
+.chiffre[data-actif] .nombre::after { animation: dose-saut 0.5s steps(1, end) both; }
+.chiffre[data-actif] .nom { animation: dose-nom 0.45s var(--coup) 0.1s both; }
+@keyframes dose-coup {
+  from { clip-path: inset(-25% 100% -35% 0); transform: translate3d(-0.22em, 0, 0) skewX(-9deg); }
+  to { clip-path: inset(-25% -10% -35% 0); transform: none; }
+}
+@keyframes dose-saut {
+  0%, 62% { opacity: 0; transform: none; }
+  63% { opacity: 1; transform: translate3d(0.05em, -0.035em, 0); }
+  78% { opacity: 1; transform: translate3d(-0.035em, 0.03em, 0); }
+  90%, 100% { opacity: 0; transform: none; }
+}
+@keyframes dose-nom {
+  from { opacity: 0; transform: translate3d(0, 0.45em, 0); }
+  to { opacity: 1; transform: none; }
+}
+
+/* — Téléphone : les crans, un par chiffre (cachés sur ordinateur, plus bas) — */
+.cran { flex: 1; display: flex; align-items: center; height: 1.5rem; cursor: pointer; }
+.cran span { display: block; width: 100%; height: 3px; border-radius: 3px; background: var(--texte); opacity: 0.16; transition: opacity 0.3s, background-color 0.3s; }
+.cran[data-fait] span { opacity: 1; }
+.cran[aria-current] span { opacity: 1; background: var(--color-rose); }
+
+/* — Ordinateur : le sommaire de la dose, en bande sous la scène. Un trait par chiffre (le même que les crans du
+     téléphone), son rang et sa valeur dessous, son nom en dessous. — */
+.sommaire ol { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); column-gap: clamp(0.6rem, 1.4vw, 1.5rem); }
+.rang {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; column-gap: 0.55em; row-gap: 0.3rem;
+  width: 100%; min-height: 3.5rem;
+  text-align: left; cursor: pointer;
+  font-size: clamp(0.56rem, 0.8vw, 0.68rem) !important;
+  color: var(--texte); opacity: 0.4;
+  transition: opacity 0.3s;
+}
+.rang[data-fait] { opacity: 0.75; }
+.rang:hover, .rang[aria-current] { opacity: 1; }
+.rang i { grid-column: 1 / -1; height: 3px; border-radius: 3px; margin-bottom: 0.35rem; background: var(--texte); opacity: 0.4; transition: opacity 0.3s, background-color 0.3s; }
+.rang[data-fait] i { opacity: 1; }
+.rang[aria-current] i { opacity: 1; background: var(--color-rose); }
+.rang b { font-weight: 700; white-space: nowrap; }
+.rang span:last-child { grid-column: 1 / -1; line-height: 1.35; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cadre { position: static; height: auto; min-height: 0; }
+  .course { display: none; }
+  .chiffre[data-actif] .nombre, .chiffre[data-actif] .nombre::after, .chiffre[data-actif] .nom { animation: none; }
+  .bouffon { transition: none; }
+}

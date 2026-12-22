@@ -280,8 +280,10 @@ export function ScratchTicket() {
         // L'onglet est tenu au bord de l'écran par cette enveloppe, pas par le bouton : `.btn-shine` (le reflet) met le
         // bouton en `position: relative`, ce qui l'emportait sur `fixed` — l'onglet tombait alors sous le pied de page,
         // étiré sur toute la largeur (« le ticket en bas du footer, c'est pas du tout esthétique », 2026-12-16).
-        <div className="ticket-onglet fixed right-0 top-1/2 z-40">
-          <button type="button" onClick={show} className="ticket-onglet-bouton btn-shine label block rounded-l-xl px-2.5 py-4 !text-[0.72rem] font-bold">
+        // Au bord GAUCHE depuis le 2026-12-22 (« mets-le à gauche de l'écran, pas à droite, ça cache un peu le
+        // bouffon ») : la droite est à la mascotte qui tend la main vers le pot, sur l'accueil.
+        <div className="ticket-onglet fixed left-0 top-1/2 z-40">
+          <button type="button" onClick={show} className="ticket-onglet-bouton btn-shine label block rounded-r-xl px-2.5 py-4 !text-[0.72rem] font-bold">
             <span className="[writing-mode:vertical-rl] rotate-180">{ticket.tab}</span>
           </button>
         </div>

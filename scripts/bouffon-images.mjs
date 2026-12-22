@@ -87,6 +87,13 @@ const IMAGES = {
   "bouffon-cles": { file: "hf_20261204_101403_9bb7c593-e5f7-40f4-9d15-063cf1258228.png", widths: [480, 800, 1200, 1792] },
   "bouffon-face": { file: "hf_20261124_211831_7a9d9a94-9fbc-4c83-877d-2edd84efc413.png", widths: [480, 800, 1200, 1792] },
   "bouffon-applaudit": { file: "hf_20261124_211828_c2cae7e6-464b-4dbd-ad49-57ebb026a115.png", widths: [480, 800, 1200, 1792] },
+  // Le bouffon qui tend la main vers le pot, détouré (2026-12-22, section du pot qui montre la dose : « notre mascotte
+  // sans fond, qui sort à moitié de l'écran, avec une main pour prendre le pot », « un peu manga, style dessin animé
+  // mais réaliste quand même », « utilise Muse »). Dessin Muse Image 2.0 sur fond vert, la photo du hero en référence
+  // du personnage : il a choisi la version au liseré rose (hf_20261222_165343_e3e280ae-…), reprise une fois pour que
+  // le bonnet soit entier (hf_20261222_165946_519f0967-…), puis détourée par nos soins — la source versionnée est le
+  // PNG sans fond. Une version noir et blanc existe (hf_20261222_165342_fd7b3b8e-…), non retenue.
+  "bouffon-main": { local: "docs/refonte-bouffon/sources/bouffon-main.png", widths: [480, 800, 1200, 1792] },
   // Fournie en fichier le 2026-11-25 (pas de lien) : la source est versionnée.
   "slide-pots": { local: "docs/refonte-bouffon/sources/slide-pots.jpg", widths: [960, 1440, 1920] },
 };
