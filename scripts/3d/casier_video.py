@@ -27,7 +27,8 @@ import mathutils
 
 argv = sys.argv[sys.argv.index("--") + 1:]
 SCENE, POT_HD, OUT = (os.path.abspath(a) for a in argv[:3])
-LOGO = os.path.join(os.path.dirname(os.path.dirname(SCENE)), "brand", "logo.svg")   # public/brand/logo.svg : le vrai logo, en rectangles
+# L'ancien logo en rectangles, gardé pour ce néon (le logo du site est le mot du pot depuis le 2026-12-22)
+LOGO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "docs", "3d", "casier", "elements", "logo-rectangles.svg")
 ONLY = [int(x) for x in argv[3].split(",")] if len(argv) > 3 else None
 os.makedirs(OUT, exist_ok=True)
 PREVIEW = os.environ.get("PREVIEW") == "1"

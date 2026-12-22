@@ -71,7 +71,7 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
         </span>
       </Link>
       <div className="mx-auto flex h-14 max-w-[1360px] items-center justify-between gap-4 px-5 md:px-10">
-        <Link href={lp("/")} aria-label={t("FOOLS — accueil")} className="flex items-center" onClick={() => setOpen(false)}><Wordmark className="h-[1.15rem] w-auto" /></Link>
+        <Link href={lp("/")} aria-label={t("FOOLS — accueil")} className="flex items-center" onClick={() => setOpen(false)}><Wordmark className="h-[1.5rem] w-auto md:h-[1.65rem]" /></Link>
         <nav aria-label={t("Navigation principale")} className="hidden items-center gap-8 md:flex">
           {nav.map((n) => <Link key={n.href} href={n.href} className="label hover:text-rose">{n.label}</Link>)}
         </nav>

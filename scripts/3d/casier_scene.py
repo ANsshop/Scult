@@ -11,7 +11,8 @@ rigide et sans vie, le pot est trop clair ». Ici tout est de la vraie 3D, mais 
   - le pot : le modèle de la fiche produit (docs/3d/bouffon/pot-scult.blend), sous sa propre lumière ;
   - la salle blanche, les casiers, le carrelage : modelés ici, avec des textures photo (elements/textures/) en
     couleur et en relief, un sol brillant, des fentes d'aération en vraies lames ;
-  - le néon FOOLS : des tubes qui suivent le contour exact des lettres du logo (public/brand/logo.svg) ;
+  - le néon FOOLS : des tubes qui suivent le contour exact des lettres de l'ancien logo en rectangles
+    (elements/logo-rectangles.svg ; depuis le 2026-12-22 le logo du site est le mot du pot, public/brand/logo.svg) ;
   - la lumière : les tubes éclairent vraiment, une brume légère fait le halo, la lampe dure fait les ombres.
 
 Le film : devant les casiers, la clé du 001 tourne, la porte s'ouvre, l'appareil entre par le casier dans la salle et
@@ -37,7 +38,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 EL = os.path.join(ROOT, "docs/3d/casier/elements")
 TEX = os.path.join(EL, "textures")
 POT_HD = os.path.join(ROOT, "docs/3d/bouffon/pot-scult.blend")
-LOGO = os.path.join(ROOT, "public/brand/logo.svg")
+LOGO = os.path.join(EL, "logo-rectangles.svg")
 os.makedirs(OUT, exist_ok=True)
 PREVIEW = os.environ.get("PREVIEW") == "1"
 FORMAT = os.environ.get("FORMAT", "paysage")

@@ -54,7 +54,7 @@ FOOLS · <a href="${site}" style="color:${NOIR};">${host}</a>`).replaceAll(`colo
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${NOIR}" style="background:${NOIR};"><tr><td align="center" style="padding:20px 10px 28px;">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" bgcolor="${NOIR}" style="width:100%;max-width:600px;background:${NOIR};border:1px solid ${LIGNE};border-radius:20px;overflow:hidden;">
 <tr><td bgcolor="${ROSE}" align="center" style="background:${ROSE};padding:9px 12px;font-family:${MONO};font-size:11px;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:${NOIR};">${esc(slogan)} &nbsp;●&nbsp; ${esc(slogan)}</td></tr>
-<tr><td bgcolor="${NOIR}" align="center" style="padding:26px 28px 22px;"><a href="${site}" style="text-decoration:none;"><img src="${site}/emails/fools-logo.png" width="168" height="36" alt="FOOLS" style="display:block;margin:0 auto;border:0;color:${CLAIR};font-size:26px;font-weight:900;letter-spacing:0.14em;"></a></td></tr>
+<tr><td bgcolor="${NOIR}" align="center" style="padding:26px 28px 22px;"><a href="${site}" style="text-decoration:none;"><img src="${site}/emails/fools-logo.png" width="126" height="45" alt="FOOLS" style="display:block;margin:0 auto;border:0;color:${CLAIR};font-size:26px;font-weight:900;letter-spacing:0.14em;"></a></td></tr>
 ${opts.banner ? image(`titre-${opts.banner}.jpg`, esc(title.replace(/<[^>]+>/g, ""))) : `${opts.hero ? image("hero-bouffon.jpg", "Le bouffon au masque blanc tend le pot FOOLS Pre-Workout vers l'objectif") : ""}${h1}`}
 <tr><td bgcolor="${NOIR}" style="background:${NOIR};padding:30px 28px 12px;color:${CLAIR};">
 ${body}

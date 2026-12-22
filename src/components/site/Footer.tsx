@@ -35,7 +35,7 @@ export async function Footer() {
                 {/* eslint-disable-next-line @next/next/no-img-element -- deux fichiers fixes, rien à optimiser */}
                 <img src="/brand/sourire-chrome.webp" srcSet="/brand/sourire-chrome-480.webp 480w, /brand/sourire-chrome.webp 921w" sizes="(min-width: 768px) 15rem, 9rem" alt="" width={921} height={370} loading="lazy" className="block h-auto w-full" />
               </span>
-              <Wordmark className="h-[clamp(2rem,4.8vw,4.25rem)] w-auto" />
+              <Wordmark className="h-[clamp(2.75rem,6.4vw,5.75rem)] w-auto" />
             </Link>
             <p className="display mt-6 text-[clamp(1.5rem,2.6vw,2.4rem)] md:mt-8">{t(FOOTER.signature)}</p>
             {launch.open

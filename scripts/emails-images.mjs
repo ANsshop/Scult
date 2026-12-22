@@ -26,9 +26,9 @@ const url = (p) => pathToFileURL(resolve(ROOT, p)).href;
 const SRC = (f) => resolve(ROOT, "docs/refonte-bouffon/sources", f);
 
 // ---------------------------------------------------------------- les images simples
-// Le logo : le tracé du site, en blanc cassé, sans fond. Affiché en 168 × 36.
+// Le logo : le tracé du site (le mot du pot, scripts/logo-pot.mjs), en blanc cassé, sans fond. Affiché en 126 × 45.
 const svg = readFileSync(resolve(ROOT, "public/brand/logo.svg"), "utf8").replace(/currentColor/g, "#f2f0ea");
-await sharp(Buffer.from(svg), { density: 300 }).resize({ width: 504 }).png().toFile(resolve(OUT, "fools-logo.png"));
+await sharp(Buffer.from(svg), { density: 600 }).resize({ width: 378, height: 135, fit: "fill" }).png().toFile(resolve(OUT, "fools-logo.png"));
 // La bouche chromée du logo, pour le pied de page. Affichée en 132 px de large.
 await sharp(resolve(ROOT, "public/brand/bouche/fools-bouche-chrome.png")).resize({ width: 264 }).png({ compressionLevel: 9 }).toFile(resolve(OUT, "fools-bouche.png"));
 // Le pot détouré (celui du site), sur le gris sombre du bloc produit. Affiché en 150 px de large.
