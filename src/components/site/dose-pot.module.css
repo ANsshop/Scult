@@ -13,8 +13,9 @@
  * Le bouffon (2026-12-22 : « en fond de section, sur le côté, notre mascotte sans fond, qui sort à moitié de
  * l'écran, avec une main pour prendre le pot », dessinée « un peu manga, mais réaliste quand même ») : il sort du
  * bord droit, DERRIÈRE le pot, le bras tendu vers lui. Il est calé sur le pot (`--pot`), pas sur l'écran : la main
- * tombe au même endroit du pot à toutes les tailles. Sur ordinateur, la main arrive au bord du pot ; sur
- * téléphone, où il n'y a pas la place à côté, le bras passe derrière le pot et le bout des doigts ressort à gauche.
+ * tombe au même endroit du pot à toutes les tailles, et arrive à son bord droit — sur ordinateur comme sur téléphone
+ * (2026-12-23 : « le pot doit être centré, donc rapetisse le bouffon, centre le pot et augmente sa taille » ; avant,
+ * sur téléphone, le bouffon faisait la largeur de l'écran, le bras derrière le pot, et poussait le pot à gauche).
  * Mouvement réduit : rien n'est collé, la course disparaît, le premier chiffre reste affiché.
  */
 
@@ -26,8 +27,11 @@
 
 .piste {
   --coup: cubic-bezier(0.12, 0.9, 0.18, 1);
-  /* Téléphone : la hauteur du chiffre et de son nom (le chiffre suit la largeur de l'écran). Le pot prend ce qui reste. */
-  --h-texte: calc(min(21.6vw, 6.8rem) + 3rem);
+  /* Téléphone : la hauteur exacte du chiffre et de son nom — le chiffre (22 vw de corps, 0,8 de haut), ses marges
+     (1,05 rem) et le nom (son corps, fois 0,9 de haut et 0,42 d'écart). Le pot prend tout ce qui reste : un écart
+     ici le ferait passer sur le chiffre ou remonter la pastille « 360° » contre l'en-tête. */
+  --h-nom: calc(clamp(1.4rem, 6.8vw, 1.9rem) * 1.32);
+  --h-texte: calc(min(17.6vw, 6.8rem) + 1.05rem + var(--h-nom));
 }
 
 .cadre {
@@ -43,44 +47,69 @@
 
 /* Téléphone : le pot, puis le chiffre dessous. Ordinateur : le chiffre à gauche du pot, le bouffon à droite. */
 .scene {
-  /* le pot : ce qui reste une fois ôtés le chiffre, les boutons, les crans, les marges et la pastille « 360° »
-     (`--reste` : tout sauf le chiffre) */
-  --reste: 10.3rem;
-  --pot: max(7.5rem, min(68vw, calc((100svh - var(--entete) - var(--h-texte) - var(--reste)) / 1.22)));
+  /* Le pot prend TOUTE la hauteur qui reste (2026-12-23, « augmente sa taille » : sur téléphone c'est la hauteur de
+     l'écran qui le limite, pas sa largeur). Penché, il déborde de sa boîte de 0,049 fois sa largeur en haut et en
+     bas : la boîte fait 1,22 fois sa largeur, le pot qu'on voit 1,318.
+     `--reste` : tout ce qui n'est ni le pot ni le chiffre — les marges du cadre (2,3 rem), les boutons (3,25 rem),
+     les crans (1,5 rem), l'écart entre le pot et le chiffre (0,5 rem), moins ce que le pot prend sur la marge du
+     haut (0,875 rem : il s'arrête à 0,625 rem de l'en-tête). La pastille « 360° » ne prend pas de hauteur : elle
+     est posée sur le couvercle (`.invite`). */
+  --reste: 6.675rem;
+  --pot-min: 7.5rem;
+  --pot: max(var(--pot-min), min(68vw, calc((100svh - var(--entete) - var(--h-texte) - var(--reste)) / 1.318)));
+  /* où le bout des doigts du bouffon arrive, depuis le milieu du pot, en largeurs de pot (le pot visible s'arrête
+     vers 0,43) */
+  --prise: 0.32;
   flex: 1; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; align-items: center;
 }
-/* Avant la sortie, le formulaire de la liste d'attente tient la place des boutons : sa ligne de mention ajoute
-   0,8 rem, que le pot rend. */
-.scene[data-liste] { --reste: 11.1rem; }
-.plateau { position: relative; display: grid; place-items: center; min-width: 0; }
+/* Avant la sortie, le formulaire de la liste d'attente passe au-dessus du bouton « Voir le produit » (2026-12-23 :
+   « mais t'as enlevé le bouton Voir le produit » ; choisi par lui : pleine largeur sous le formulaire) : le champ,
+   sa mention et l'écart font 4,325 rem de plus, que le pot rend. Sur un écran bas, le pot descend sous sa taille
+   minimale habituelle plutôt que de passer sur le chiffre. */
+.scene[data-liste] { --reste: 11rem; --pot-min: 5rem; }
+/* La boîte du pot, avec le débord du pot penché : en haut il monte dans la marge du cadre, en bas il garde son écart
+   avec le chiffre. Quand l'écran est plus haut qu'il ne faut, le tout reste au milieu de la place libre. */
+.plateau { position: relative; display: grid; place-items: center; min-width: 0; margin: calc(var(--pot) * 0.049 - 0.875rem) 0 calc(var(--pot) * 0.049 + 0.5rem); }
+/* Écran bas avec le formulaire et le bouton (iPhone SE : 553 px de haut visibles) : le chiffre se fait un peu moins
+   grand (20 vw au lieu de 22) pour le pot (135 px), et la pastille « 360° », plus haute que son couvercle,
+   s'efface : il tourne toujours avec la page et sous le doigt. */
+@media (max-width: 767px) and (max-height: 37.5rem) {
+  .scene[data-liste] { --h-texte: calc(min(16vw, 6.8rem) + 1.05rem + var(--h-nom)); }
+  .scene[data-liste] .texte { --max: min(20vw, 8.5rem); }
+  .scene[data-liste] .invite { display: none; }
+}
 .pot {
   position: relative;
   width: var(--pot);
-  rotate: -6deg;
-  /* téléphone : le pot se pousse un peu à gauche, la tête du bouffon prend la droite */
-  translate: -9vw 0;
+  rotate: -6deg; /* au milieu de l'écran, à toutes les tailles */
 }
 /* Le bouffon, derrière le pot (il précède le pot dans la page : le pot passe devant) */
 .bouffon {
   position: absolute; z-index: 0; pointer-events: none;
-  /* téléphone : aussi large que l'écran, calé sur son bord droit (le buste est coupé par le bord) */
-  --bl: 100vw; --bh: calc(var(--bl) * 1804 / 2047);
-  width: var(--bl); right: calc(-1.25rem - 5vw);
-  /* la main à mi-hauteur du pot ; sur un écran bas, il ne remonte pas au point de perdre son visage sous l'en-tête,
-     et sa main ne descend pas sur le chiffre (cette limite-là l'emporte) */
-  top: min(max(calc(var(--bh) * -0.13), calc(50% - var(--bh) * 0.64)), calc(100% - var(--bh) * 0.9));
+  /* Téléphone : du bout des doigts (au bord droit du pot) au bord droit de l'écran, et un rien au-delà : le buste
+     est coupé par le bord. Plus le pot est grand, plus le bouffon est petit ; et il n'est jamais plus large que le
+     pot : là où le pot est petit (écran très bas, téléphone couché), il reste calé sur le bord droit, la main
+     tendue vers le pot, plutôt que de grandir jusqu'à passer derrière le chiffre. */
+  --bl: min(calc((50vw - var(--pot) * var(--prise)) / 0.96), var(--pot)); --bh: calc(var(--bl) * 1804 / 2047);
+  width: var(--bl); left: max(calc(50% + var(--pot) * var(--prise)), calc(100% + 1.25rem - var(--bl) * 0.96));
+  /* la main à mi-hauteur du pot, sans que le visage remonte sous l'en-tête */
+  top: max(calc(var(--bh) * -0.13), calc(50% - var(--bh) * 0.66));
   /* il avance vers le pot à chaque chiffre */
   translate: calc((1 - var(--pas, 1)) * 7%) 0;
   transition: translate 0.7s var(--coup);
 }
 .bouffon img { display: block; width: 100%; height: auto; }
-/* L'invitation : au-dessus du couvercle, à l'horizontale */
-.invite { position: absolute; left: 50%; bottom: 100%; margin-bottom: 0.1rem; translate: -50% 0; rotate: 6deg; z-index: 1; }
+/* L'invitation, à l'horizontale. Ordinateur : entière, au-dessus du couvercle. Téléphone : au-dessus du pot elle lui
+   prenait 2,4 rem de hauteur, soit 12 % de sa taille ; elle est posée au milieu du couvercle (elle est noire cernée
+   de blanc pour être lue sur le noir du pot), réduite à « 360° » et au geste — entière, elle serait plus large que
+   le pot. Le couvercle fait 0,24 fois la largeur du pot de haut, son milieu est à 0,078 du haut de la boîte. */
+.invite { position: absolute; left: 50%; top: calc(var(--pot) * 0.078 - 1.15rem); translate: -50% 0; rotate: 6deg; z-index: 1; }
+@media (max-width: 767px) { .invite > span:last-child { display: none; } }
 
 .colonne { display: grid; justify-items: center; min-width: 0; }
 .texte {
   --large: calc(100vw - 2.5rem);
-  --max: min(27vw, 8.5rem);
+  --max: min(22vw, 8.5rem);
   display: grid; justify-items: center; text-align: center;
   /* pas de hauteur fixe : les chiffres sont empilés dans la même case, le bloc prend la hauteur du plus haut
      et les boutons passent toujours dessous */
@@ -91,22 +120,25 @@
 .boutons { display: flex; gap: 0.5rem; width: 100%; margin-bottom: 0.5rem; }
 .boutons .bouton { flex: 1; height: 2.75rem; padding-inline: 0.6rem; font-size: 0.68rem !important; white-space: nowrap; }
 /* Avant la sortie (2026-12-22, « au lieu d'un seul bouton "Voir le produit", un formulaire d'e-mail pour avertir
-   quand le produit sera dispo ») : le champ et son bouton à la place des boutons, pleine largeur sur téléphone.
-   Le formulaire lui-même : WaitlistForm.tsx (`compact`). */
-.liste { width: 100%; margin-bottom: 0.15rem; text-align: center; }
+   quand le produit sera dispo ») : le champ et son bouton au-dessus du bouton « Voir le produit », pleine largeur
+   sur téléphone. Le formulaire lui-même : WaitlistForm.tsx (`compact`). */
+.liste { width: 100%; margin-bottom: 0.45rem; text-align: center; }
 .sommaire { display: none; }
 .crans { display: flex; gap: 4px; }
 
 /* Clavier ouvert dans un navigateur qui rétrécit alors la page (les navigateurs intégrés d'Android : TikTok,
    Instagram…) : le cadre épinglé garde 27 rem au moins, plus que ce qui reste de l'écran, et le champ, tout en bas,
    passe sous le clavier (simulé le 2026-12-23, fenêtre de 360 × 400 : champ, bouton et mention visibles à 0 %).
-   Tant qu'on écrit dans une fenêtre aussi basse, le cadre tient dans la fenêtre et le pot s'efface : restent le
-   chiffre et le champ, calés en bas (si la place manque encore, c'est le haut du chiffre qui est rogné, pas le champ).
+   Tant qu'on écrit dans une fenêtre aussi basse, le cadre tient dans la fenêtre, le pot et le bouton « Voir le
+   produit » s'effacent : restent le chiffre et le champ, calés en bas (si la place manque encore, c'est le haut du
+   chiffre qui est rogné, pas le champ).
    Sans effet là où le clavier ne rétrécit pas la page (Safari, Chrome), et sur ordinateur. */
 @media (max-width: 767px) and (max-height: 30rem) {
   .cadre:has(.liste:focus-within) { min-height: 0; }
   .cadre:has(.liste:focus-within) .scene { align-content: end; }
   .cadre:has(.liste:focus-within) .plateau { visibility: hidden; }
+  /* le bouton « Voir le produit » aussi : toute la place est au chiffre et au champ */
+  .cadre:has(.liste:focus-within) .liste + .boutons { display: none; }
 }
 
 @media (min-width: 768px) {
@@ -115,20 +147,19 @@
     /* le pot : aussi grand que la hauteur de l'écran le permet. Penché, il occupe 1,37 fois sa largeur en hauteur ;
        le reste (marges, pastille « 360° », bande du sommaire) fait 9,5 rem à toutes les tailles d'écran. */
     --pot: min(36vw, calc((100svh - var(--entete) - 9.5rem) / 1.37));
-    /* où le bout des doigts arrive, depuis le milieu du pot, en largeurs de pot (le pot visible s'arrête vers 0,43) */
-    --prise: 0.32;
     grid-template-rows: none; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); column-gap: clamp(1.5rem, 4vw, 4.5rem);
   }
-  .plateau { order: 2; }
-  .pot { translate: none; }
+  .plateau { order: 2; margin: 0; }
   /* du bout des doigts au bord droit de l'écran, et un rien au-delà : le buste est coupé par le bord */
-  .bouffon { --bl: calc((50vw - var(--pot) * var(--prise)) / 0.96); right: auto; left: calc(50% + var(--pot) * var(--prise)); top: max(calc(var(--bh) * -0.13), calc(50% - var(--bh) * 0.66)); }
-  .invite { margin-bottom: 0; }
+  .bouffon { --bl: calc((50vw - var(--pot) * var(--prise)) / 0.96); left: calc(50% + var(--pot) * var(--prise)); }
+  .invite { top: auto; bottom: 100%; }
   .colonne { order: 1; justify-items: end; }
   .boutons { width: auto; flex-wrap: wrap; justify-content: flex-end; gap: 0.75rem; margin: 1.75rem 0 0; }
   .boutons .bouton { flex: none; height: 3rem; padding-inline: 1.35rem; font-size: 0.75rem !important; }
   /* calé à droite, sous le chiffre ; dans une colonne étroite, le bouton passe sous le champ (WaitlistForm) */
   .liste { width: min(100%, 24rem); margin: 1.75rem 0 0; text-align: right; }
+  /* le bouton « Voir le produit » suit le formulaire de près */
+  .liste + .boutons { margin-top: 0.75rem; }
   .texte {
     --large: calc((100vw - var(--pot) - 5rem - 2 * clamp(1.5rem, 4vw, 4.5rem)) / 2);
     --max: 13.5rem;

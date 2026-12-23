@@ -52,9 +52,11 @@ type Turntable = HTMLElement & { turntableRotation: number; resetTurntableRotati
  * n'y est pas déjà, et on va droit à la commande) et « Ajouter au panier » (le pot s'envole, le tiroir s'ouvre).
  * Avant la sortie : le formulaire de la liste d'attente, en une ligne (2026-12-22 : « comme le produit n'est pas
  * encore disponible, au lieu d'un seul bouton "Voir le produit", un formulaire d'e-mail pour avertir quand il sera
- * dispo ») — la même liste que sur la fiche (WaitlistForm, `compact`).
+ * dispo ») — la même liste que sur la fiche (WaitlistForm, `compact`) — ET le bouton « Voir le produit », en noir,
+ * dessous (2026-12-23 : « mais t'as enlevé le bouton Voir le produit » ; il voulait le formulaire en plus du bouton,
+ * pas à sa place. Disposition choisie par lui : pleine largeur sous le formulaire, quitte à rétrécir le pot).
  * Sans liste d'attente (base injoignable), ou boutique ouverte sans `buy` (catalogue injoignable) : un seul bouton,
- * « Voir le produit ».
+ * « Voir le produit », en rose.
  */
 export function DosePot({ doses, buy = null }: { doses: Dose[]; buy?: { item: CartLine; inStock: boolean; preorderEta: string | null } | null }) {
   const { t, lp, money } = useI18n();
@@ -62,7 +64,7 @@ export function DosePot({ doses, buy = null }: { doses: Dose[]; buy?: { item: Ca
   const { items, add } = useCart();
   const router = useRouter();
   const selling = launch.open && buy !== null;
-  /** Avant la sortie, quand on peut inscrire quelqu'un : le formulaire tient la place des boutons. */
+  /** Avant la sortie, quand on peut inscrire quelqu'un : le formulaire passe au-dessus du bouton « Voir le produit ». */
   const waiting = !launch.open && launch.waitlist;
   const buyNow = () => {
     if (!buy) return;
@@ -146,7 +148,7 @@ export function DosePot({ doses, buy = null }: { doses: Dose[]; buy?: { item: Ca
               {/* Le bouffon : il sort du bord droit de l'écran, derrière le pot, la main tendue pour le prendre.
                   Il avance d'un rien à chaque chiffre (`--pas` : de 0 au premier à 1 au dernier). Décor seulement. */}
               <div aria-hidden className={d.bouffon} style={{ "--pas": n > 1 ? active / (n - 1) : 1 } as CSSProperties}>
-                <Picture name="bouffon-main" alt="" sizes="(min-width: 768px) 46vw, 100vw" />
+                <Picture name="bouffon-main" alt="" sizes="(min-width: 768px) 46vw, 40vw" />
               </div>
               {/* Le pot : même place, même taille, du premier chiffre au dernier */}
               <TurningPot label={t("Faites tourner le pot")} />
@@ -162,21 +164,20 @@ export function DosePot({ doses, buy = null }: { doses: Dose[]; buy?: { item: Ca
                   </p>
                 ))}
               </div>
-              {/* Sous le chiffre : l'achat quand la boutique vend ; avant la sortie, l'e-mail pour être prévenu ; sinon la fiche */}
-              {waiting ? (
-                <WaitlistForm compact when={launch.when} className={d.liste} />
-              ) : (
-                <div className={d.boutons}>
-                  {selling && buy ? (
-                    <>
-                      <Button onClick={buyNow} disabled={!buy.inStock} className={d.bouton}>{t("Acheter")} · {money(buy.item.priceCents)}</Button>
-                      <AddToCart key={buy.item.sku} item={buy.item} inStock={buy.inStock} preorderEta={buy.preorderEta} text={t("Ajouter au panier")} className={`bg-texte text-fond ${d.bouton}`} />
-                    </>
-                  ) : (
-                    <ButtonLink href={lp("/produits/pre-workout")} className={d.bouton}>{t("Voir le produit")}</ButtonLink>
-                  )}
-                </div>
-              )}
+              {/* Sous le chiffre : l'achat quand la boutique vend ; avant la sortie, l'e-mail pour être prévenu, puis la
+                  fiche (le formulaire est l'action principale, en rose : le bouton de la fiche passe en noir, comme
+                  « Ajouter au panier ») ; sinon la fiche seule */}
+              {waiting && <WaitlistForm compact when={launch.when} className={d.liste} />}
+              <div className={d.boutons}>
+                {selling && buy ? (
+                  <>
+                    <Button onClick={buyNow} disabled={!buy.inStock} className={d.bouton}>{t("Acheter")} · {money(buy.item.priceCents)}</Button>
+                    <AddToCart key={buy.item.sku} item={buy.item} inStock={buy.inStock} preorderEta={buy.preorderEta} text={t("Ajouter au panier")} className={`bg-texte text-fond ${d.bouton}`} />
+                  </>
+                ) : (
+                  <ButtonLink href={lp("/produits/pre-workout")} className={waiting ? `bg-texte text-fond ${d.bouton}` : d.bouton}>{t("Voir le produit")}</ButtonLink>
+                )}
+              </div>
             </div>
 
           </div>
@@ -221,7 +222,8 @@ export function DosePot({ doses, buy = null }: { doses: Dose[]; buy?: { item: Ca
 /**
  * Le pot 3D, et ce qui dit qu'on peut le tourner (repris du slider — sans indice, les visiteurs ne le
  * touchaient pas) : il tourne seul, lentement ; il fait un tour complet en arrivant à l'écran ; il tourne avec
- * le défilement de la page ; la pastille « 360° » reste posée au-dessus tant qu'on ne l'a pas tourné soi-même.
+ * le défilement de la page ; la pastille « 360° » reste posée au-dessus de lui (sur son couvercle au téléphone, où
+ * la hauteur est comptée) tant qu'on ne l'a pas tourné soi-même.
  * En mouvement réduit : le pot est immobile, la pastille reste.
  */
 function TurningPot({ label }: { label: string }) {
