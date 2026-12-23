@@ -3,6 +3,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { FOOTER } from "@/lib/content/site";
 import { getLang, lp, t } from "@/lib/i18n/server";
 import { getLaunch } from "@/lib/launch";
+import { FooterSmile } from "./FooterSmile";
 import { PaymentMarks } from "./PaymentMarks";
 import { Wordmark } from "./Wordmark";
 
@@ -15,7 +16,8 @@ const COLS = [
 
 /**
  * Pied de page : noir, un filet rose en tête, le sourire du couvercle et le logo, la signature, le
- * bouton, les liens, les mentions. Tout en bas, un lien discret rejoue l'intro
+ * bouton, les liens, les mentions, et le sourire en grand pour finir (FooterSmile : sur téléphone, il tient le
+ * ticket à gratter tant qu'il attend). Avant lui, un lien discret rejoue l'intro
  * de l'accueil (`?intro=1`, voir components/site/intro/script.ts) — une balise
  * <a> ordinaire, pour un vrai chargement de page : c'est lui qui lance l'intro.
  */
@@ -72,13 +74,9 @@ export async function Footer() {
           </div>
         </div>
 
-        {/* Le sourire en grand, tout en bas : la signature de la page (2026-12-20, « dans le footer tout en bas on peut
-            rajouter le sourire en grand »). Une image fixe, sans le reflet animé du petit sourire : agrandi, il ferait
-            ramer un téléphone. Pleine largeur sur téléphone ; sur ordinateur, sa largeur d'origine, pour rester net. */}
-        <div aria-hidden className="mt-12 md:mt-20">
-          {/* eslint-disable-next-line @next/next/no-img-element -- deux fichiers fixes, rien à optimiser */}
-          <img src="/brand/sourire-chrome.webp" srcSet="/brand/sourire-chrome-480.webp 480w, /brand/sourire-chrome.webp 921w" sizes="(min-width: 1024px) 921px, 100vw" alt="" width={921} height={370} loading="lazy" decoding="async" className="mx-auto block h-auto w-full max-w-[921px]" />
-        </div>
+        {/* Le sourire en grand, tout en bas : la signature de la page. Sur téléphone, tant qu'un ticket à gratter
+            attend, il le tient entre ses dents et on le touche pour l'ouvrir (FooterSmile.tsx). */}
+        <FooterSmile />
       </div>
     </footer>
   );

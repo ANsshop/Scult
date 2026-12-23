@@ -401,6 +401,39 @@ body:has(.admin) { background: #f4f3f0; }
 @media (prefers-reduced-motion: reduce) {
   .ticket-onglet { animation: none; }
 }
+/* Téléphone : la pilule du ticket dans l'en-tête, à la place exacte du panier tant que la boutique n'a pas ouvert
+   (Header.tsx, 2026-12-23) : le noir chromé de l'onglet, le sourire de la marque et un « 1 » — le ticket qui attend.
+   Le sourire mord toutes les 6 s. Rien que transform ; des paliers tenus par paires de pourcentages, pas de steps()
+   (figé en fin d'animation dans WebKit). Affichage décidé ici, pas par un utilitaire : cette feuille l'emporterait. */
+.ticket-pilule-zone {
+  display: grid; place-items: center; height: 2.75rem;
+  padding: 0; border: 0; background: none; cursor: pointer; border-radius: 999px;
+  -webkit-tap-highlight-color: transparent;
+  animation: pilule-arrive 0.46s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@media (min-width: 768px) { .ticket-pilule-zone { display: none; } }
+.ticket-pilule {
+  display: flex; align-items: center; justify-content: space-between;
+  height: 2.5rem; width: 4.55rem; padding: 0 0.375rem 0 0.55rem; border-radius: 999px;
+}
+.ticket-pilule-sourire { display: block; width: 2.1rem; height: auto; transform-origin: 50% 45%; animation: pilule-mord 6s linear 2s infinite; }
+.ticket-pilule-un {
+  display: grid; place-items: center; height: 1.5rem; min-width: 1.5rem; border-radius: 999px;
+  background: #f2f0ea; color: #070707; font-size: 0.72rem !important; font-weight: 700; letter-spacing: 0 !important; text-shadow: none;
+  animation: pilule-un 6s linear 2s infinite;
+}
+@keyframes pilule-arrive { 0% { transform: scale(1); } 35% { transform: scale(1.18); } 70% { transform: scale(0.95); } 100% { transform: scale(1); } }
+@keyframes pilule-mord {
+  0%, 88% { transform: none; }
+  88.01%, 89.5% { transform: scale(1.12, 0.5); }
+  89.51%, 91% { transform: translate3d(-2px, 0, 0) scale(1.06, 0.8); }
+  91.01%, 92.5% { transform: translate3d(2px, 0, 0) scale(1.1, 0.55); }
+  92.51%, 100% { transform: none; }
+}
+@keyframes pilule-un { 0%, 88% { transform: none; } 88.01%, 92.5% { transform: scale(1.22); } 92.51%, 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .ticket-pilule-zone, .ticket-pilule-sourire, .ticket-pilule-un { animation: none; }
+}
 
 /* — Tirage « un an de salle » (components/site/GymDraw.tsx) : le seul encart noir de la colonne d'achat — */
 .tirage-encart { background: radial-gradient(120% 80% at 50% 0%, #3a0a22 0%, transparent 60%), #0b0b0b; border: 1.5px solid #ff2f92; box-shadow: 0 0 0 4px rgb(255 47 146 / 0.14), 0 18px 40px rgb(0 0 0 / 0.28); }

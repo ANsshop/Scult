@@ -4,9 +4,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { CartCount } from "@/components/cart/CartCount";
+import { useCart } from "@/components/cart/CartProvider";
 import { ANNONCE, NAV } from "@/lib/content/site";
+import { TICKET } from "@/lib/content/ticket";
 import { LANGS, LANG_LABEL, alternatePath } from "@/lib/i18n/core";
 import { useI18n } from "@/lib/i18n/client";
+import { ouvrirTicket, useTicketAttend } from "@/lib/ticket/rappel";
 import { useLaunch } from "./LaunchContext";
 import { Wordmark } from "./Wordmark";
 
@@ -17,6 +20,11 @@ import { Wordmark } from "./Wordmark";
  * Sur ordinateur, les liens sont en ligne. Sur mobile, il reste le logo, le
  * panier et un bouton « Menu » qui déplie les liens sous la barre.
  *
+ * Téléphone, avant la sortie (2026-12-23, « j'aime bien l'idée du bouton à côté du panier ») : tant qu'on ne peut
+ * rien acheter, le panier vide laisse sa place à la pilule du ticket à gratter — le sourire chromé et un « 1 », le
+ * ticket qui attend. Elle remplace la languette du bord gauche, qui gênait sur téléphone. Dès que la boutique ouvre,
+ * ou s'il reste un article au panier, le panier revient.
+ *
  * `overlay` : posée par-dessus un hero plein écran (l'accueil).
  * Elle est alors fixe et transparente en haut de page, et prend son fond dès
  * qu'on défile. Sinon elle est collante, sur le fond de la page.
@@ -25,9 +33,13 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const launch = useLaunch();
+  const { count } = useCart();
+  const ticket = useTicketAttend();
   const { t, tr, lp, lang } = useI18n();
   const pathname = usePathname() ?? "/";
   const nav = tr(NAV);
+  // La pilule du ticket prend la place du panier (téléphone) : un ticket attend, rien à acheter, panier vide
+  const pilule = ticket && !launch.open && count === 0;
   // Avant la sortie, la bande annonce la date et mène à la liste d'attente ; ensuite, l'offre.
   // « Inscris-toi » seulement si la liste d'attente peut vraiment inscrire (il lui faut la base).
   const annonce = launch.open ? tr(ANNONCE) : { text: t(launch.waitlist ? `Sortie en ${launch.when} · Inscris-toi` : `Sortie en ${launch.when}`), href: lp("/produits/pre-workout#liste") };
@@ -78,7 +90,17 @@ export function Header({ overlay = false }: { overlay?: boolean }) {
         <div className="flex items-center gap-2">
           {/* Le sélecteur de langue, toujours visible dans la barre : sur téléphone comme sur ordinateur */}
           {langs}
-          <CartCount />
+          {pilule && (
+            // Le menu se referme d'abord : la fenêtre du ticket s'ouvre par-dessus une barre repliée
+            <button type="button" onClick={() => { setOpen(false); ouvrirTicket(); }} aria-haspopup="dialog" aria-label={`${t(TICKET.tab)} — ${t(TICKET.eyebrow)}`} className="ticket-pilule-zone">
+              <span className="ticket-pilule ticket-onglet-bouton btn-shine">
+                {/* eslint-disable-next-line @next/next/no-img-element -- un fichier fixe, rien à optimiser */}
+                <img src="/brand/sourire-chrome-480.webp" alt="" width={480} height={193} className="ticket-pilule-sourire" />
+                <span aria-hidden className="ticket-pilule-un label">1</span>
+              </span>
+            </button>
+          )}
+          <CartCount className={pilule ? "max-md:hidden" : ""} />
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useActionState, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { PRIZES, TICKET, type Prize } from "@/lib/content/ticket";
 import { claimTicketAction, drawTicketAction, type ClaimState, type DrawState } from "@/lib/ticket/actions";
+import { publierTicket } from "@/lib/ticket/rappel";
 import { useLaunch } from "./LaunchContext";
 import { useI18n } from "@/lib/i18n/client";
 import s from "./ticket-sourire.module.css";
@@ -12,7 +13,9 @@ import s from "./ticket-sourire.module.css";
 /**
  * Le ticket à gratter (demandé le 2026-12-04, « comme sur les sites américains ») : il s'ouvre une fois, quelques
  * secondes après l'arrivée ; on gratte, on voit son lot, on laisse son e-mail pour recevoir le code.
- * Refermé sans gratter, il reste accessible par un onglet noir chromé sur le bord droit de l'écran.
+ * Refermé sans gratter, il reste accessible : sur ordinateur par un onglet noir chromé au bord de l'écran ; sur
+ * téléphone, où l'onglet gênait (2026-12-23), par la pilule de l'en-tête et le sourire du pied de page
+ * (lib/ticket/rappel.ts).
  *
  * Le lot n'est pas choisi ici : `drawTicketAction` le tire sur le serveur à l'ouverture, et ce composant ne fait
  * que le cacher sous une couche à gratter. Lots, chances et textes : lib/content/ticket.ts.
@@ -45,7 +48,7 @@ const W = 921, H = 370, MARGE = 125, SCENE_H = 620;
 /** Ouverture pendant le grattage (unités de l'image) ; gagnée, elle passe à 250 (ticket-sourire.module.css). */
 const OUVERT = 200;
 /** La ligne où les dents du haut rencontrent celles du bas, relevée sur l'image. */
-const MORSURE: [number, number][] = [
+export const MORSURE: [number, number][] = [
   [0, 24], [50, 62], [100, 100], [150, 130], [200, 157], [250, 177], [300, 196], [350, 210], [400, 220],
   [460, 223], [520, 219], [560, 212], [600, 203], [650, 189], [700, 170], [750, 147], [800, 120], [850, 86], [900, 32], [921, 14],
 ];
@@ -61,8 +64,8 @@ function yMorsure(x: number) {
 
 const pct = (x: number, y: number) => `${((x / W) * 100).toFixed(2)}% ${((y / H) * 100).toFixed(2)}%`;
 /* Les deux mâchoires : la même image, découpée le long de la morsure (découpe fixe, jamais animée) */
-const CLIP_HAUT = `polygon(0% 0%, 100% 0%, ${[...MORSURE].reverse().map(([x, y]) => pct(x, y)).join(", ")})`;
-const CLIP_BAS = `polygon(${MORSURE.map(([x, y]) => pct(x, y)).join(", ")}, 100% 100%, 0% 100%)`;
+export const CLIP_HAUT = `polygon(0% 0%, 100% 0%, ${[...MORSURE].reverse().map(([x, y]) => pct(x, y)).join(", ")})`;
+export const CLIP_BAS = `polygon(${MORSURE.map(([x, y]) => pct(x, y)).join(", ")}, 100% 100%, 0% 100%)`;
 
 /** Les bandes de la bouche fermée pendant la morsure : haut et bas (en % de la bouche) et leurs sauts en X, par pas. */
 const TRANCHES: { de: number; a: number; x: [number, number, number, number] }[] = [
@@ -204,6 +207,14 @@ export function ScratchTicket() {
     return () => window.clearTimeout(timer);
   }, [hidden, pathname, show]);
 
+  // Les rappels hors de la fenêtre (pilule de l'en-tête, sourire du pied de page) : un ticket attend dès qu'il a été
+  // vu une fois et tant qu'il n'est pas réclamé. Ils restent montés pendant que la fenêtre est ouverte : à la
+  // fermeture, le focus retourne au rappel qui l'a ouverte.
+  useEffect(() => {
+    publierTicket(!hidden && stage === "tab", show);
+    return () => publierTicket(false, null);
+  }, [hidden, stage, show]);
+
   useEffect(() => {
     const el = dialog.current;
     if (!el) return;
@@ -282,7 +293,9 @@ export function ScratchTicket() {
         // étiré sur toute la largeur (« le ticket en bas du footer, c'est pas du tout esthétique », 2026-12-16).
         // Au bord GAUCHE depuis le 2026-12-22 (« mets-le à gauche de l'écran, pas à droite, ça cache un peu le
         // bouffon ») : la droite est à la mascotte qui tend la main vers le pot, sur l'accueil.
-        <div className="ticket-onglet fixed left-0 top-1/2 z-40">
+        // Ordinateur seulement depuis le 2026-12-23 (« le ticket à gauche de l'écran est gênant sur téléphone ») : sur
+        // téléphone il recouvrait le texte une fois sur deux ; la pilule de l'en-tête et le pied de page le remplacent.
+        <div className="ticket-onglet fixed left-0 top-1/2 z-40 max-md:hidden">
           <button type="button" onClick={show} className="ticket-onglet-bouton btn-shine label block rounded-r-xl px-2.5 py-4 !text-[0.72rem] font-bold">
             <span className="[writing-mode:vertical-rl] rotate-180">{ticket.tab}</span>
           </button>

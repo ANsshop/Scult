@@ -1,0 +1,22 @@
+/*
+ * Le sourire du pied de page qui tient le ticket (FooterSmile.tsx, 2026-12-23) : sur téléphone seulement, tant
+ * qu'un ticket à gratter attend. Les deux mâchoires sont la même image, découpée le long de la morsure et écartée
+ * de 70 unités (sur 370) ; la bande passe dessous, dans l'écart. Rien n'est animé.
+ */
+.pied { display: block; width: 100%; max-width: 921px; margin: 0 auto; padding: 0; border: 0; background: none; cursor: pointer; text-align: left; -webkit-tap-highlight-color: transparent; }
+@media (min-width: 768px) { .pied { display: none; } }
+
+/* 921 × (370 + 70) : la bouche ouverte */
+.bouche { position: relative; display: block; aspect-ratio: 921 / 440; }
+.bouche > span { position: absolute; inset-inline: 0; top: 0; display: block; }
+.bouche > span > img { display: block; width: 100%; height: auto; }
+/* la mâchoire du bas descend de l'écart : 70 / 440 */
+.bouche > .bas { top: 15.91%; }
+/* la bande déborde un peu des commissures (son trait est plus large que l'écart) */
+.bouche > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+
+.mots { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; margin-top: 0.9rem; }
+/* l'étiquette tient sur une ligne ; le titre prend la place qui reste, à droite */
+.mots :global(.label) { flex: none; white-space: nowrap; color: rgb(242 240 234 / 0.62); font-size: 0.62rem; }
+.mots :global(.affiche) { font-size: 1.35rem; color: #f2f0ea; }
+.mots :global(.affiche) > span { color: var(--color-rose); }
