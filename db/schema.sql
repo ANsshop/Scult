@@ -240,6 +240,9 @@ create table if not exists campaigns (
   started_at  timestamptz,
   finished_at timestamptz
 );
+-- L'image au-dessus du titre (2026-12-25, à la place du bouffon) : une clé de CAMPAIGN_VISUALS (lib/notify/templates.ts),
+-- vérifiée par le site ; inconnue, c'est le pot.
+alter table campaigns add column if not exists visual text not null default 'pot';
 
 -- Un destinataire d'une campagne. `sending` : pris par un envoi en cours (évite d'écrire deux fois à la même adresse).
 create table if not exists campaign_recipients (

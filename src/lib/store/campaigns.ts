@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { emailReady, sendEmail, sendEmails } from "@/lib/notify/email";
 import { PRIZES, type Prize } from "@/lib/content/ticket";
 import { MERGE_FIELDS, SAMPLE_VARS, campaignEmail, optoutOneClickUrl, optoutUrl, type MergeVars } from "@/lib/notify/campaign";
+import { campaignVisual } from "@/lib/notify/templates";
 
 export type Audience = "waitlist" | "customers" | "all" | "tickets";
 
@@ -52,6 +53,8 @@ export function describeFilters(a: Audience, raw: unknown): string {
 export type CampaignStatus = "draft" | "sending" | "sent" | "cancelled";
 export type Campaign = {
   id: string; name: string; ref: string; subject: string; preheader: string; title: string; body: string; cta_label: string; cta_url: string;
+  /** L'image au-dessus du titre : une clé de CAMPAIGN_VISUALS (lib/notify/templates.ts). */
+  visual: string;
   audience: Audience; filters: Filters; status: CampaignStatus; total: number; created_at: Date; updated_at: Date; started_at: Date | null; finished_at: Date | null;
 };
 export const AUDIENCE_LABEL: Record<Audience, string> = { waitlist: "Liste d'attente, pas encore prévenus", customers: "Clients", all: "Liste d'attente et clients", tickets: "Gagnants du ticket à gratter" };
@@ -117,15 +120,15 @@ export async function customerCountries(): Promise<string[]> {
 
 const slug = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 28) || "campagne";
 
-export async function createCampaign(input: Partial<Pick<Campaign, "name" | "subject" | "preheader" | "title" | "body" | "cta_label" | "cta_url" | "audience" | "filters">>): Promise<string> {
+export async function createCampaign(input: Partial<Pick<Campaign, "name" | "subject" | "preheader" | "title" | "body" | "cta_label" | "cta_url" | "visual" | "audience" | "filters">>): Promise<string> {
   const name = input.name?.trim() || "Nouvelle campagne";
   // La provenance doit être unique : « mail-lancement », puis « mail-lancement-2 »…
   const base = `mail-${slug(name)}`;
   let ref = base;
   for (let i = 2; await db.one("select 1 from campaigns where ref = $1", [ref]); i++) ref = `${base}-${i}`;
   const row = await db.one<{ id: string }>(
-    "insert into campaigns (name, ref, subject, preheader, title, body, cta_label, cta_url, audience, filters) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::jsonb) returning id",
-    [name, ref, input.subject ?? "", input.preheader ?? "", input.title ?? "", input.body ?? "", input.cta_label ?? "", input.cta_url ?? "", input.audience ?? "waitlist", JSON.stringify(cleanFilters(input.filters))],
+    "insert into campaigns (name, ref, subject, preheader, title, body, cta_label, cta_url, visual, audience, filters) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11::jsonb) returning id",
+    [name, ref, input.subject ?? "", input.preheader ?? "", input.title ?? "", input.body ?? "", input.cta_label ?? "", input.cta_url ?? "", campaignVisual(input.visual), input.audience ?? "waitlist", JSON.stringify(cleanFilters(input.filters))],
   );
   return row!.id;
 }
@@ -142,10 +145,10 @@ export async function listCampaigns() {
 }
 
 /** Un brouillon se modifie ; une campagne partie ne se réécrit plus (ceux qui l'ont reçue ont lu ce texte-là). */
-export async function saveCampaign(id: string, f: Pick<Campaign, "name" | "subject" | "preheader" | "title" | "body" | "cta_label" | "cta_url" | "audience" | "filters">): Promise<boolean> {
+export async function saveCampaign(id: string, f: Pick<Campaign, "name" | "subject" | "preheader" | "title" | "body" | "cta_label" | "cta_url" | "visual" | "audience" | "filters">): Promise<boolean> {
   const rows = await db.query(
-    "update campaigns set name = $2, subject = $3, preheader = $4, title = $5, body = $6, cta_label = $7, cta_url = $8, audience = $9, filters = $10::jsonb, updated_at = now() where id = $1 and status = 'draft' returning id",
-    [id, f.name, f.subject, f.preheader, f.title, f.body, f.cta_label, f.cta_url, f.audience, JSON.stringify(cleanFilters(f.filters))],
+    "update campaigns set name = $2, subject = $3, preheader = $4, title = $5, body = $6, cta_label = $7, cta_url = $8, visual = $9, audience = $10, filters = $11::jsonb, updated_at = now() where id = $1 and status = 'draft' returning id",
+    [id, f.name, f.subject, f.preheader, f.title, f.body, f.cta_label, f.cta_url, campaignVisual(f.visual), f.audience, JSON.stringify(cleanFilters(f.filters))],
   );
   return rows.length > 0;
 }
@@ -164,8 +167,11 @@ export function missing(c: Campaign): string[] {
   if (/\bTODO\b/.test(`${c.subject} ${c.preheader} ${c.title} ${c.body} ${c.cta_label}`)) out.push("de remplacer le « TODO » resté dans l'e-mail");
   if (Boolean(c.cta_label.trim()) !== Boolean(c.cta_url.trim())) out.push("le bouton (il lui faut un texte et un lien, ou ni l'un ni l'autre)");
   if (c.cta_url.trim() && !/^https:\/\/|^http:\/\/localhost/.test(c.cta_url.trim())) out.push("un lien de bouton qui commence par https://");
-  // {code} et {lot} n'existent que pour les gagnants du ticket : ailleurs, ils partiraient écrits tels quels.
-  if (c.audience !== "tickets" && MERGE_FIELDS.some((m) => `${c.subject} ${c.preheader} ${c.title} ${c.body}`.includes(m))) out.push("de retirer {code} ou {lot}, qui ne valent que pour l'audience « Gagnants du ticket à gratter »");
+  // {code}, {lot} et {coupon} n'existent que pour les gagnants du ticket : ailleurs, ils partiraient écrits tels quels.
+  if (c.audience !== "tickets" && MERGE_FIELDS.some((m) => `${c.subject} ${c.preheader} ${c.title} ${c.body}`.includes(m))) out.push("de retirer {code}, {lot} ou {coupon}, qui ne valent que pour l'audience « Gagnants du ticket à gratter »");
+  // {coupon} se remplace seul dans son paragraphe : collé à une phrase, ou dans l'objet, il partirait écrit tel quel.
+  if (`${c.subject} ${c.preheader} ${c.title}`.includes("{coupon}")) out.push("de garder {coupon} dans le texte : l'objet, la ligne d'aperçu et le titre prennent {code} et {lot}");
+  if (c.body.includes("{coupon}") && !c.body.replace(/\r/g, "").split(/\n\s*\n/).some((t) => t.trim() === "{coupon}")) out.push("de mettre {coupon} seul sur sa ligne, entre deux lignes vides");
   return out;
 }
 

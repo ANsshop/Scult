@@ -1,24 +1,27 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { button, esc, layout, p, type Mail } from "./templates";
+import { button, campaignVisual, coupon, esc, layout, p, type Mail } from "./templates";
 
 /**
- * L'e-mail d'une campagne, écrit dans l'admin : un titre, des paragraphes, un bouton.
+ * L'e-mail d'une campagne, écrit dans l'admin : un visuel, un titre, des paragraphes, un bouton.
  * Même gabarit que les e-mails de commande, avec le pied qu'un e-mail d'information doit porter :
  * pourquoi on le reçoit, et un lien pour ne plus rien recevoir.
  *
  * Le texte s'écrit simplement : une ligne vide sépare deux paragraphes, **deux étoiles** mettent en gras.
  * Rien d'autre n'est interprété — tout le reste est du texte, échappé.
+ * `visual` : l'image au-dessus du titre (CAMPAIGN_VISUALS, notify/templates.ts) ; absent ou inconnu : le pot.
  */
-export type CampaignContent = { subject: string; preheader: string; title: string; body: string; cta_label: string; cta_url: string; ref: string; audience: "waitlist" | "customers" | "all" | "tickets" };
+export type CampaignContent = { subject: string; preheader: string; title: string; body: string; cta_label: string; cta_url: string; ref: string; audience: "waitlist" | "customers" | "all" | "tickets"; visual?: string };
 
 /**
  * Les champs à remplacer, propres à chaque destinataire. Aujourd'hui ceux du ticket à gratter : `{code}` (son code
- * promo) et `{lot}` (ce qu'il a gagné), pour l'audience « tickets ». Un champ sans valeur reste écrit tel quel :
+ * promo) et `{lot}` (ce qu'il a gagné), pour l'audience « tickets » ; `{coupon}`, seul dans son paragraphe, met les
+ * deux dans le coupon de l'e-mail du ticket (2026-12-25). Un champ sans valeur reste écrit tel quel :
  * `missing()` (store/campaigns.ts) refuse l'envoi quand il n'a pas de sens pour l'audience.
  */
 export type MergeVars = { code?: string; lot?: string };
-export const MERGE_FIELDS = ["{code}", "{lot}"] as const;
+export const MERGE_FIELDS = ["{code}", "{lot}", "{coupon}"] as const;
+const COUPON = "{coupon}";
 export const SAMPLE_VARS: MergeVars = { code: "FOOLS5-K7QM2X", lot: "−5 % sur toute la commande" };
 const fill = (text: string, vars?: MergeVars) => (vars ? text.replace(/\{(code|lot)\}/g, (m, k: "code" | "lot") => vars[k] ?? m) : text);
 
@@ -49,9 +52,14 @@ export function campaignEmail(raw: CampaignContent, site: string, unsubscribeUrl
   const link = c.cta_url ? tracked(c.cta_url, c.ref) : "";
   const parts = paragraphs(c.body);
   const footer = `${REASON[c.audience]}<br><a href="${unsubscribeUrl}" style="color:#070707;">Ne plus recevoir d'e-mails de FOOLS</a><br>FOOLS · <a href="${site}" style="color:#070707;">${site.replace(/^https?:\/\//, "")}</a>`;
-  const html = layout(site, c.preheader || parts[0]?.replace(/\*\*/g, "").slice(0, 140) || c.title, esc(c.title),
-    parts.map((t) => p(bold(esc(t)).replace(/\n/g, "<br>"))).join("\n") + (link && c.cta_label ? "\n" + button(link, esc(c.cta_label)) : ""), footer, { hero: true });
-  const text = [c.title, "", ...parts.flatMap((t) => [t.replace(/\*\*/g, ""), ""]), link && c.cta_label ? `${c.cta_label} : ${link}\n` : null,
+  // {coupon} : le lot et le code du gagnant dans le coupon ; un gagnant sans code en base n'a pas de paragraphe.
+  // Hors des gagnants du ticket (pas de `vars`), il reste écrit tel quel, et missing() refuse l'envoi.
+  const win = vars?.code && vars.lot ? { lot: vars.lot, code: vars.code } : null;
+  const isCoupon = (t: string) => t === COUPON && vars !== undefined;
+  const preheaderFallback = parts.find((t) => t !== COUPON)?.replace(/\*\*/g, "").slice(0, 140);
+  const html = layout(site, c.preheader || preheaderFallback || c.title, esc(c.title),
+    parts.map((t) => (isCoupon(t) ? (win ? coupon(win.lot, win.code) : "") : p(bold(esc(t)).replace(/\n/g, "<br>")))).filter(Boolean).join("\n") + (link && c.cta_label ? "\n" + button(link, esc(c.cta_label)) : ""), footer, { visual: campaignVisual(c.visual) });
+  const text = [c.title, "", ...parts.flatMap((t) => (isCoupon(t) ? (win ? [`Ton lot : ${win.lot}\nTon code : ${win.code}`, ""] : []) : [t.replace(/\*\*/g, ""), ""])), link && c.cta_label ? `${c.cta_label} : ${link}\n` : null,
     "—", REASON[c.audience], `Ne plus recevoir d'e-mails de FOOLS : ${unsubscribeUrl}`, `FOOLS · ${site}`].filter((l) => l !== null).join("\n");
   return { subject: c.subject, html, text };
 }

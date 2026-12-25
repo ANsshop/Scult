@@ -20,6 +20,7 @@ import { setRequestStatus } from "@/lib/store/requests";
 import { getSettings, saveSettings } from "@/lib/store/settings";
 import { LAUNCH_TAG } from "@/lib/launch";
 import { getCampaignTemplate } from "@/lib/content/campaign-templates";
+import { campaignVisual } from "@/lib/notify/templates";
 import { cancelCampaign, cleanFilters, createCampaign, deleteDraft, getCampaign, launchCampaign, missing, retryFailed, saveCampaign, sendChunk, sendTest, type Audience } from "@/lib/store/campaigns";
 import { siteOrigin } from "@/lib/seo";
 
@@ -354,13 +355,13 @@ export async function campaignAction(form: FormData) {
     // Un brouillon parti d'un gabarit (lib/content/campaign-templates.ts) : il reste à le relire et à le compléter.
     const tpl = getCampaignTemplate(str(form, "template"));
     if (!tpl) back("/admin/campagnes", { erreur: "Gabarit inconnu." });
-    const id = await createCampaign({ name: tpl.name, audience: tpl.audience, filters: tpl.filters ?? {}, subject: tpl.subject, preheader: tpl.preheader, title: tpl.title, body: tpl.body, cta_label: tpl.cta_label, cta_url: tpl.cta_url.replace("{site}", site) });
+    const id = await createCampaign({ name: tpl.name, audience: tpl.audience, filters: tpl.filters ?? {}, visual: tpl.visual, subject: tpl.subject, preheader: tpl.preheader, title: tpl.title, body: tpl.body, cta_label: tpl.cta_label, cta_url: tpl.cta_url.replace("{site}", site) });
     back(`/admin/campagnes/${id}`, { ok: "Brouillon créé à partir du gabarit : relisez-le avant d'envoyer." });
   }
   if (intent === "new" || intent === "new-launch") {
     const id = await createCampaign(intent === "new-launch"
       ? {
-          name: "Sortie", audience: "waitlist", subject: "FOOLS : c'est sorti", preheader: "Tu avais demandé à être prévenu.",
+          name: "Sortie", audience: "waitlist", visual: "sortie", subject: "FOOLS : c'est sorti", preheader: "Tu avais demandé à être prévenu.",
           title: "C'est sorti.", body: "Tu avais demandé à être prévenu : le pré-workout FOOLS est en vente depuis aujourd'hui.\n\nTODO : compléter (prix, contenance, livraison) avant d'envoyer.",
           cta_label: "Voir le produit", cta_url: `${site}/produits/pre-workout`,
         }
@@ -373,6 +374,7 @@ export async function campaignAction(form: FormData) {
   const fields = () => ({
     name: str(form, "name").slice(0, 80) || "Sans nom", subject: str(form, "subject").slice(0, 150), preheader: str(form, "preheader").slice(0, 200), title: str(form, "title").slice(0, 150),
     body: String(form.get("body") ?? "").slice(0, 8000), cta_label: str(form, "cta_label").slice(0, 60), cta_url: str(form, "cta_url").slice(0, 400),
+    visual: campaignVisual(str(form, "visual")),
     audience: (["waitlist", "customers", "all", "tickets"].includes(str(form, "audience")) ? str(form, "audience") : "waitlist") as Audience,
     // Les filtres de l'audience : `cleanFilters` ne garde que des valeurs connues.
     filters: cleanFilters({

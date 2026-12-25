@@ -19,8 +19,25 @@ const ROSE = "#ff2e93", NOIR = "#070707", CLAIR = "#f2f0ea", DOUX = "#a8a59d", L
 export const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const first = (name: string) => name.trim().split(/\s+/)[0] || "";
 
-/** Les bannières : une image par e-mail automatique, avec son titre dessiné dans la police de la marque (scripts/emails-images.mjs). */
+/** Les bannières : une image par e-mail automatique, avec son titre dessiné dans la police de la marque (scripts/emails-images.mjs ; « liste » : scripts/emails-visuels.mjs). */
 export type Banner = "liste" | "ticket" | "confirmee" | "expediee" | "annulee" | "remboursee";
+
+/**
+ * Les visuels des campagnes, au-dessus de leur titre écrit en texte (2026-12-25 : « je suis pas fan du bouffon, de
+ * l'image du bouffon dessus […] faut revoir la créa ») : un par gabarit, le pot pour les autres, choisi dans l'admin.
+ * Images `campagne-<clé>.jpg`, faites par scripts/emails-visuels.mjs ; `alt` : leur texte de remplacement.
+ */
+export const CAMPAIGN_VISUALS = {
+  pot: { label: "Le pot", alt: "Le pot FOOLS Pre-Workout" },
+  sortie: { label: "Sortie : le compte à rebours arrivé à zéro", alt: "Le compte à rebours de la sortie arrivé à zéro, à côté du pot FOOLS Pre-Workout" },
+  code: { label: "Ticket : la bouche ouverte sur « Gagné. »", alt: "La bouche du ticket à gratter, ouverte sur un ticket « Gagné »" },
+  tirage: { label: "Tirage : la carte « 1 an de salle »", alt: "Une carte de membre « 1 an de salle » devant le pot FOOLS Pre-Workout" },
+  pack: { label: "Pack : les deux pots", alt: "Deux pots FOOLS Pre-Workout côte à côte, « ×2 » en grand" },
+  aucun: { label: "Aucun visuel", alt: "" },
+} as const;
+export type CampaignVisual = keyof typeof CAMPAIGN_VISUALS;
+/** Le visuel d'une campagne lue en base ou dans un formulaire ; inconnu : le pot. */
+export const campaignVisual = (v: unknown): CampaignVisual => (typeof v === "string" && Object.hasOwn(CAMPAIGN_VISUALS, v) ? (v as CampaignVisual) : "pot");
 /** Les titres écrits en texte (campagnes, alerte boutique) : la police « affiche » du site. Apple Mail la charge ; Gmail et Outlook prennent la suivante. */
 const TITRE = "'Barlow Condensed','Arial Narrow','Helvetica Neue',Arial,sans-serif";
 const MONO = "ui-monospace,Menlo,Consolas,'Courier New',monospace";
@@ -33,16 +50,17 @@ const MONO = "ui-monospace,Menlo,Consolas,'Courier New',monospace";
  * bouche du logo. Tableaux et styles en ligne ; images servies par le site (`${site}/emails/…`).
  * `footer` : le pied, quand ce n'est pas celui des e-mails de commande (campagnes : la désinscription).
  * `opts.banner` : la bannière au titre dessiné (le titre n'est alors pas réécrit dessous ; il est son texte de
- * remplacement) ; `opts.hero` : le visuel du bouffon, pour un titre libre écrit en texte ; `opts.after` : des
- * rangées de tableau ajoutées sous le message.
+ * remplacement) ; `opts.visual` : le visuel d'une campagne (CAMPAIGN_VISUALS), au-dessus d'un titre libre écrit en
+ * texte ; `opts.after` : des rangées de tableau ajoutées sous le message.
  */
-export function layout(site: string, preheader: string, title: string, body: string, footer?: string, opts: { banner?: Banner; hero?: boolean; after?: string } = {}): string {
+export function layout(site: string, preheader: string, title: string, body: string, footer?: string, opts: { banner?: Banner; visual?: CampaignVisual; after?: string } = {}): string {
   const host = site.replace(/^https?:\/\//, "");
   // Les pieds sont écrits ailleurs avec des liens noirs (fond clair d'avant) : sur le pied noir, ils passent en clair.
   const foot = (footer ?? `Une question ? Répondez à cet e-mail, ou écrivez à <a href="mailto:contact@foolslabs.com" style="color:${NOIR};">contact@foolslabs.com</a>.<br>
 FOOLS · <a href="${site}" style="color:${NOIR};">${host}</a>`).replaceAll(`color:${NOIR}`, `color:${CLAIR}`).replaceAll("color:#070707", `color:${CLAIR}`);
   const slogan = `${HERO.title.main} ${HERO.title.accent}`;
-  const h1 = `<tr><td bgcolor="${NOIR}" style="padding:${opts.hero ? 26 : 4}px 28px 22px;border-bottom:6px solid ${ROSE};">
+  const visual = opts.visual && opts.visual !== "aucun" ? opts.visual : null;
+  const h1 = `<tr><td bgcolor="${NOIR}" style="padding:${visual ? 26 : 4}px 28px 22px;border-bottom:6px solid ${ROSE};">
 <h1 style="margin:0;font-family:${TITRE};font-style:italic;font-weight:800;font-size:46px;line-height:0.95;letter-spacing:-0.01em;text-transform:uppercase;color:${CLAIR};">${title}</h1>
 </td></tr>`;
   const image = (file: string, alt: string) => `<tr><td style="font-size:0;line-height:0;"><a href="${site}" style="text-decoration:none;"><img src="${site}/emails/${file}" width="600" alt="${alt}" style="display:block;width:100%;max-width:600px;height:auto;border:0;background:${NOIR};color:${CLAIR};font-family:${TITRE};font-style:italic;font-weight:800;font-size:40px;line-height:1.3;text-transform:uppercase;"></a></td></tr>`;
@@ -55,7 +73,7 @@ FOOLS · <a href="${site}" style="color:${NOIR};">${host}</a>`).replaceAll(`colo
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" bgcolor="${NOIR}" style="width:100%;max-width:600px;background:${NOIR};border:1px solid ${LIGNE};border-radius:20px;overflow:hidden;">
 <tr><td bgcolor="${ROSE}" align="center" style="background:${ROSE};padding:9px 12px;font-family:${MONO};font-size:11px;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:${NOIR};">${esc(slogan)} &nbsp;●&nbsp; ${esc(slogan)}</td></tr>
 <tr><td bgcolor="${NOIR}" align="center" style="padding:26px 28px 22px;"><a href="${site}" style="text-decoration:none;"><img src="${site}/emails/fools-logo.png" width="126" height="45" alt="FOOLS" style="display:block;margin:0 auto;border:0;color:${CLAIR};font-size:26px;font-weight:900;letter-spacing:0.14em;"></a></td></tr>
-${opts.banner ? image(`titre-${opts.banner}.jpg`, esc(title.replace(/<[^>]+>/g, ""))) : `${opts.hero ? image("hero-bouffon.jpg", "Le bouffon au masque blanc tend le pot FOOLS Pre-Workout vers l'objectif") : ""}${h1}`}
+${opts.banner ? image(`titre-${opts.banner}.jpg`, esc(title.replace(/<[^>]+>/g, ""))) : `${visual ? image(`campagne-${visual}.jpg`, esc(CAMPAIGN_VISUALS[visual].alt)) : ""}${h1}`}
 <tr><td bgcolor="${NOIR}" style="background:${NOIR};padding:30px 28px 12px;color:${CLAIR};">
 ${body}
 </td></tr>
@@ -91,6 +109,13 @@ export function productBlock(site: string): string {
 }
 
 export const p = (html: string) => `<p style="margin:0 0 18px;font-size:16px;line-height:1.6;color:${CLAIR};">${html}</p>`;
+/** Le coupon du ticket à gratter : le lot, puis le code, dans un cadre pointillé rose (ticketEmail, et `{coupon}` des campagnes). */
+export const coupon = (line: string, code: string) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${CARTE}" style="margin:0 0 22px;background:${CARTE};border:2px dashed ${ROSE};border-radius:16px;"><tr><td align="center" style="padding:24px 16px 26px;">
+<p style="margin:0 0 8px;font-family:${MONO};font-size:11px;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;color:${DOUX};">Ton lot</p>
+<p style="margin:0 0 18px;font-family:${TITRE};font-style:italic;font-weight:800;font-size:34px;line-height:1.05;text-transform:uppercase;color:${CLAIR};">${esc(line)}</p>
+<p style="margin:0 0 8px;font-family:${MONO};font-size:11px;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;color:${DOUX};">Ton code</p>
+<p style="margin:0;font-family:${MONO};font-size:24px;font-weight:800;letter-spacing:0.04em;white-space:nowrap;color:${ROSE};">${esc(code)}</p>
+</td></tr></table>`;
 export const button = (href: string, label: string) => `<p style="margin:8px 0 26px;"><a href="${href}" style="display:inline-block;background:${ROSE};color:${NOIR};text-decoration:none;font-weight:800;font-size:14px;letter-spacing:0.06em;text-transform:uppercase;padding:16px 30px;border-radius:999px;">${esc(label)}</a></p>`;
 /** Une petite étiquette au-dessus d'un bloc (« Livraison à »). */
 const tag = (text: string) => `<p style="margin:0 0 8px;font-family:${MONO};font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:${ROSE};">${text}</p>`;
@@ -194,12 +219,7 @@ export function ticketEmail(data: { line: string; code: string; open: boolean; w
   const { line, code, open, when, days, site } = data;
   const validity = open ? `Il est valable ${days} jours, une fois.` : `Il servira à la sortie (${when}), pendant ${days} jours, une fois. On t'écrit ce jour-là.`;
   const html = layout(site, `Ton code : ${code}`, "Tu as gagné.", [
-    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${CARTE}" style="margin:0 0 22px;background:${CARTE};border:2px dashed ${ROSE};border-radius:16px;"><tr><td align="center" style="padding:24px 16px 26px;">
-<p style="margin:0 0 8px;font-family:${MONO};font-size:11px;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;color:${DOUX};">Ton lot</p>
-<p style="margin:0 0 18px;font-family:${TITRE};font-style:italic;font-weight:800;font-size:34px;line-height:1.05;text-transform:uppercase;color:${CLAIR};">${esc(line)}</p>
-<p style="margin:0 0 8px;font-family:${MONO};font-size:11px;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;color:${DOUX};">Ton code</p>
-<p style="margin:0;font-family:${MONO};font-size:24px;font-weight:800;letter-spacing:0.04em;white-space:nowrap;color:${ROSE};">${esc(code)}</p>
-</td></tr></table>`,
+    coupon(line, code),
     p(esc(validity)),
     p("Il se saisit au moment de payer, dans « Code promo ». Il se cumule avec le prix du pack."),
     open ? button(`${site}/produits/pre-workout`, "Utiliser mon code") : "",

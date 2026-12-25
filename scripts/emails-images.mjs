@@ -6,8 +6,11 @@
 // Toutes les images sont en double définition : le gabarit les affiche à la moitié de leur taille.
 //
 //   node scripts/emails-images.mjs <dossier des images du pot (rendu scripts/3d/pot_video.py : f0192.png)>
-//     → public/emails/ : fools-logo.png, fools-bouche.png, pot.png, hero-bouffon.jpg (campagnes),
-//       titre-<e-mail>.jpg (une bannière par e-mail automatique), tirage.jpg, et la police (Apple Mail la charge)
+//     → public/emails/ : fools-logo.png, fools-bouche.png, pot.png, titre-<e-mail>.jpg (une bannière par e-mail
+//       automatique), et la police (Apple Mail la charge)
+// Depuis le 2026-12-25, les images qui montraient le bouffon sont faites par scripts/emails-visuels.mjs, avec le pot :
+// les visuels des campagnes (campagne-*.jpg, à la place de hero-bouffon.jpg), titre-liste.jpg et tirage.jpg.
+// hero-bouffon.jpg reste dans public/emails pour les e-mails déjà partis qui l'affichent.
 import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
@@ -35,8 +38,6 @@ await sharp(resolve(ROOT, "public/brand/bouche/fools-bouche-chrome.png")).resize
 await sharp({ create: { width: 300, height: 380, channels: 3, background: "#121212" } })
   .composite([{ input: await sharp(resolve(ROOT, "public/bouffon/pre-workout-fools-detoure-800.webp")).resize({ width: 276, height: 356, fit: "inside" }).toBuffer() }])
   .jpeg({ quality: 88, mozjpeg: true }).toFile(resolve(OUT, "pot.jpg"));
-// Le bandeau des campagnes (titre libre, donc écrit en texte sous l'image) : le bouffon qui pousse le pot.
-await sharp(SRC("hero-dark-desktop.jpg")).resize(1200, 640, { fit: "cover", position: "centre" }).linear(1.12, -12).jpeg({ quality: 80, mozjpeg: true }).toFile(resolve(OUT, "hero-bouffon.jpg"));
 copyFileSync(resolve(ROOT, "src/fonts/barlow-condensed-latin-800-italic.woff2"), resolve(OUT, "barlow-condensed-800-italic.woff2"));
 
 // ---------------------------------------------------------------- les fonds des bannières
@@ -75,15 +76,13 @@ const banner = ({ fond, pos = "center", size = "cover", label, title, accent, px
   <div class="texte">${label}<h1 style="font-size:${px}px">${title}<br><span class="rose">${accent}</span></h1>${extra}</div><div class="filet"></div></div>`;
 const lbl = (t) => `<p class="label">${t}</p>`;
 // Un titre par e-mail automatique (les titres de templates.ts), coupé en deux lignes : la seconde en rose.
+// « titre-liste » et le bloc du tirage : scripts/emails-visuels.mjs (2026-12-25, le pot et la carte à la place du bouffon).
 const BANNERS = {
-  "titre-liste": banner({ fond: pathToFileURL(SRC("hero-dark-desktop.jpg")).href, pos: "72% 40%", label: lbl("Liste d'attente"), title: "C'est", accent: "noté." }),
   "titre-ticket": banner({ fond: potFace, pos: "right -40px top -60px", size: "auto 860px", label: lbl("Ticket à gratter"), title: "Tu as", accent: "gagné." }),
   "titre-confirmee": banner({ fond: potFace, pos: "right -40px top -60px", size: "auto 860px", label: lbl("Commande"), title: "Commande", accent: "confirmée.", px: 132 }),
   "titre-expediee": banner({ fond: pathToFileURL(SRC("pot-avant-serre-net.jpg")).href, pos: "right -150px top -330px", size: "1100px auto", label: lbl("Commande"), title: "C'est", accent: "parti." }),
   "titre-annulee": banner({ fond: bouche, pos: "right 60px top 70px", size: "340px auto", label: lbl("Commande"), title: "Commande", accent: "annulée.", px: 132, height: 560 }),
   "titre-remboursee": banner({ fond: bouche, pos: "right 60px top 70px", size: "340px auto", label: lbl("Commande"), title: "Remboursement", accent: "effectué.", px: 118, height: 560 }),
-  // Le bloc du tirage (HERO_TIRAGE, lib/content/site.ts) : le bouffon aux clés.
-  tirage: banner({ fond: pathToFileURL(SRC("hero-tirage-mobile.jpg")).href, pos: "right -20px top -235px", size: "880px auto", label: `<p class="pill">Tirage au sort</p>`, title: "1 an de salle", accent: "offert.", px: 104, height: 500, extra: `<p class="petit">Chaque pot acheté = 1 participation.</p>` }),
 };
 const browser = await chromium.launch({ channel: "chrome" });
 const page = await (await browser.newContext({ viewport: { width: 1200, height: 800 }, deviceScaleFactor: 1 })).newPage();

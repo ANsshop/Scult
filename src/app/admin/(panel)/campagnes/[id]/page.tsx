@@ -6,6 +6,7 @@ import { BTN_DANGER, BTN_DARK, BTN_GHOST, BTN_PRIMARY, Card, Field, Flash, INPUT
 import { requireAdmin } from "@/lib/admin/auth";
 import { country, dateTime, num, share } from "@/lib/admin/format";
 import { SAMPLE_VARS, campaignEmail } from "@/lib/notify/campaign";
+import { CAMPAIGN_VISUALS, campaignVisual, type CampaignVisual } from "@/lib/notify/templates";
 import { emailReady } from "@/lib/notify/email";
 import { siteOrigin } from "@/lib/seo";
 import { PRIZES, type Prize } from "@/lib/content/ticket";
@@ -99,10 +100,13 @@ export default async function CampaignPage({ params, searchParams }: { params: P
                     </Field>
                     <label className="flex items-center gap-2.5 self-end pb-2.5 text-[0.9rem]"><input type="checkbox" name="f_unused" value="1" defaultChecked={Boolean(f.unused)} className="h-4 w-4 accent-[#ff2e93]" />Ticket · code pas encore utilisé</label>
                   </div>
-                  <p className="mt-3 text-[0.8rem] text-doux">Pour les gagnants du ticket, écrivez <code>{"{code}"}</code> et <code>{"{lot}"}</code> dans le texte : chacun reçoit les siens.</p>
+                  <p className="mt-3 text-[0.8rem] text-doux">Pour les gagnants du ticket, écrivez <code>{"{code}"}</code> et <code>{"{lot}"}</code> dans le texte : chacun reçoit les siens. <code>{"{coupon}"}</code>, seul sur sa ligne, met les deux dans le coupon de l&apos;e-mail du ticket.</p>
                 </div>
                 <Field label="Objet"><input name="subject" maxLength={150} defaultValue={c.subject} className={INPUT} /></Field>
                 <Field label="Ligne d'aperçu" hint="Ce que la boîte de réception montre après l'objet. Vide : le début du texte."><input name="preheader" maxLength={200} defaultValue={c.preheader} className={INPUT} /></Field>
+                <Field label="Visuel" hint="L'image sous le logo, au-dessus du titre.">
+                  <select name="visual" defaultValue={campaignVisual(c.visual)} className={INPUT}>{(Object.keys(CAMPAIGN_VISUALS) as CampaignVisual[]).map((k) => <option key={k} value={k}>{CAMPAIGN_VISUALS[k].label}</option>)}</select>
+                </Field>
                 <Field label="Titre"><input name="title" maxLength={150} defaultValue={c.title} className={INPUT} /></Field>
                 <Field label="Texte"><textarea name="body" rows={9} maxLength={8000} defaultValue={c.body} className={AREA} /></Field>
                 <div className="grid gap-4 sm:grid-cols-2">
